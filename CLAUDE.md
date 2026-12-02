@@ -14,8 +14,8 @@ Người dùng là phụ huynh, giao tiếp bằng **tiếng Việt**.
 Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:
 
 1. **Đọc file đề** (thường trong `E:\HA NGAN\Toan_Lop5\De_moi\`). `.docx`: giải nén `word/document.xml` (phân số/công thức thường là ảnh hoặc OMML → suy ra từ lời giải, ghi "Theo dạng…" nếu phải tự dựng số liệu). `.doc`: chuyển bằng Word COM. Đọc TOÀN BỘ, kể cả đáp án.
-2. **Xếp chủ đề** cho từng câu (8 chủ đề trong `TOPICS`). Chạy `npm.cmd run check` để lấy **mã câu tiếp theo** của mỗi chủ đề.
-3. **Viết câu hỏi** vào `QUESTIONS` trong `src/mockData.ts`, đặt trong đúng khu vực chủ đề, dùng factory `DV/SS/LT/PS/DD/DT/TT/LV` `.mc(...)` / `.input(...)`:
+2. **Xếp chủ đề** cho từng câu (15 chủ đề trong `TOPICS`: 1–7 kiến thức, 8 "Lời văn – tổng hợp" không có câu riêng, 9–15 là từng dạng lời văn có `parent: 'loi-van'`). Chạy `npm.cmd run check` để lấy **mã câu tiếp theo** của mỗi chủ đề.
+3. **Viết câu hỏi** vào `QUESTIONS` trong `src/mockData.ts`, đặt trong đúng khu vực chủ đề, dùng factory `DV/SS/LT/PS/DD/DT/TT` hoặc theo dạng lời văn `LV_TH` (tổng – hiệu), `LV_TB` (trung bình cộng), `LV_TI` (tổng/hiệu – tỉ, phân số), `LV_RV` (rút về đơn vị), `LV_DS` (diện tích & thu hoạch), `LV_MB` (mua bán, còn lại), `LV_KT` (tăng – giảm kích thước) `.mc(...)` / `.input(...)` – mọi dạng lời văn dùng chung tiền tố `lv`:
    - `mc(id, prompt, options, answerIndex, explanation, source, points?)`
    - `input(id, prompt, answers, explanation, source, unit?, points?)` – số thập phân dùng dấu phẩy.
    - Điểm mặc định: mc 0,5 · input 1 · loi-van 2; chỉnh `points` cho khớp đề gốc nếu cần.
@@ -36,7 +36,9 @@ Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:
 - Quy tắc bảo mật: `firestore.rules` (dán vào Console → Firestore → Rules → Publish khi sửa).
 
 ## Cấu trúc nhanh
-- `src/mockData.ts` – TOPICS, QUESTIONS, EXAMS (dữ liệu duy nhất cần sửa khi thêm đề).
+- `src/mockData.ts` – TOPICS, QUESTIONS, EXAMS, FOCUS_QUESTION_IDS (dạng bé hay sai → ưu tiên 3 câu/lượt luyện, 1 câu/đề ngẫu nhiên).
+- Phạm vi hiện tại: **Học kỳ 1 lớp 5**. Đề HK2 phụ huynh sẽ gửi sau → tách nhóm riêng, không trộn vào chủ đề HK1.
+- Thống kê chủ đề xếp câu theo chủ đề HIỆN TẠI của câu (`QUESTION_MAP`) và cộng dồn lên chủ đề cha → chuyển câu sang chủ đề khác không mất lịch sử.
 - `src/lib/validateData.ts` + `scripts/check-data.mjs` – `npm run check`.
 - `src/lib/grading.ts` – chấm điểm (hiểu số kiểu VN). `stats.ts` – thống kê. `storage.ts` – Firestore + fallback localStorage.
 - `scripts/sync.ps1` – `npm run sync`.

@@ -1,10 +1,11 @@
+import { rootTopic } from '../mockData';
 import type { Attempt, Question, QuestionResult, QuizSession, TopicId, TopicScore } from '../types';
 
 export const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
 export function questionPoints(q: Question): number {
   if (q.points != null) return q.points;
-  if (q.topicId === 'loi-van') return 2;
+  if (rootTopic(q.topicId) === 'loi-van') return 2;
   return q.type === 'mc' ? 0.5 : 1;
 }
 

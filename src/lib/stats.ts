@@ -1,5 +1,9 @@
-import { TOPICS } from '../mockData';
+import { QUESTION_MAP, TOPICS } from '../mockData';
 import type { Attempt, Stats, TopicLevel, TopicStat } from '../types';
+
+/** Chủ đề con → chủ đề cha; chủ đề cũ 'loi-van' cũng là cha của chính nó */
+const PARENT: Record<string, string> = Object.fromEntries(TOPICS.map((t) => [t.id, t.parent ?? t.id]));
+const HAS_CHILDREN = new Set(TOPICS.flatMap((t) => (t.parent ? [t.parent] : [])));
 
 /** Chỉ tính N câu gần nhất của mỗi chủ đề để thấy được sự tiến bộ */
 const RECENT_WINDOW = 30;
@@ -21,11 +25,19 @@ export function computeStats(attempts: Attempt[]): Stats {
   const examScores: number[] = [];
 
   for (const at of chronological) {
+    const touched = new Set<string>();
     for (const r of at.results ?? []) {
       latestByQuestion.set(r.questionId, r.correct);
-      (topicHistory[r.topicId] ??= []).push(r.correct);
+      // Xếp theo chủ đề HIỆN TẠI của câu (bài cũ làm khi chưa tách dạng lời văn vẫn được tính vào dạng mới),
+      // đồng thời cộng dồn vào chủ đề cha ("Lời văn – tổng hợp")
+      const topicId = QUESTION_MAP[r.questionId]?.topicId ?? r.topicId;
+      const parent = PARENT[topicId];
+      for (const t of parent && parent !== topicId ? [topicId, parent] : [topicId]) {
+        (topicHistory[t] ??= []).push(r.correct);
+        touched.add(t);
+      }
     }
-    for (const t of Object.keys(at.perTopic ?? {})) {
+    for (const t of touched) {
       topicAttemptCount[t] = (topicAttemptCount[t] ?? 0) + 1;
     }
     if (at.mode === 'exam') {
@@ -50,8 +62,9 @@ export function computeStats(attempts: Attempt[]): Stats {
     };
   });
 
+  // Chủ đề cha chỉ là tổng hợp → gợi ý ôn thẳng vào dạng con còn yếu
   const weakTopics = topicStats
-    .filter((s) => s.accuracy !== null && s.accuracy < 0.85)
+    .filter((s) => s.accuracy !== null && s.accuracy < 0.85 && !HAS_CHILDREN.has(s.topicId))
     .sort((a, b) => (a.accuracy ?? 0) - (b.accuracy ?? 0));
 
   const needReviewIds = [...latestByQuestion.entries()].filter(([, ok]) => !ok).map(([id]) => id);

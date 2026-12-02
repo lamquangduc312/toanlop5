@@ -16,6 +16,13 @@ export const ID_PREFIX: Record<TopicId, string> = {
   'dien-tich': 'dt',
   'tinh-toan': 'tt',
   'loi-van': 'lv',
+  'tong-hieu': 'lv',
+  'trung-binh-cong': 'lv',
+  'tong-ti': 'lv',
+  'rut-ve-don-vi': 'lv',
+  'dien-tich-nang-suat': 'lv',
+  'mua-ban-con-lai': 'lv',
+  'tang-giam-kich-thuoc': 'lv',
 };
 
 export interface ValidationReport {
@@ -77,11 +84,12 @@ export function validateData(): ValidationReport {
 
   const perTopic = TOPICS.map((t) => {
     const prefix = ID_PREFIX[t.id];
-    const nums = QUESTIONS.filter((q) => q.topicId === t.id)
+    // Các dạng lời văn dùng chung tiền tố lv → mã mới tính trên toàn bộ câu cùng tiền tố
+    const nums = QUESTIONS.filter((q) => ID_PREFIX[q.topicId] === prefix)
       .map((q) => Number(q.id.match(new RegExp(`^${prefix}(\\d+)`))?.[1] ?? 0));
     return {
       topic: `${t.emoji} ${t.name}`,
-      count: nums.length,
+      count: QUESTIONS.filter((q) => q.topicId === t.id).length,
       nextId: `${prefix}${Math.max(0, ...nums) + 1}`,
     };
   });

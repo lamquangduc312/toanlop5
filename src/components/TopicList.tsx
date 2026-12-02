@@ -116,13 +116,17 @@ export default function TopicList({ stats, onStart, onReview }: Props) {
 
       <div className="grid gap-5 md:grid-cols-2">
         {TOPICS.map((topic, i) => (
-          <TopicCard
-            key={topic.id}
-            topic={topic}
-            index={i}
-            stat={stats.topicStats.find((s) => s.topicId === topic.id)}
-            onStart={() => onStart(topic.id)}
-          />
+          <div key={topic.id} className="contents">
+            {topic.parent && !TOPICS[i - 1]?.parent && (
+              <h2 className="mt-4 text-2xl font-bold text-slate-800 md:col-span-2">📖 Luyện riêng từng dạng toán có lời văn</h2>
+            )}
+            <TopicCard
+              topic={topic}
+              index={i}
+              stat={stats.topicStats.find((s) => s.topicId === topic.id)}
+              onStart={() => onStart(topic.id)}
+            />
+          </div>
         ))}
       </div>
     </section>

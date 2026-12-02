@@ -1,4 +1,4 @@
-import { EXAM_DURATION_MIN, EXAMS, FOCUS_QUESTION_IDS, QUESTION_MAP, QUESTIONS, TOPICS } from '../mockData';
+import { EXAM_DURATION_MIN, EXAMS, FOCUS_QUESTION_IDS, QUESTION_MAP, QUESTIONS, TOPICS, topicFamily } from '../mockData';
 import type { Question, QuizSession, TopicId } from '../types';
 
 const TOPIC_PRACTICE_SIZE = 10;
@@ -18,8 +18,10 @@ export function shuffle<T>(list: T[]): T[] {
   return a;
 }
 
+/** Câu của chủ đề, gồm cả câu của các chủ đề con (vd "Lời văn – tổng hợp" trộn mọi dạng lời văn) */
 export function questionsOfTopic(topicId: TopicId): Question[] {
-  return QUESTIONS.filter((q) => q.topicId === topicId);
+  const family = new Set(topicFamily(topicId));
+  return QUESTIONS.filter((q) => family.has(q.topicId));
 }
 
 /** Luyện chủ đề: ưu tiên các câu lần trước làm sai, phần còn lại chọn ngẫu nhiên */
@@ -56,9 +58,9 @@ export function buildExamSession(examId: string): QuizSession {
   };
 }
 
-/** Đề ngẫu nhiên: mỗi chủ đề 2 câu, xếp theo thứ tự chủ đề như đề thật */
+/** Đề ngẫu nhiên: mỗi chủ đề gốc 2 câu (các dạng lời văn tính chung là 1 chủ đề), xếp theo thứ tự chủ đề như đề thật */
 export function buildRandomExamSession(): QuizSession {
-  const questions = TOPICS.flatMap((t) => {
+  const questions = TOPICS.filter((t) => !t.parent).flatMap((t) => {
     const all = questionsOfTopic(t.id);
     const focus = shuffle(all.filter((q) => focusSet.has(q.id))).slice(0, FOCUS_PER_RANDOM_EXAM);
     const others = shuffle(all.filter((q) => !focusSet.has(q.id)));

@@ -6,7 +6,15 @@ export type TopicId =
   | 'doi-don-vi'
   | 'dien-tich'
   | 'tinh-toan'
-  | 'loi-van';
+  | 'loi-van'
+  // Các dạng toán có lời văn (chủ đề con của 'loi-van')
+  | 'tong-hieu'
+  | 'trung-binh-cong'
+  | 'tong-ti'
+  | 'rut-ve-don-vi'
+  | 'dien-tich-nang-suat'
+  | 'mua-ban-con-lai'
+  | 'tang-giam-kich-thuoc';
 
 export interface Topic {
   id: TopicId;
@@ -25,6 +33,8 @@ export interface Topic {
   text: string;
   /** Màu nút bấm "lún" (dùng cùng lớp .btn) */
   btn: string;
+  /** Chủ đề cha: luyện chủ đề cha sẽ trộn câu của mọi chủ đề con */
+  parent?: TopicId;
 }
 
 interface BaseQuestion {
