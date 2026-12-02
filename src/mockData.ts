@@ -110,11 +110,12 @@ export const TOPICS: Topic[] = [
   {
     id: 'dien-tich',
     name: 'Đơn vị diện tích, héc-ta, km²',
-    description: 'Đổi m², dm², cm², ha, km²; tính diện tích hình chữ nhật rồi đổi ra ha, km².',
+    description: 'Đổi m², dm², cm², ha, km²; diện tích hình chữ nhật, hình tam giác.',
     tips: [
       'Hai đơn vị diện tích liền nhau gấp nhau 100 lần: 1 m² = 100 dm²; 1 dm² = 100 cm².',
       '1 ha = 10 000 m²; 1 km² = 100 ha = 1 000 000 m².',
       'Mỗi bậc chiếm 2 chữ số: 5 m² 9 dm² = 5,09 m²; 2 ha 13 m² = 2,0013 ha.',
+      'Diện tích tam giác = Đáy × Chiều cao : 2 (đáy và chiều cao phải CÙNG đơn vị).',
     ],
     emoji: '🗺️',
     accent: 'bg-teal-100 text-teal-700',
@@ -132,6 +133,9 @@ export const TOPICS: Topic[] = [
       'Nhân, chia trước – cộng, trừ sau; có ngoặc thì làm trong ngoặc trước.',
       'Cộng/trừ số thập phân: đặt các dấu phẩy thẳng cột.',
       'Tính nhanh: ghép các số có tổng tròn: 4,25 + 2,75 = 7; 25,7 + 4,3 = 30.',
+      'Tìm số còn thiếu: Thừa số = Tích : thừa số kia; Số bị chia = Thương × Số chia; Số chia = Số bị chia : Thương. Tìm xong luôn THỬ LẠI.',
+      'Trừ có mượn: mượn ở hàng nào thì NHỚ 1 cộng vào hàng bên trái. Thử lại: hiệu + số trừ = số bị trừ.',
+      '× 0,1 / 0,01 → dời dấu phẩy sang TRÁI 1 / 2 chữ số; : 0,1 / 0,01 → dời sang PHẢI.',
     ],
     emoji: '🧮',
     accent: 'bg-indigo-100 text-indigo-700',
@@ -457,6 +461,17 @@ export const QUESTIONS: Question[] = [
   DT.mc('dt31', '1 500 cm² … 15 dm²', CMP, 2,
     '1 dm² = 100 cm² → 15 dm² = 1 500 cm². (Đã sửa: tài liệu gốc ghi nhầm × 1 000.)', 'Đề 7 – KNTT'),
   DT.mc('dt32', '25 m² 80 cm² … 2 580 cm²', CMP, 0, '25 m² 80 cm² = 250 000 + 80 = 250 080 cm² > 2 580 cm².', 'Đề 7 – KNTT'),
+  DT.mc('dt33', 'Diện tích tam giác có đáy 12 cm, chiều cao 8 cm là:', ['96 cm²', '48 cm²', '40 cm²', '20 cm²'], 1,
+    'Diện tích tam giác = Đáy × Chiều cao : 2 = 12 × 8 : 2 = 48 (cm²). (96 là quên chia 2.)', 'KT định kì tháng 11 – 5A7'),
+  DT.input('dt34', 'Một mảnh đất hình tam giác có độ dài đáy 24 m, chiều cao 15 m. Tính diện tích mảnh đất đó.', '180',
+    '24 × 15 : 2 = 180 (m²).', 'KT định kì tháng 11 – 5A7', 'm²', 1),
+  DT.mc('dt35', 'Tam giác có đáy 15 cm, chiều cao 6 cm. Diện tích là:', ['90 cm²', '21 cm²', '45 cm²', '30 cm²'], 2,
+    '15 × 6 : 2 = 45 (cm²).', 'Chuyên đề ôn tập (từ KT tháng 11)'),
+  DT.input('dt36', 'Tam giác có đáy 3,5 dm, chiều cao 2,4 dm. Diện tích là … dm²', '4,2', '3,5 × 2,4 : 2 = 8,4 : 2 = 4,2 (dm²).', 'Chuyên đề ôn tập (từ KT tháng 11)', 'dm²', 0.5),
+  DT.input('dt37', 'Tam giác vuông có hai cạnh góc vuông dài 6 cm và 8 cm. Diện tích là … cm²', '24',
+    'Tam giác vuông: một cạnh góc vuông là đáy, cạnh kia là chiều cao → 6 × 8 : 2 = 24 (cm²).', 'Chuyên đề ôn tập (từ KT tháng 11)', 'cm²', 0.5),
+  DT.input('dt38', 'Tam giác có đáy 2,5 m, chiều cao 16 dm. Diện tích là … m²', '2',
+    'Đổi cùng đơn vị: 16 dm = 1,6 m → 2,5 × 1,6 : 2 = 2 (m²).', 'Chuyên đề ôn tập (từ KT tháng 11)', 'm²', 1),
 
   // ======================= TÍNH TOÁN =======================
   TT.input('tt1', 'Tính: 139 382 + 56 466', '195848', 'Đặt tính thẳng hàng rồi cộng từ phải sang trái: 195 848.', 'Đề 1 – KNTT'),
@@ -495,6 +510,74 @@ export const QUESTIONS: Question[] = [
   TT.input('tt32', 'Tính: 182 729 + 13 182 × 41', '723191', '13 182 × 41 = 540 462; 182 729 + 540 462 = 723 191.', 'Đề 14 – KNTT'),
   TT.input('tt33', 'Tính: 250 000 + 12 860 : 4 – 53 215', '200000', '12 860 : 4 = 3 215; 250 000 + 3 215 – 53 215 = 200 000.', 'Đề 12 – KNTT'),
   TT.input('tt34', 'Tính nhẩm: 202 340 : 10', '20234', 'Chia cho 10: bỏ bớt một chữ số 0 ở tận cùng → 20 234.', 'Đề 13 – KNTT'),
+
+  // ----- Bài kiểm tra định kì tháng 11 (lớp 5A7) -----
+  TT.mc('tt35', 'Kết quả của phép tính 26,45 + 13,8 là:', ['40,25', '40,35', '39,25', '40,45'], 0,
+    'Viết 13,8 = 13,80 rồi đặt dấu phẩy thẳng cột: 26,45 + 13,80 = 40,25.', 'KT định kì tháng 11 – 5A7'),
+  TT.mc('tt36', '72,6 : 6 bằng:', ['12,1', '12,6', '11,2', '12,01'], 0,
+    '72 : 6 = 12, viết dấu phẩy vào thương rồi chia tiếp 6 : 6 = 1 → 12,1. Thử lại: 12,1 × 6 = 72,6.', 'KT định kì tháng 11 – 5A7'),
+  TT.mc('tt37', '4,25 × 1,2 bằng:', ['5,1', '4,5', '51', '5,01'], 0,
+    '425 × 12 = 5 100. Hai thừa số có tất cả 3 chữ số thập phân → 5,100 = 5,1.', 'KT định kì tháng 11 – 5A7'),
+  TT.mc('tt38', 'Số thích hợp điền vào 18,75 + … = 32,4 là:', ['13,65', '14,65', '13,75', '12,65'], 0,
+    'Số hạng chưa biết = Tổng – Số hạng đã biết = 32,40 – 18,75 = 13,65.', 'KT định kì tháng 11 – 5A7'),
+  TT.mc('tt39', '3,56 : 0,01 bằng:', ['0,356', '35,6', '356', '3 560'], 2,
+    'Chia cho 0,01 = nhân với 100: dời dấu phẩy sang PHẢI 2 chữ số → 356.', 'KT định kì tháng 11 – 5A7'),
+  TT.input('tt40', 'Đặt tính rồi tính: 56,38 + 27,6', '83,98', '56,38 + 27,60 = 83,98 (dấu phẩy thẳng cột).', 'KT định kì tháng 11 – 5A7', undefined, 0.5),
+  TT.input('tt41', 'Đặt tính rồi tính: 90 – 34,75', '55,25', 'Viết 90 = 90,00 rồi trừ: 90,00 – 34,75 = 55,25. Thử lại: 55,25 + 34,75 = 90.', 'KT định kì tháng 11 – 5A7', undefined, 0.5),
+  TT.input('tt42', 'Đặt tính rồi tính: 6,24 × 3,5', '21,84', '624 × 35 = 21 840. Hai thừa số có 3 chữ số thập phân → 21,840 = 21,84.', 'KT định kì tháng 11 – 5A7', undefined, 0.5),
+  TT.input('tt43', 'Đặt tính rồi tính: 45,36 : 1,8', '25,2',
+    'Số chia có 1 chữ số thập phân → dời dấu phẩy cả hai số sang phải 1 chữ số: 453,6 : 18.\n45 : 18 = 2 dư 9; hạ 3 → 93 : 18 = 5 dư 3; viết dấu phẩy, hạ 6 → 36 : 18 = 2.\nKết quả 25,2 (KHÔNG phải 2,52). Thử lại: 25,2 × 1,8 = 45,36.', 'KT định kì tháng 11 – 5A7', undefined, 0.5),
+  TT.input('tt44', 'Tính giá trị biểu thức: 24,5 × 0,1 + 3,68 : 0,01', '370,45',
+    '× 0,1 → dời dấu phẩy sang TRÁI 1 chữ số: 2,45.  : 0,01 → dời sang PHẢI 2 chữ số: 368.\n2,45 + 368 = 370,45.', 'KT định kì tháng 11 – 5A7', undefined, 0.5),
+  TT.input('tt45', 'Tính giá trị biểu thức: 5,25 × 4,8 – 2,4 × 5,25', '12,6',
+    'Cách nhanh: 5,25 × (4,8 – 2,4) = 5,25 × 2,4 = 12,6.\n(Hoặc 25,2 – 12,6 = 12,6.)', 'KT định kì tháng 11 – 5A7', undefined, 0.5),
+  TT.input('tt46', 'Tính bằng cách thuận tiện: 7,5 × 2,4 + 7,5 × 6,6', '67,5',
+    'a × b + a × c = a × (b + c): 7,5 × (2,4 + 6,6) = 7,5 × 9 = 67,5.', 'KT định kì tháng 11 – 5A7', undefined, 1),
+  TT.input('tt47', 'Điền số thích hợp: 4,8 × … = 36', '7,5',
+    'Thừa số chưa biết = Tích : Thừa số đã biết = 36 : 4,8 = 7,5.\nThử lại: 4,8 × 7,5 = 36 ✓', 'KT định kì tháng 11 – 5A7', undefined, 0.25),
+  TT.input('tt48', 'Điền số thích hợp: … : 2,5 = 6,4', '16',
+    'Số bị chia = Thương × Số chia = 6,4 × 2,5 = 16.\nThử lại: 16 : 2,5 = 6,4 ✓', 'KT định kì tháng 11 – 5A7', undefined, 0.25),
+  TT.input('tt49', 'Điền số thích hợp: 15,72 : … = 3', '5,24',
+    'Số chia = Số bị chia : Thương = 15,72 : 3 = 5,24.\nThử lại: 5,24 × 3 = 15,72 ✓ (5,34 × 3 = 16,02 – sai).', 'KT định kì tháng 11 – 5A7', undefined, 0.25),
+  TT.input('tt50', 'Điền số thích hợp: 0,56 × … = 5,6', '10',
+    'Thừa số chưa biết = 5,6 : 0,56 = 10 (5,6 gấp 0,56 đúng 10 lần – dấu phẩy dời sang phải 1 chữ số).', 'KT định kì tháng 11 – 5A7', undefined, 0.25),
+
+  // ----- Chuyên đề: tìm thành phần chưa biết (Ngân sai Bài 4) -----
+  TT.input('tt51', 'Điền số thích hợp: 2,5 × … = 17,5', '7', 'Thừa số chưa biết = Tích : Thừa số đã biết = 17,5 : 2,5 = 7. Thử lại: 2,5 × 7 = 17,5 ✓', 'Chuyên đề ôn tập (từ KT tháng 11)', undefined, 0.5),
+  TT.input('tt52', 'Điền số thích hợp: … × 0,4 = 9,6', '24', 'Thừa số chưa biết = 9,6 : 0,4 = 24. Thử lại: 24 × 0,4 = 9,6 ✓', 'Chuyên đề ôn tập (từ KT tháng 11)', undefined, 0.5),
+  TT.input('tt53', 'Điền số thích hợp: 22,8 : … = 6', '3,8', 'Số chia = Số bị chia : Thương = 22,8 : 6 = 3,8. Thử lại: 22,8 : 3,8 = 6 ✓', 'Chuyên đề ôn tập (từ KT tháng 11)', undefined, 0.5),
+  TT.input('tt54', 'Điền số thích hợp: … : 1,5 = 4,2', '6,3', 'Số bị chia = Thương × Số chia = 4,2 × 1,5 = 6,3. Thử lại: 6,3 : 1,5 = 4,2 ✓', 'Chuyên đề ôn tập (từ KT tháng 11)', undefined, 0.5),
+  TT.input('tt55', 'Điền số thích hợp: 7,2 × … = 54', '7,5', 'Thừa số chưa biết = 54 : 7,2 = 540 : 72 = 7,5. Thử lại: 7,2 × 7,5 = 54 ✓', 'Chuyên đề ôn tập (từ KT tháng 11)', undefined, 0.5),
+  TT.input('tt56', 'Điền số thích hợp: 18,9 : … = 4,5', '4,2', 'Số chia = 18,9 : 4,5 = 189 : 45 = 4,2. Thử lại: 4,5 × 4,2 = 18,9 ✓', 'Chuyên đề ôn tập (từ KT tháng 11)', undefined, 0.5),
+  TT.mc('tt57', 'Trong phép tính 15,72 : … = 3, muốn tìm số còn thiếu (số chia) ta làm thế nào?',
+    ['Lấy 15,72 × 3', 'Lấy 15,72 – 3', 'Lấy 15,72 : 3', 'Lấy 15,72 + 3'], 2,
+    'Số chia = Số bị chia : Thương → 15,72 : 3 = 5,24.\nGhi nhớ: Thừa số = Tích : thừa số kia; Số bị chia = Thương × Số chia; Số chia = Số bị chia : Thương.', 'Chuyên đề ôn tập (từ KT tháng 11)'),
+  TT.mc('tt58', 'Trong phép tính … : 2,5 = 6,4, số còn thiếu (số bị chia) tìm bằng phép tính nào?',
+    ['6,4 : 2,5', '6,4 × 2,5', '6,4 – 2,5', '6,4 + 2,5'], 1,
+    'Số bị chia = Thương × Số chia = 6,4 × 2,5 = 16.', 'Chuyên đề ôn tập (từ KT tháng 11)'),
+
+  // ----- Chuyên đề: trừ số thập phân có nhớ (Ngân sai Bài 5, Bài 7) -----
+  TT.input('tt59', 'Tính: 125 – 66,25', '58,75',
+    'Viết 125 = 125,00. Trừ từ phải sang trái, mượn 1 thì phải NHỚ 1 sang hàng bên trái:\n0 – 5 mượn → 5, nhớ 1; 0 – (2 + 1) mượn → 7, nhớ 1; 5 – (6 + 1) mượn → 8, nhớ 1; 2 – (6 + 1) mượn → 5, nhớ 1; 1 – 1 = 0.\n→ 58,75. Thử lại: 58,75 + 66,25 = 125 ✓', 'Chuyên đề ôn tập (từ KT tháng 11)', undefined, 0.5),
+  TT.input('tt60', 'Tính: 23,04 – 18,72', '4,32',
+    '4 – 2 = 2; 0 – 7 mượn → 3, nhớ 1; 3 – (8 + 1) mượn → 4, nhớ 1; 2 – (1 + 1) = 0 → 4,32.\nThử lại: 4,32 + 18,72 = 23,04 ✓', 'Chuyên đề ôn tập (từ KT tháng 11)', undefined, 0.5),
+  TT.input('tt61', 'Tính: 200 – 47,36', '152,64', 'Viết 200 = 200,00 rồi trừ (nhớ đủ các lần mượn) → 152,64. Thử lại: 152,64 + 47,36 = 200 ✓', 'Chuyên đề ôn tập (từ KT tháng 11)', undefined, 0.5),
+  TT.input('tt62', 'Tính: 63,04 – 27,58', '35,46', '63,04 – 27,58 = 35,46. Thử lại: 35,46 + 27,58 = 63,04 ✓', 'Chuyên đề ôn tập (từ KT tháng 11)', undefined, 0.5),
+  TT.input('tt63', 'Tính: 50,2 – 18,75', '31,45', 'Viết 50,2 = 50,20: 50,20 – 18,75 = 31,45. Thử lại: 31,45 + 18,75 = 50,2 ✓', 'Chuyên đề ôn tập (từ KT tháng 11)', undefined, 0.5),
+  TT.mc('tt64', 'Bạn An tính 125 – 66,25 = 59,75. Cách kiểm tra nhanh nhất xem An đúng hay sai là:',
+    ['Tính lại 125 – 66,25 một lần nữa', 'Cộng 59,75 + 66,25 xem có bằng 125 không', 'Nhân 59,75 × 2', 'Không cần kiểm tra'], 1,
+    'Thử lại phép trừ bằng phép cộng: 59,75 + 66,25 = 126 ≠ 125 → An sai (quên nhớ 1). Đúng là 58,75.', 'Chuyên đề ôn tập (từ KT tháng 11)'),
+
+  // ----- Chuyên đề: nhân, chia số thập phân -----
+  TT.mc('tt65', '45,36 : 1,8 bằng:', ['2,52', '25,2', '252', '0,252'], 1,
+    'Dời dấu phẩy: 453,6 : 18 = 25,2. Ước lượng: 45 : 1,8 ≈ 25 → chọn 25,2.', 'Chuyên đề ôn tập (từ KT tháng 11)'),
+  TT.input('tt66', 'Tính: 8,64 : 2,4', '3,6', 'Dời dấu phẩy: 86,4 : 24 = 3,6. Thử lại: 3,6 × 2,4 = 8,64 ✓', 'Chuyên đề ôn tập (từ KT tháng 11)', undefined, 0.5),
+  TT.input('tt67', 'Tính: 33,6 : 1,6', '21', '336 : 16 = 21. Thử lại: 21 × 1,6 = 33,6 ✓', 'Chuyên đề ôn tập (từ KT tháng 11)', undefined, 0.5),
+  TT.input('tt68', 'Tính: 9,45 : 0,35', '27', 'Dời dấu phẩy 2 chữ số: 945 : 35 = 27.', 'Chuyên đề ôn tập (từ KT tháng 11)', undefined, 0.5),
+  TT.input('tt69', 'Tính: 4,7 : 0,01', '470', 'Chia cho 0,01 = nhân với 100 → dời dấu phẩy sang phải 2 chữ số: 470.', 'Chuyên đề ôn tập (từ KT tháng 11)', undefined, 0.5),
+  TT.input('tt70', 'Tính: 56,3 × 0,1', '5,63', 'Nhân với 0,1 = chia cho 10 → dời dấu phẩy sang trái 1 chữ số: 5,63.', 'Chuyên đề ôn tập (từ KT tháng 11)', undefined, 0.5),
+  TT.input('tt71', 'Tính bằng cách thuận tiện: 3,6 × 7,5 – 3,6 × 2,5', '18', '3,6 × (7,5 – 2,5) = 3,6 × 5 = 18.', 'Chuyên đề ôn tập (từ KT tháng 11)', undefined, 1),
+  TT.input('tt72', 'Tính bằng cách thuận tiện: 4,25 × 6,8 + 4,25 × 3,2', '42,5', '4,25 × (6,8 + 3,2) = 4,25 × 10 = 42,5.', 'Chuyên đề ôn tập (từ KT tháng 11)', undefined, 1),
 
   // ======================= TOÁN CÓ LỜI VĂN =======================
   LV.input('lv1', 'Xưởng nhập hàng 3 lần, trung bình mỗi lần 4 tấn 200 kg. Lần 1 nhập 3 tấn 700 kg, lần 2 nhập 4 tấn 300 kg. Lần 3 nhập bao nhiêu tấn?', '4,6',
@@ -591,10 +674,21 @@ export const QUESTIONS: Question[] = [
     'Diện tích tăng thêm: 60 – 48 = 12 (m²) – là hình chữ nhật dài 3 m, cùng chiều rộng.\nChiều rộng: 12 : 3 = 4 (m) (hình chữ nhật KHÔNG nhân 2)\nChiều dài ban đầu: 48 : 4 = 12 (m).', 'Chuyên đề tăng – giảm đáy', 'm', 2),
   LV.input('lv44', 'Một hình chữ nhật, nếu giữ nguyên chiều dài và giảm chiều rộng đi 2,5 m thì diện tích giảm đi 30 m². Tính chiều dài hình chữ nhật.', '12',
     'Phần diện tích giảm là hình chữ nhật rộng 2,5 m, cùng chiều dài.\nChiều dài: 30 : 2,5 = 12 (m).', 'Chuyên đề tăng – giảm đáy', 'm', 1),
+  LV.input('lv45', 'Một cửa hàng có 125 kg gạo. Buổi sáng bán được 38,5 kg, buổi chiều bán được 27,75 kg. Hỏi cửa hàng còn lại bao nhiêu ki-lô-gam gạo?', '58,75',
+    'Cả ngày bán: 38,5 + 27,75 = 66,25 (kg)\nCòn lại: 125 – 66,25 = 58,75 (kg)\nThử lại: 58,75 + 66,25 = 125 ✓ (nhớ 1 khi trừ có mượn – không phải 59,75).', 'KT định kì tháng 11 – 5A7', 'kg', 0.5),
+  LV.input('lv46', 'Cửa hàng có 240 kg đường. Buổi sáng bán 85,5 kg, buổi chiều bán 67,25 kg. Cửa hàng còn lại bao nhiêu ki-lô-gam đường?', '87,25',
+    'Đã bán: 85,5 + 67,25 = 152,75 (kg)\nCòn lại: 240 – 152,75 = 87,25 (kg). Thử lại: 87,25 + 152,75 = 240 ✓', 'Chuyên đề ôn tập (từ KT tháng 11)', 'kg', 1),
+  LV.input('lv47', 'Một thùng có 50 l dầu. Lần đầu lấy ra 12,75 l, lần sau lấy ra 18,6 l. Trong thùng còn lại bao nhiêu lít dầu?', '18,65',
+    'Đã lấy: 12,75 + 18,6 = 31,35 (l)\nCòn lại: 50 – 31,35 = 18,65 (l). Thử lại: 18,65 + 31,35 = 50 ✓', 'Chuyên đề ôn tập (từ KT tháng 11)', 'l', 1),
+  LV.input('lv48', 'Mảnh đất hình tam giác có đáy 32 m, chiều cao bằng 3/4 độ dài đáy. Tính diện tích mảnh đất.', '384',
+    'Chiều cao: 32 × 3/4 = 24 (m)\nDiện tích: 32 × 24 : 2 = 384 (m²).', 'Chuyên đề ôn tập (từ KT tháng 11)', 'm²', 1),
 ];
 
 /** Dạng bài cần luyện nhiều (Ngân từng làm sai) – ưu tiên xuất hiện khi luyện chủ đề và trong đề ngẫu nhiên */
-export const FOCUS_QUESTION_IDS = ['lv32', 'lv33', 'lv34', 'lv35', 'lv36', 'lv37', 'lv38', 'lv39', 'lv40', 'lv41', 'lv42', 'lv43', 'lv44'];
+export const FOCUS_QUESTION_IDS = ['lv32', 'lv33', 'lv34', 'lv35', 'lv36', 'lv37', 'lv38', 'lv39', 'lv40', 'lv41', 'lv42', 'lv43', 'lv44',
+  // Từ bài KT tháng 11: tìm thành phần chưa biết, trừ có nhớ, chia số thập phân
+  'tt47', 'tt49', 'tt51', 'tt52', 'tt53', 'tt54', 'tt55', 'tt56', 'tt57', 'tt58', 'tt59', 'tt60', 'tt61', 'tt62', 'tt63', 'tt64', 'tt65', 'tt66',
+  'lv45', 'lv46', 'lv47'];
 
 export const QUESTION_MAP: Record<string, Question> = Object.fromEntries(QUESTIONS.map((q) => [q.id, q]));
 
@@ -635,4 +729,10 @@ export const EXAMS: Exam[] = [
     ['ps11', 'ps10', 'lt17', 'ps16', 'lv21', 'dt22', 'dt20', 'dt21', 'ss19', 'lv19', 'lv20']),
   exam('chuyen-de-tang-giam-day', 'Chuyên đề: Tăng – giảm đáy, chiều cao', 'Chuyên đề ôn tập (từ Bài 7)',
     ['lv34', 'lv35', 'lv36', 'lv32', 'lv33', 'lv37', 'lv38', 'lv42', 'lv39', 'lv40', 'lv41', 'lv43', 'lv44']),
+  exam('kt-thang-11-5a7', 'Kiểm tra định kì tháng 11 (lớp 5A7)', 'Đề KT định kì tháng 11',
+    ['tt35', 'tt36', 'tt37', 'tt38', 'tt39', 'dt33', 'tt40', 'tt41', 'tt42', 'tt43', 'tt44', 'tt45', 'tt46', 'tt47', 'tt48', 'tt49', 'tt50', 'lv45', 'dt34', 'lv32', 'lv33']),
+  exam('chuyen-de-tim-so-tru-nho', 'Chuyên đề: Tìm số còn thiếu & trừ có nhớ', 'Chuyên đề ôn tập (từ KT tháng 11)',
+    ['tt57', 'tt58', 'tt64', 'tt51', 'tt52', 'tt53', 'tt54', 'tt55', 'tt56', 'tt59', 'tt60', 'tt61', 'tt62', 'tt63', 'tt65', 'tt66', 'lv46', 'lv47']),
+  exam('chuyen-de-so-thap-phan-tam-giac', 'Chuyên đề: Nhân chia số thập phân & diện tích tam giác', 'Chuyên đề ôn tập (từ KT tháng 11)',
+    ['tt65', 'tt66', 'tt67', 'tt68', 'tt69', 'tt70', 'tt71', 'tt72', 'dt35', 'dt36', 'dt37', 'dt38', 'lv48', 'lv36', 'lv32', 'lv33']),
 ];
