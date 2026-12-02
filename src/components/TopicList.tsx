@@ -79,6 +79,25 @@ function TopicCard({ topic, index, stat, onStart }: { topic: Topic; index: numbe
 
 export default function TopicList({ stats, onStart, onReview }: Props) {
   const goodCount = stats.topicStats.filter((s) => s.level === 'good').length;
+
+  // Chủ đề chưa ôn lên đầu để bé làm trước; số "Chủ đề N" vẫn giữ theo thứ tự gốc
+  const items = TOPICS.map((topic, index) => ({ topic, index, stat: stats.topicStats.find((s) => s.topicId === topic.id) }));
+  const fresh = items.filter((x) => (x.stat?.level ?? 'none') === 'none');
+  const done = items.filter((x) => (x.stat?.level ?? 'none') !== 'none');
+
+  const renderGrid = (list: typeof items) =>
+    list.length > 0 && (
+      <div className="grid gap-5 md:grid-cols-2">
+        {list.map(({ topic, index, stat }, i) => (
+          <div key={topic.id} className="contents">
+            {topic.parent && !list[i - 1]?.topic.parent && (
+              <h3 className="mt-4 text-xl font-bold text-slate-700 md:col-span-2">📖 Luyện riêng từng dạng toán có lời văn</h3>
+            )}
+            <TopicCard topic={topic} index={index} stat={stat} onStart={() => onStart(topic.id)} />
+          </div>
+        ))}
+      </div>
+    );
   const { name, child, stars, loggedIn, openAccount } = useLearner();
 
   return (
@@ -114,21 +133,12 @@ export default function TopicList({ stats, onStart, onReview }: Props) {
         </div>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2">
-        {TOPICS.map((topic, i) => (
-          <div key={topic.id} className="contents">
-            {topic.parent && !TOPICS[i - 1]?.parent && (
-              <h2 className="mt-4 text-2xl font-bold text-slate-800 md:col-span-2">📖 Luyện riêng từng dạng toán có lời văn</h2>
-            )}
-            <TopicCard
-              topic={topic}
-              index={i}
-              stat={stats.topicStats.find((s) => s.topicId === topic.id)}
-              onStart={() => onStart(topic.id)}
-            />
-          </div>
-        ))}
-      </div>
+      {fresh.length > 0 && done.length > 0 && (
+        <h2 className="text-2xl font-bold text-slate-800">🌱 Chủ đề chưa ôn – làm trước nhé! ({fresh.length})</h2>
+      )}
+      {renderGrid(fresh)}
+      {fresh.length > 0 && done.length > 0 && <h2 className="pt-2 text-2xl font-bold text-slate-800">✅ Chủ đề đã luyện</h2>}
+      {renderGrid(done)}
     </section>
   );
 }
