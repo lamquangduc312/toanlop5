@@ -149,6 +149,7 @@ export const TOPICS: Topic[] = [
       'Tổng – hiệu: Số lớn = (Tổng + Hiệu) : 2. Đề cho chu vi thì lấy NỬA chu vi làm tổng.',
       'Trung bình cộng = Tổng : số phần. Ngược lại: Tổng = Trung bình × số phần.',
       'Diện tích & thu hoạch: tìm cạnh → diện tích → đổi ha → sản lượng → đổi đơn vị theo câu hỏi.',
+      'Tăng đáy, giữ chiều cao: phần diện tích tăng là tam giác có đáy = phần tăng, CÙNG chiều cao → Chiều cao = Diện tích tăng × 2 : Phần đáy tăng (hình chữ nhật thì không × 2).',
       'Luôn đọc lại câu hỏi xem cần đáp số theo đơn vị nào (tạ, tấn, yến…).',
     ],
     emoji: '📖',
@@ -558,7 +559,42 @@ export const QUESTIONS: Question[] = [
     'Số túi đã bán: 1 540 000 : 140 000 = 11 (túi)\nLúc đầu: 11 × 2 = 22 (túi)\nSố gạo: 22 × 12 = 264 (kg).', 'TH Đồng Hòa', 'kg', 1),
   LV.mc('lv31', 'Bác An thu 2 tấn 35 kg hạt điều và hạnh nhân; hạnh nhân chiếm 2/5 tổng số. Số hạnh nhân là:', ['814 kg', '914 kg', '1 221 kg', '1 231 kg'], 0,
     '2 tấn 35 kg = 2 035 kg → 2 035 × 2/5 = 814 (kg).', 'Đề 15 – KNTT', 0.5),
+
+  // ----- Chuyên đề: tăng/giảm đáy hoặc chiều cao, giữ nguyên kích thước còn lại (từ Bài 7 Ngân làm sai) -----
+  // Mấu chốt: phần diện tích tăng/giảm = một tam giác nhỏ có đáy = phần tăng thêm, CÙNG chiều cao.
+  LV.input('lv32', 'Một hình tam giác có diện tích 18,72 m². Nếu tăng độ dài đáy thêm 2,4 m và giữ nguyên chiều cao thì diện tích tam giác mới là 23,04 m². Tính chiều cao của hình tam giác ban đầu.', '3,6',
+    'Diện tích tăng thêm: 23,04 – 18,72 = 4,32 (m²)\nPhần tăng thêm là một tam giác có đáy 2,4 m và CÙNG chiều cao với tam giác ban đầu.\nChiều cao = Diện tích × 2 : Đáy = 4,32 × 2 : 2,4 = 3,6 (m).\n(Vì sao × 2? Tam giác là nửa hình chữ nhật: 4,32 × 2 = 8,64 m² là hình chữ nhật dài 2,4 m → rộng = 8,64 : 2,4 = 3,6 m.)', 'Bài 7 – bài kiểm tra của Ngân', 'm', 1),
+  LV.input('lv33', 'Một hình tam giác có diện tích 18,72 m². Nếu tăng độ dài đáy thêm 2,4 m và giữ nguyên chiều cao thì diện tích tam giác mới là 23,04 m². Tính độ dài đáy ban đầu.', '10,4',
+    'Diện tích tăng thêm: 23,04 – 18,72 = 4,32 (m²)\nChiều cao: 4,32 × 2 : 2,4 = 3,6 (m)\nĐáy ban đầu: 18,72 × 2 : 3,6 = 10,4 (m).\nThử lại: 10,4 × 3,6 : 2 = 18,72 ✓', 'Bài 7 – bài kiểm tra của Ngân', 'm', 1),
+  LV.mc('lv34', 'Tam giác có diện tích 18,72 m². Tăng đáy thêm 2,4 m, giữ nguyên chiều cao thì diện tích là 23,04 m². Phần diện tích tăng thêm (4,32 m²) chính là diện tích của hình nào?',
+    ['Tam giác có đáy 2,4 m và cùng chiều cao với tam giác ban đầu', 'Hình chữ nhật có chiều dài 2,4 m', 'Tam giác có đáy 2,4 m và chiều cao 2,4 m', 'Tam giác mới sau khi tăng đáy'], 0,
+    'Kéo dài đáy thêm 2,4 m thì tam giác mới = tam giác cũ + một tam giác nhỏ có đáy 2,4 m, chung đỉnh nên CÙNG chiều cao.\nVì vậy 4,32 m² là diện tích tam giác nhỏ đó → tìm được chiều cao.', 'Bài 7 – bài kiểm tra của Ngân', 0.5),
+  LV.mc('lv35', 'Một tam giác khi tăng đáy thêm 2,4 m (giữ nguyên chiều cao) thì diện tích tăng thêm 4,32 m². Phép tính đúng để tìm chiều cao là:',
+    ['4,32 : 2,4', '(4,32 + 2,4) : 2', '4,32 × 2 : 2,4', '4,32 – 2,4'], 2,
+    'Diện tích tam giác = Đáy × Chiều cao : 2 → Chiều cao = Diện tích × 2 : Đáy = 4,32 × 2 : 2,4 = 3,6 (m).\nKhông được cộng/trừ m² với m (khác loại đại lượng). Tam giác là nửa hình chữ nhật nên phải × 2.', 'Bài 7 – bài kiểm tra của Ngân', 0.5),
+  LV.mc('lv36', 'Tam giác có đáy 8 m, chiều cao 5 m. Nếu tăng đáy thêm 2 m và giữ nguyên chiều cao thì diện tích tăng thêm:',
+    ['10 m²', '5 m²', '25 m²', '2 m²'], 1,
+    'Phần tăng thêm là tam giác đáy 2 m, chiều cao 5 m: 2 × 5 : 2 = 5 (m²).\nThử lại: mới (8 + 2) × 5 : 2 = 25; cũ 8 × 5 : 2 = 20 → tăng 5 m² ✓', 'Chuyên đề tăng – giảm đáy', 0.5),
+  LV.input('lv37', 'Một tam giác có diện tích 45 cm². Nếu tăng đáy thêm 5 cm và giữ nguyên chiều cao thì diện tích là 60 cm². Tính chiều cao của tam giác.', '6',
+    'Diện tích tăng thêm: 60 – 45 = 15 (cm²)\nChiều cao: 15 × 2 : 5 = 6 (cm).\n(Đáy ban đầu: 45 × 2 : 6 = 15 cm.)', 'Chuyên đề tăng – giảm đáy', 'cm', 1),
+  LV.input('lv38', 'Một tam giác có diện tích 27 cm². Nếu giữ nguyên đáy và tăng chiều cao thêm 3 cm thì diện tích là 36 cm². Tính độ dài đáy của tam giác.', '6',
+    'Diện tích tăng thêm: 36 – 27 = 9 (cm²)\nPhần tăng thêm là tam giác có chiều cao 3 cm và CÙNG đáy.\nĐáy = 9 × 2 : 3 = 6 (cm). (Chiều cao ban đầu: 27 × 2 : 6 = 9 cm.)', 'Chuyên đề tăng – giảm đáy', 'cm', 1),
+  LV.input('lv39', 'Một tam giác có diện tích 30 m². Nếu giảm đáy đi 4 m và giữ nguyên chiều cao thì diện tích còn 20 m². Tính độ dài đáy ban đầu.', '12',
+    'Diện tích giảm đi: 30 – 20 = 10 (m²) – là tam giác có đáy 4 m, cùng chiều cao.\nChiều cao: 10 × 2 : 4 = 5 (m)\nĐáy ban đầu: 30 × 2 : 5 = 12 (m).', 'Chuyên đề tăng – giảm đáy', 'm', 2),
+  LV.input('lv40', 'Một tam giác có diện tích 21,6 m². Nếu tăng đáy thêm 3 m và giữ nguyên chiều cao thì diện tích tăng thêm 7,2 m². Tính độ dài đáy ban đầu.', '9',
+    'Đề cho sẵn phần tăng thêm 7,2 m² (không cần trừ).\nChiều cao: 7,2 × 2 : 3 = 4,8 (m)\nĐáy ban đầu: 21,6 × 2 : 4,8 = 9 (m).', 'Chuyên đề tăng – giảm đáy', 'm', 2),
+  LV.input('lv41', 'Một tam giác có diện tích 12,6 m². Nếu tăng đáy thêm 1,5 m và giữ nguyên chiều cao thì diện tích là 15,75 m². Tính độ dài đáy ban đầu.', '6',
+    'Diện tích tăng thêm: 15,75 – 12,6 = 3,15 (m²)\nChiều cao: 3,15 × 2 : 1,5 = 4,2 (m)\nĐáy ban đầu: 12,6 × 2 : 4,2 = 6 (m).', 'Chuyên đề tăng – giảm đáy', 'm', 2),
+  LV.input('lv42', 'Một tam giác, nếu giữ nguyên đáy và tăng chiều cao thêm 1,2 dm thì diện tích tăng thêm 4,8 dm². Tính độ dài đáy của tam giác.', '8',
+    'Phần tăng thêm là tam giác có chiều cao 1,2 dm, CÙNG đáy.\nĐáy = 4,8 × 2 : 1,2 = 8 (dm).', 'Chuyên đề tăng – giảm đáy', 'dm', 1),
+  LV.input('lv43', 'Một hình chữ nhật có diện tích 48 m². Nếu tăng chiều dài thêm 3 m và giữ nguyên chiều rộng thì diện tích là 60 m². Tính chiều dài ban đầu.', '12',
+    'Diện tích tăng thêm: 60 – 48 = 12 (m²) – là hình chữ nhật dài 3 m, cùng chiều rộng.\nChiều rộng: 12 : 3 = 4 (m) (hình chữ nhật KHÔNG nhân 2)\nChiều dài ban đầu: 48 : 4 = 12 (m).', 'Chuyên đề tăng – giảm đáy', 'm', 2),
+  LV.input('lv44', 'Một hình chữ nhật, nếu giữ nguyên chiều dài và giảm chiều rộng đi 2,5 m thì diện tích giảm đi 30 m². Tính chiều dài hình chữ nhật.', '12',
+    'Phần diện tích giảm là hình chữ nhật rộng 2,5 m, cùng chiều dài.\nChiều dài: 30 : 2,5 = 12 (m).', 'Chuyên đề tăng – giảm đáy', 'm', 1),
 ];
+
+/** Dạng bài cần luyện nhiều (Ngân từng làm sai) – ưu tiên xuất hiện khi luyện chủ đề và trong đề ngẫu nhiên */
+export const FOCUS_QUESTION_IDS = ['lv32', 'lv33', 'lv34', 'lv35', 'lv36', 'lv37', 'lv38', 'lv39', 'lv40', 'lv41', 'lv42', 'lv43', 'lv44'];
 
 export const QUESTION_MAP: Record<string, Question> = Object.fromEntries(QUESTIONS.map((q) => [q.id, q]));
 
@@ -597,4 +633,6 @@ export const EXAMS: Exam[] = [
     ['ss13', 'lt16', 'dt19', 'dd15', 'dd16', 'dt28', 'tt21', 'tt22', 'lv17', 'lv30']),
   exam('nguyen-van-troi', 'TH Nguyễn Văn Trỗi (Cát Hải)', 'Đề GK1 2025 – 2026',
     ['ps11', 'ps10', 'lt17', 'ps16', 'lv21', 'dt22', 'dt20', 'dt21', 'ss19', 'lv19', 'lv20']),
+  exam('chuyen-de-tang-giam-day', 'Chuyên đề: Tăng – giảm đáy, chiều cao', 'Chuyên đề ôn tập (từ Bài 7)',
+    ['lv34', 'lv35', 'lv36', 'lv32', 'lv33', 'lv37', 'lv38', 'lv42', 'lv39', 'lv40', 'lv41', 'lv43', 'lv44']),
 ];

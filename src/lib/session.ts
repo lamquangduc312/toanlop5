@@ -1,9 +1,13 @@
-import { EXAM_DURATION_MIN, EXAMS, QUESTION_MAP, QUESTIONS, TOPICS } from '../mockData';
+import { EXAM_DURATION_MIN, EXAMS, FOCUS_QUESTION_IDS, QUESTION_MAP, QUESTIONS, TOPICS } from '../mockData';
 import type { Question, QuizSession, TopicId } from '../types';
 
 const TOPIC_PRACTICE_SIZE = 10;
 const REVIEW_SIZE = 15;
 const RANDOM_EXAM_PER_TOPIC = 2;
+/** Số câu "dạng cần luyện nhiều" chắc chắn có trong mỗi lượt luyện chủ đề / đề ngẫu nhiên */
+const FOCUS_PER_PRACTICE = 3;
+const FOCUS_PER_RANDOM_EXAM = 1;
+const focusSet = new Set(FOCUS_QUESTION_IDS);
 
 export function shuffle<T>(list: T[]): T[] {
   const a = [...list];
@@ -23,13 +27,19 @@ export function buildTopicSession(topicId: TopicId, needReviewIds: string[]): Qu
   const all = questionsOfTopic(topicId);
   const reviewSet = new Set(needReviewIds);
   const wrongFirst = shuffle(all.filter((q) => reviewSet.has(q.id)));
-  const others = shuffle(all.filter((q) => !reviewSet.has(q.id)));
+  // Sau câu sai là vài câu dạng cần luyện nhiều, rồi mới đến các câu còn lại
+  const focus = shuffle(all.filter((q) => !reviewSet.has(q.id) && focusSet.has(q.id))).slice(0, FOCUS_PER_PRACTICE);
+  const picked = new Set([...wrongFirst, ...focus].map((q) => q.id));
+  const others = shuffle(all.filter((q) => !picked.has(q.id)));
   const topic = TOPICS.find((t) => t.id === topicId);
   return {
     mode: 'topic',
     refId: topicId,
     title: `Luyện chủ đề: ${topic?.name ?? topicId}`,
-    questions: [...wrongFirst, ...others].slice(0, TOPIC_PRACTICE_SIZE),
+    questions: [
+      ...wrongFirst,
+      ...shuffle([...focus, ...others.slice(0, Math.max(0, TOPIC_PRACTICE_SIZE - wrongFirst.length - focus.length))]),
+    ].slice(0, TOPIC_PRACTICE_SIZE),
     timeLimitSec: null,
   };
 }
@@ -48,7 +58,12 @@ export function buildExamSession(examId: string): QuizSession {
 
 /** Đề ngẫu nhiên: mỗi chủ đề 2 câu, xếp theo thứ tự chủ đề như đề thật */
 export function buildRandomExamSession(): QuizSession {
-  const questions = TOPICS.flatMap((t) => shuffle(questionsOfTopic(t.id)).slice(0, RANDOM_EXAM_PER_TOPIC));
+  const questions = TOPICS.flatMap((t) => {
+    const all = questionsOfTopic(t.id);
+    const focus = shuffle(all.filter((q) => focusSet.has(q.id))).slice(0, FOCUS_PER_RANDOM_EXAM);
+    const others = shuffle(all.filter((q) => !focusSet.has(q.id)));
+    return [...others.slice(0, RANDOM_EXAM_PER_TOPIC - focus.length), ...focus];
+  });
   return {
     mode: 'exam',
     refId: 'random',
