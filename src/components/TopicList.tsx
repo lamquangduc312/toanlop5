@@ -1,6 +1,6 @@
-import { ChevronDown, Play, RotateCcw } from 'lucide-react';
+import { BookOpen, ChevronDown, Play, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
-import { TOPICS } from '../mockData';
+import { LEARNING_PATH, TOPICS } from '../mockData';
 import { practiceSize, questionsOfTopic } from '../lib/session';
 import { DAILY_ROUND_GOAL } from '../lib/stars';
 import type { Stats, Topic, TopicId, TopicLevel, TopicStat } from '../types';
@@ -13,6 +13,7 @@ interface Props {
   roundsDone: number;
   onStart: (topicId: TopicId) => void;
   onReview: () => void;
+  onOpenFormulas: () => void;
 }
 
 export const LEVEL_BADGE: Record<TopicLevel, { label: string; cls: string }> = {
@@ -22,13 +23,37 @@ export const LEVEL_BADGE: Record<TopicLevel, { label: string; cls: string }> = {
   good: { label: '🌟 Giỏi lắm', cls: 'bg-emerald-100 text-emerald-700' },
 };
 
-/** Tiêu đề nhóm trước các chủ đề con của cùng một chủ đề cha */
-const GROUP_TITLES: Partial<Record<TopicId, string>> = {
-  'loi-van': '📖 Luyện riêng từng dạng toán có lời văn',
-  'hinh-hoc': '📐 Luyện riêng từng dạng hình học',
+/** Chủ đề "tổng hợp" (có chủ đề con) – đặt cuối mỗi phần, làm sau khi đã luyện từng dạng */
+const PARENT_IDS = new Set(TOPICS.flatMap((t) => (t.parent ? [t.parent] : [])));
+
+const SUGGEST_REASON: Record<TopicLevel, string> = {
+  weak: '💪 Cần ôn thêm',
+  none: '🌱 Học tiếp',
+  ok: '🙂 Sắp giỏi rồi',
+  good: '🌟 Giỏi',
 };
 
-function TopicCard({ topic, index, stat, onStart }: { topic: Topic; index: number; stat?: TopicStat; onStart: () => void }) {
+/** Gợi ý tối đa 3 chủ đề: chủ đề yếu → chủ đề chưa học (theo thứ tự lộ trình) → chủ đề khá */
+function suggestTopics(stats: Stats): { topic: Topic; level: TopicLevel }[] {
+  const leaves = LEARNING_PATH.flatMap((s) => s.topics).filter((id) => !PARENT_IDS.has(id));
+  const levelOf = (id: TopicId) => stats.topicStats.find((s) => s.topicId === id)?.level ?? 'none';
+  const pick = (level: TopicLevel) => leaves.filter((id) => levelOf(id) === level);
+  return [...pick('weak'), ...pick('none'), ...pick('ok')]
+    .slice(0, 3)
+    .map((id) => ({ topic: TOPICS.find((t) => t.id === id)!, level: levelOf(id) }));
+}
+
+const COLLAPSE_KEY = 'toan5-ha-ngan:collapsed-sections';
+
+function loadCollapsed(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(COLLAPSE_KEY) ?? '[]');
+  } catch {
+    return [];
+  }
+}
+
+function TopicCard({ topic, label, stat, onStart }: { topic: Topic; label: string; stat?: TopicStat; onStart: () => void }) {
   const [showTips, setShowTips] = useState(false);
   const badge = LEVEL_BADGE[stat?.level ?? 'none'];
   const [firstTip, ...moreTips] = topic.tips;
@@ -40,8 +65,8 @@ function TopicCard({ topic, index, stat, onStart }: { topic: Topic; index: numbe
           {topic.emoji}
         </span>
         <div className="min-w-0 flex-1">
-          <p className={`font-display text-sm font-bold uppercase tracking-wider ${topic.text}`}>Chủ đề {index + 1}</p>
-          <h2 className="text-xl font-bold leading-snug text-slate-800">{topic.name}</h2>
+          <p className={`font-display text-sm font-bold uppercase tracking-wider ${topic.text}`}>{label}</p>
+          <h2 className="text-xl font-bold leading-snug text-slate-800">{topic.name.replace(/^(Hình học|Lời văn): /, '')}</h2>
         </div>
         <span className={`chip shrink-0 ${badge.cls}`}>{badge.label}</span>
       </div>
@@ -88,27 +113,22 @@ function TopicCard({ topic, index, stat, onStart }: { topic: Topic; index: numbe
   );
 }
 
-export default function TopicList({ stats, roundsDone, onStart, onReview }: Props) {
-  const goodCount = stats.topicStats.filter((s) => s.level === 'good').length;
-
-  // Chủ đề chưa ôn lên đầu để bé làm trước; số "Chủ đề N" vẫn giữ theo thứ tự gốc
-  const items = TOPICS.map((topic, index) => ({ topic, index, stat: stats.topicStats.find((s) => s.topicId === topic.id) }));
-  const fresh = items.filter((x) => (x.stat?.level ?? 'none') === 'none');
-  const done = items.filter((x) => (x.stat?.level ?? 'none') !== 'none');
-
-  const renderGrid = (list: typeof items) =>
-    list.length > 0 && (
-      <div className="grid gap-5 md:grid-cols-2">
-        {list.map(({ topic, index, stat }, i) => (
-          <div key={topic.id} className="contents">
-            {topic.parent && list[i - 1]?.topic.parent !== topic.parent && GROUP_TITLES[topic.parent] && (
-              <h3 className="mt-4 text-xl font-bold text-slate-700 md:col-span-2">{GROUP_TITLES[topic.parent]}</h3>
-            )}
-            <TopicCard topic={topic} index={index} stat={stat} onStart={() => onStart(topic.id)} />
-          </div>
-        ))}
-      </div>
-    );
+export default function TopicList({ stats, roundsDone, onStart, onReview, onOpenFormulas }: Props) {
+  // Chỉ đếm các dạng thật (không tính thẻ "tổng hợp")
+  const leafStats = stats.topicStats.filter((s) => !PARENT_IDS.has(s.topicId));
+  const goodCount = leafStats.filter((s) => s.level === 'good').length;
+  const statOf = (id: TopicId) => stats.topicStats.find((s) => s.topicId === id);
+  const suggestions = suggestTopics(stats);
+  const [collapsed, setCollapsed] = useState<string[]>(loadCollapsed);
+  const toggle = (id: string) => {
+    const next = collapsed.includes(id) ? collapsed.filter((x) => x !== id) : [...collapsed, id];
+    setCollapsed(next);
+    try {
+      localStorage.setItem(COLLAPSE_KEY, JSON.stringify(next));
+    } catch {
+      /* trình duyệt chặn lưu – bỏ qua */
+    }
+  };
   const { name, child, stars, loggedIn, openAccount } = useLearner();
 
   return (
@@ -119,7 +139,8 @@ export default function TopicList({ stats, roundsDone, onStart, onReview }: Prop
         </span>
         <h1 className="pr-20 text-3xl font-extrabold text-slate-800 sm:text-4xl">Chào {name}! 👋</h1>
         <p className="mt-1 max-w-xl pr-16 text-slate-600">
-          Hôm nay mình luyện chủ đề nào nhỉ? Mỗi lượt ngắn 5 câu (Lời văn 3 câu), làm câu nào chấm câu đó. Cố gắng làm đủ {DAILY_ROUND_GOAL} lượt mỗi ngày nhé!
+          Học lần lượt từ Phần 1 đến Phần 5. Mỗi lượt ngắn 5 câu (Lời văn 3 câu), làm câu nào chấm câu đó. Cố gắng làm đủ {DAILY_ROUND_GOAL} lượt mỗi
+          ngày nhé!
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {loggedIn && child ? (
@@ -135,24 +156,91 @@ export default function TopicList({ stats, roundsDone, onStart, onReview }: Prop
           <span className={`chip px-3 py-1 text-sm ${roundsDone >= DAILY_ROUND_GOAL ? 'bg-emerald-500 text-white' : 'bg-white text-orange-600'}`}>
             🏁 Hôm nay {roundsDone}/{DAILY_ROUND_GOAL} lượt{roundsDone >= DAILY_ROUND_GOAL ? ' – về đích!' : ''}
           </span>
-          <span className="chip bg-white px-3 py-1 text-sm text-orange-600">📝 {stats.totalAttempts} lượt đã làm</span>
           <span className="chip bg-white px-3 py-1 text-sm text-emerald-600">
-            🌟 {goodCount}/{TOPICS.length} chủ đề giỏi
+            🌟 {goodCount}/{leafStats.length} chủ đề giỏi
           </span>
+        </div>
+      </div>
+
+      <div className="card border-2 border-pink-100 p-5">
+        <h2 className="text-2xl font-bold text-slate-800">🎯 Gợi ý học hôm nay</h2>
+        <div className="mt-3 space-y-2">
           {stats.needReviewIds.length > 0 && (
-            <button onClick={onReview} className="btn btn-orange ml-auto text-base">
-              <RotateCcw className="h-4 w-4" /> Ôn lại {stats.needReviewIds.length} câu còn sai
-            </button>
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-orange-50 p-3">
+              <span className="text-2xl" aria-hidden>
+                🔁
+              </span>
+              <span className="min-w-0 flex-1 font-medium text-slate-700">
+                Làm lại <b>{stats.needReviewIds.length} câu còn sai</b>
+              </span>
+              <button onClick={onReview} className="btn btn-orange px-4 py-2 text-base">
+                <RotateCcw className="h-4 w-4" /> Ôn lại
+              </button>
+            </div>
+          )}
+          {suggestions.map(({ topic, level }) => (
+            <div key={topic.id} className={`flex flex-wrap items-center gap-3 rounded-2xl p-3 ${topic.soft}`}>
+              <span className="text-2xl" aria-hidden>
+                {topic.emoji}
+              </span>
+              <span className="min-w-0 flex-1 font-medium text-slate-700">{topic.name}</span>
+              <span className={`chip ${LEVEL_BADGE[level].cls}`}>{SUGGEST_REASON[level]}</span>
+              <button onClick={() => onStart(topic.id)} className={`btn px-4 py-2 text-base ${topic.btn}`}>
+                <Play className="h-4 w-4 fill-current" /> Luyện
+              </button>
+            </div>
+          ))}
+          {suggestions.length === 0 && stats.needReviewIds.length === 0 && (
+            <p className="text-slate-600">
+              🏆 Tất cả chủ đề đều “Giỏi lắm”! Sang tab <b>Làm đề</b> thử sức với đề 40 phút nhé.
+            </p>
           )}
         </div>
       </div>
 
-      {fresh.length > 0 && done.length > 0 && (
-        <h2 className="text-2xl font-bold text-slate-800">🌱 Chủ đề chưa ôn – làm trước nhé! ({fresh.length})</h2>
-      )}
-      {renderGrid(fresh)}
-      {fresh.length > 0 && done.length > 0 && <h2 className="pt-2 text-2xl font-bold text-slate-800">✅ Chủ đề đã luyện</h2>}
-      {renderGrid(done)}
+      {LEARNING_PATH.map((part, pi) => {
+        const topics = part.topics.map((id) => TOPICS.find((t) => t.id === id)!);
+        const leaves = topics.filter((t) => !PARENT_IDS.has(t.id));
+        const good = leaves.filter((t) => statOf(t.id)?.level === 'good').length;
+        const open = !collapsed.includes(part.id);
+        let k = 0;
+        return (
+          <div key={part.id} className="space-y-4">
+            <div className="card flex flex-wrap items-center gap-3 p-4">
+              <button onClick={() => toggle(part.id)} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-expanded={open}>
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-orange-100 text-3xl" aria-hidden>
+                  {part.emoji}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-sm font-bold uppercase tracking-wider text-orange-600">Phần {pi + 1}</span>
+                  <span className="block font-display text-2xl font-extrabold leading-tight text-slate-800">{part.title}</span>
+                  <span className="block text-sm text-slate-500">{part.description}</span>
+                </span>
+                <ChevronDown className={`h-6 w-6 shrink-0 text-slate-400 transition ${open ? 'rotate-180' : ''}`} />
+              </button>
+              <div className="flex w-full items-center gap-3 sm:w-56">
+                <ProgressBar value={leaves.length ? good / leaves.length : 0} colorClass="bg-emerald-500" />
+                <span className="shrink-0 text-sm font-semibold text-emerald-700">
+                  {good}/{leaves.length} giỏi
+                </span>
+              </div>
+              {part.id === 'hinh-hoc' && (
+                <button onClick={onOpenFormulas} className="btn btn-white px-3 py-1.5 text-sm">
+                  <BookOpen className="h-4 w-4" /> Sổ tay công thức
+                </button>
+              )}
+            </div>
+            {open && (
+              <div className="grid gap-5 md:grid-cols-2">
+                {topics.map((topic) => {
+                  const label = PARENT_IDS.has(topic.id) ? `Phần ${pi + 1} · Ôn tổng hợp cả phần` : `Chủ đề ${pi + 1}.${++k}`;
+                  return <TopicCard key={topic.id} topic={topic} label={label} stat={statOf(topic.id)} onStart={() => onStart(topic.id)} />;
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </section>
   );
 }

@@ -73,6 +73,38 @@ function ExamCard({ exam, index, summary, onStart }: { exam: Exam; index: number
   );
 }
 
+function ExamGroupBlock({
+  step,
+  title,
+  hint,
+  exams,
+  offset,
+  stats,
+  onStart,
+}: {
+  step: number;
+  title: string;
+  hint: string;
+  exams: Exam[];
+  offset: number;
+  stats: Stats;
+  onStart: (examId: string) => void;
+}) {
+  if (exams.length === 0) return null;
+  return (
+    <div>
+      <p className="font-display text-sm font-bold uppercase tracking-wider text-indigo-600">Bước {step}</p>
+      <h2 className="text-2xl font-bold text-slate-800">{title}</h2>
+      <p className="mb-3 text-sm text-slate-500">{hint}</p>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {exams.map((exam, i) => (
+          <ExamCard key={exam.id} exam={exam} index={i + offset} summary={stats.examSummary[exam.id]} onStart={() => onStart(exam.id)} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function ExamList({ stats, onStart, onStartRandom }: Props) {
   const bookExams = EXAMS.filter((e) => examGroup(e) === 'book');
   const reviewExams = EXAMS.filter((e) => examGroup(e) === 'review');
@@ -109,32 +141,33 @@ export default function ExamList({ stats, onStart, onStartRandom }: Props) {
         <Play className="h-8 w-8 shrink-0 fill-current" />
       </button>
 
-      <div>
-        <h2 className="mb-3 text-2xl font-bold text-slate-800">📘 Đề luyện theo sách Kết nối tri thức</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {bookExams.map((exam, i) => (
-            <ExamCard key={exam.id} exam={exam} index={i} summary={stats.examSummary[exam.id]} onStart={() => onStart(exam.id)} />
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <h2 className="mb-3 text-2xl font-bold text-slate-800">🎯 Ôn tập theo buổi học & chuyên đề</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {reviewExams.map((exam, i) => (
-            <ExamCard key={exam.id} exam={exam} index={i + 1} summary={stats.examSummary[exam.id]} onStart={() => onStart(exam.id)} />
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <h2 className="mb-3 text-2xl font-bold text-slate-800">🏫 Đề thi thật của các trường</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {schoolExams.map((exam, i) => (
-            <ExamCard key={exam.id} exam={exam} index={i + 3} summary={stats.examSummary[exam.id]} onStart={() => onStart(exam.id)} />
-          ))}
-        </div>
-      </div>
+      <ExamGroupBlock
+        step={1}
+        title="🎯 Ôn tập theo buổi học & chuyên đề"
+        hint="Mỗi đề tập trung vài dạng toán – làm trước để chắc từng dạng."
+        exams={reviewExams}
+        offset={1}
+        stats={stats}
+        onStart={onStart}
+      />
+      <ExamGroupBlock
+        step={2}
+        title="📘 Đề luyện theo sách Kết nối tri thức"
+        hint="Đề tổng hợp nhiều chủ đề, bám sát sách giáo khoa."
+        exams={bookExams}
+        offset={0}
+        stats={stats}
+        onStart={onStart}
+      />
+      <ExamGroupBlock
+        step={3}
+        title="🏫 Đề thi thật của các trường"
+        hint="Làm cuối cùng như thi thật: đủ 40 phút, không xem lại công thức."
+        exams={schoolExams}
+        offset={3}
+        stats={stats}
+        onStart={onStart}
+      />
     </section>
   );
 }

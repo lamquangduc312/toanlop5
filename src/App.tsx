@@ -196,7 +196,13 @@ export default function App() {
             </div>
           )}
 
-          {screen.kind === 'home' && tab === 'topics' && <TopicList stats={stats} roundsDone={roundsToday(attempts)} onStart={startTopic} onReview={startReview} />}
+          {screen.kind === 'home' && tab === 'topics' && <TopicList
+              stats={stats}
+              roundsDone={roundsToday(attempts)}
+              onStart={startTopic}
+              onReview={startReview}
+              onOpenFormulas={() => goHome('formulas')}
+            />}
           {screen.kind === 'home' && tab === 'formulas' && <FormulaBook onPractice={startTopic} />}
           {screen.kind === 'home' && tab === 'exams' && (
             <ExamList stats={stats} onStart={(id) => start(buildExamSession(id))} onStartRandom={() => start(buildRandomExamSession())} />

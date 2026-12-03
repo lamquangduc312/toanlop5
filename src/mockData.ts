@@ -432,6 +432,48 @@ export const TOPICS: Topic[] = [
   },
 ];
 
+/**
+ * Lộ trình học: các phần theo thứ tự kiến thức, mỗi phần học từng dạng trước rồi mới "tổng hợp".
+ * Mỗi chủ đề phải nằm đúng một lần (npm run check kiểm tra).
+ */
+export const LEARNING_PATH: { id: string; title: string; emoji: string; description: string; topics: TopicId[] }[] = [
+  {
+    id: 'so-thap-phan',
+    title: 'Số thập phân',
+    emoji: '🔢',
+    description: 'Nền tảng: đọc – viết, so sánh, làm tròn số thập phân; phân số thập phân, hỗn số.',
+    topics: ['doc-viet-stp', 'so-sanh-stp', 'lam-tron', 'phan-so-tp'],
+  },
+  {
+    id: 'do-luong',
+    title: 'Đo lường & đổi đơn vị',
+    emoji: '📏',
+    description: 'Đổi đơn vị độ dài, khối lượng, thời gian; đơn vị diện tích, héc-ta.',
+    topics: ['doi-don-vi', 'dien-tich'],
+  },
+  {
+    id: 'tinh-toan',
+    title: 'Tính toán',
+    emoji: '🧮',
+    description: 'Cộng, trừ, nhân, chia số thập phân; tìm thành phần chưa biết; tính nhanh.',
+    topics: ['tinh-toan'],
+  },
+  {
+    id: 'loi-van',
+    title: 'Toán có lời văn',
+    emoji: '📖',
+    description: 'Luyện từng dạng (3 câu/lượt) rồi làm phần tổng hợp trộn mọi dạng.',
+    topics: ['tong-hieu', 'trung-binh-cong', 'tong-ti', 'rut-ve-don-vi', 'dien-tich-nang-suat', 'mua-ban-con-lai', 'tang-giam-kich-thuoc', 'loi-van'],
+  },
+  {
+    id: 'hinh-hoc',
+    title: 'Hình học',
+    emoji: '📐',
+    description: 'Tam giác → tỉ số diện tích → hình thang → hình tròn → hình ghép → hình hộp, lập phương.',
+    topics: ['tam-giac', 'ti-so-dien-tich', 'hinh-thang', 'hinh-tron', 'hinh-ghep', 'hinh-khoi', 'hinh-hoc'],
+  },
+];
+
 /** Chủ đề gốc (chủ đề con trả về chủ đề cha) */
 export function rootTopic(id: TopicId): TopicId {
   return TOPICS.find((t) => t.id === id)?.parent ?? id;

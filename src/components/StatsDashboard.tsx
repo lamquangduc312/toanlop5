@@ -1,5 +1,5 @@
 import { Loader2, RefreshCw, RotateCcw } from 'lucide-react';
-import { TOPICS } from '../mockData';
+import { LEARNING_PATH, TOPICS } from '../mockData';
 import { formatDuration, formatScore } from '../lib/grading';
 import type { Attempt, Stats, TopicId } from '../types';
 import { useLearner } from '../lib/account';
@@ -81,28 +81,35 @@ export default function StatsDashboard({ stats, attempts, loading, onRefresh, on
 
       <div className="card p-5">
         <h2 className="mb-4 text-2xl font-bold text-slate-800">🧭 Mức độ thành thạo theo chủ đề</h2>
-        <div className="space-y-4">
-          {stats.topicStats.map((s) => {
-            const topic = TOPICS.find((t) => t.id === s.topicId)!;
-            const badge = LEVEL_BADGE[s.level];
-            return (
-              <div key={s.topicId} className="flex items-center gap-3">
-                <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl text-2xl ${topic.accent}`} aria-hidden>
-                  {topic.emoji}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="mb-1 flex flex-wrap items-center justify-between gap-x-2 text-sm">
-                    <span className="font-medium text-slate-700">{topic.name}</span>
-                    <span className="text-slate-500">
-                      {s.accuracy != null ? `${s.correct}/${s.total} câu · ${Math.round(s.accuracy * 100)}% · ${s.attemptCount} lượt` : 'Chưa luyện'}
+        <div className="space-y-6">
+          {LEARNING_PATH.map((part, pi) => (
+            <div key={part.id} className="space-y-4">
+              <h3 className="font-display text-lg font-bold text-orange-600">
+                Phần {pi + 1} · {part.emoji} {part.title}
+              </h3>
+              {part.topics.map((id) => stats.topicStats.find((s) => s.topicId === id)!).map((s) => {
+                const topic = TOPICS.find((t) => t.id === s.topicId)!;
+                const badge = LEVEL_BADGE[s.level];
+                return (
+                  <div key={s.topicId} className="flex items-center gap-3">
+                    <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl text-2xl ${topic.accent}`} aria-hidden>
+                      {topic.emoji}
                     </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-1 flex flex-wrap items-center justify-between gap-x-2 text-sm">
+                        <span className="font-medium text-slate-700">{topic.name}</span>
+                        <span className="text-slate-500">
+                          {s.accuracy != null ? `${s.correct}/${s.total} câu · ${Math.round(s.accuracy * 100)}% · ${s.attemptCount} lượt` : 'Chưa luyện'}
+                        </span>
+                      </div>
+                      <ProgressBar value={s.accuracy ?? 0} colorClass={topic.bar} />
+                    </div>
+                    <span className={`chip hidden shrink-0 sm:inline-flex ${badge.cls}`}>{badge.label}</span>
                   </div>
-                  <ProgressBar value={s.accuracy ?? 0} colorClass={topic.bar} />
-                </div>
-                <span className={`chip hidden shrink-0 sm:inline-flex ${badge.cls}`}>{badge.label}</span>
-              </div>
-            );
-          })}
+                );
+              })}
+            </div>
+          ))}
         </div>
       </div>
 

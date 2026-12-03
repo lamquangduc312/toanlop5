@@ -3,7 +3,7 @@
  * Chạy bằng:  npm run check   (tự động chạy trong npm run sync)
  */
 import { FIGURES } from '../figures';
-import { EXAMS, QUESTIONS, TOPICS } from '../mockData';
+import { EXAMS, LEARNING_PATH, QUESTIONS, TOPICS } from '../mockData';
 import type { TopicId } from '../types';
 import { isCorrect } from './grading';
 
@@ -75,6 +75,14 @@ export function validateData(): ValidationReport {
       }
     }
   }
+
+  // Lộ trình học: mỗi chủ đề có mặt đúng một lần
+  const inPath = LEARNING_PATH.flatMap((s) => s.topics);
+  for (const t of TOPICS) {
+    const n = inPath.filter((id) => id === t.id).length;
+    if (n !== 1) errors.push(`Chủ đề "${t.id}" có ${n} lần trong LEARNING_PATH (cần đúng 1 lần).`);
+  }
+  for (const id of inPath) if (!topicIds.has(id)) errors.push(`LEARNING_PATH có chủ đề lạ "${id}".`);
 
   const examIds = new Set<string>();
   for (const e of EXAMS) {
