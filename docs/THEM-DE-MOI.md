@@ -28,7 +28,7 @@ Muốn thêm câu vào ngân hàng **mà không tạo đề riêng** (ví dụ �
 `Chỉ thêm câu hỏi vào các chủ đề, không tạo đề mới.`
 
 ### Bước 3. Claude sẽ tự làm
-1. Đọc từng câu trong file, xếp vào đúng 1 trong 8 chủ đề.
+1. Đọc từng câu trong file, xếp vào đúng chủ đề (kiến thức, dạng lời văn hoặc dạng hình học).
 2. Viết câu hỏi + hướng dẫn giải; **tự tính lại từng đáp án** và báo câu nào trong file gốc in sai.
 3. Ghép thành đề 40 phút, chạy `npm run check` (kiểm tra dữ liệu) và mở thử trên trình duyệt.
 4. Chạy `npm run sync` để đẩy lên GitHub → web **https://chuyentoanlop5.vercel.app/** tự cập nhật sau ~1 phút.

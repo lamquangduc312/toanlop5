@@ -14,8 +14,8 @@ Người dùng là phụ huynh, giao tiếp bằng **tiếng Việt**.
 Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:
 
 1. **Đọc file đề** (thường trong `E:\HA NGAN\Toan_Lop5\De_moi\`). `.docx`: giải nén `word/document.xml` (phân số/công thức thường là ảnh hoặc OMML → suy ra từ lời giải, ghi "Theo dạng…" nếu phải tự dựng số liệu). `.doc`: chuyển bằng Word COM. Đọc TOÀN BỘ, kể cả đáp án.
-2. **Xếp chủ đề** cho từng câu (22 chủ đề trong `TOPICS`: 1–7 kiến thức; 8 "Lời văn – tổng hợp" + 9–15 dạng lời văn `parent: 'loi-van'`; 16 "Hình học – tổng hợp" + 17–21 dạng hình học `parent: 'hinh-hoc'` (tam giác, tỉ số diện tích, hình thang, hình tròn, hình ghép); 22 `hinh-khoi` là **HK2** (`term: 'HK2'`, không vào đề ngẫu nhiên). Chủ đề cha không có câu riêng). Chạy `npm.cmd run check` để lấy **mã câu tiếp theo** của mỗi chủ đề.
-3. **Viết câu hỏi** vào `QUESTIONS` trong `src/mockData.ts`, đặt trong đúng khu vực chủ đề, dùng factory `DV/SS/LT/PS/DD/DT/TT` hoặc theo dạng lời văn `LV_TH` (tổng – hiệu), `LV_TB` (trung bình cộng), `LV_TI` (tổng/hiệu – tỉ, phân số), `LV_RV` (rút về đơn vị), `LV_DS` (diện tích & thu hoạch), `LV_MB` (mua bán, còn lại), `LV_KT` (tăng – giảm kích thước); hình học `HH_TG` (tam giác), `HH_TS` (tỉ số diện tích), `HH_HT` (hình thang), `HH_TR` (hình tròn), `HH_GH` (hình ghép) – chung tiền tố `hh`; HK2 `HK` (tiền tố `hk`) `.mc(...)` / `.input(...)` – mọi dạng lời văn dùng chung tiền tố `lv`:
+2. **Xếp chủ đề** cho từng câu (22 chủ đề trong `TOPICS`: 1–7 kiến thức; 8 "Lời văn – tổng hợp" + 9–15 dạng lời văn `parent: 'loi-van'`; 16 "Hình học – tổng hợp" + 17–22 dạng hình học `parent: 'hinh-hoc'` (tam giác, tỉ số diện tích, hình thang, hình tròn, hình ghép, hình hộp – lập phương). Chủ đề cha không có câu riêng). Chạy `npm.cmd run check` để lấy **mã câu tiếp theo** của mỗi chủ đề.
+3. **Viết câu hỏi** vào `QUESTIONS` trong `src/mockData.ts`, đặt trong đúng khu vực chủ đề, dùng factory `DV/SS/LT/PS/DD/DT/TT` hoặc theo dạng lời văn `LV_TH` (tổng – hiệu), `LV_TB` (trung bình cộng), `LV_TI` (tổng/hiệu – tỉ, phân số), `LV_RV` (rút về đơn vị), `LV_DS` (diện tích & thu hoạch), `LV_MB` (mua bán, còn lại), `LV_KT` (tăng – giảm kích thước); hình học `HH_TG` (tam giác), `HH_TS` (tỉ số diện tích), `HH_HT` (hình thang), `HH_TR` (hình tròn), `HH_GH` (hình ghép) – chung tiền tố `hh`; `HK` (hình hộp – lập phương, tiền tố `hk`) `.mc(...)` / `.input(...)` – mọi dạng lời văn dùng chung tiền tố `lv`:
    - `mc(id, prompt, options, answerIndex, explanation, source, points?)`
    - `input(id, prompt, answers, explanation, source, unit?, points?)` – số thập phân dùng dấu phẩy.
    - Điểm mặc định: mc 0,5 · input 1 · loi-van 2; chỉnh `points` cho khớp đề gốc nếu cần.
@@ -38,7 +38,7 @@ Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:
 ## Cấu trúc nhanh
 - `src/mockData.ts` – TOPICS, QUESTIONS, EXAMS, FOCUS_QUESTION_IDS (dạng bé hay sai → ưu tiên 3 câu/lượt luyện, 1 câu/đề ngẫu nhiên).
 - `src/figures.ts` – hình vẽ SVG cho câu hỏi (`figure`) và sổ tay. `src/components/FormulaBook.tsx` – tab "Công thức" (sổ tay Hình học, nút "Luyện dạng này").
-- Phạm vi: **Học kỳ 1 lớp 5**. Phần HK2 để riêng ở chủ đề `term: 'HK2'` (hiện có `hinh-khoi`: hình hộp chữ nhật, lập phương), không trộn vào chủ đề HK1.
+- Phạm vi: **toàn bộ nội dung hiện tại là Học kỳ 1 lớp 5** (kể cả hình hộp – lập phương học ở lớp học thêm). Chưa có Học kỳ 2; khi phụ huynh gửi đề HK2 → hỏi cách tách nhóm riêng, không trộn vào chủ đề hiện có.
 - Thống kê chủ đề xếp câu theo chủ đề HIỆN TẠI của câu (`QUESTION_MAP`) và cộng dồn lên chủ đề cha → chuyển câu sang chủ đề khác không mất lịch sử.
 - `src/lib/validateData.ts` + `scripts/check-data.mjs` – `npm run check`.
 - `src/lib/grading.ts` – chấm điểm (hiểu số kiểu VN). `stats.ts` – thống kê. `storage.ts` – Firestore + fallback localStorage.

@@ -4,8 +4,9 @@ Web app ôn thi giữa kì I Toán lớp 5 cho bé **Lâm Hà Ngân – lớp 5A
 
 👉 **Vào học tại: https://chuyentoanlop5.vercel.app/**
 
-- **Học theo chủ đề** (8 chủ đề): mỗi lượt 10 câu, chấm ngay từng câu, có hướng dẫn giải; câu sai lần trước được hỏi lại trước.
-- **Làm cả đề 40 phút**: 13 đề lấy từ tài liệu và 1 đề ngẫu nhiên. Có đồng hồ đếm ngược, hết giờ tự nộp, điểm quy về thang 10.
+- **Học theo chủ đề** (nội dung Học kỳ 1, 23 chủ đề: kiến thức, 7 dạng lời văn, 6 dạng hình học): mỗi lượt 5 câu (lời văn 3 câu), chấm ngay từng câu, có hướng dẫn giải và hình vẽ; câu sai lần trước được hỏi lại trước. Mục tiêu 6 lượt/ngày.
+- **Sổ tay công thức Hình học**: bảng công thức, lỗi hay gặp, ví dụ, nút luyện từng dạng.
+- **Làm cả đề 40 phút**: đề sách KNTT, đề ôn tập theo buổi / chuyên đề, đề thi các trường và đề ngẫu nhiên. Có đồng hồ đếm ngược, hết giờ tự nộp, điểm quy về thang 10.
 - **Thống kê**: số lượt làm, điểm trung bình, mức thành thạo từng chủ đề, gợi ý chủ đề cần ôn, ôn lại các câu còn sai.
 - **Lưu kết quả** lên Firebase Firestore (collection `attempts`). Chưa cấu hình hoặc mất mạng thì lưu tạm vào trình duyệt và tự đồng bộ lần sau.
 
@@ -30,7 +31,8 @@ npm run dev
 ```
 src/
   types.ts            Kiểu dữ liệu (Topic, Question, Exam, Attempt, Stats…)
-  mockData.ts         8 chủ đề, ngân hàng câu hỏi và 13 đề (đã sửa lỗi đáp án gốc)
+  mockData.ts         chủ đề, ngân hàng câu hỏi và các đề (đã sửa lỗi đáp án gốc)
+  figures.ts          hình vẽ SVG cho câu hỏi và sổ tay công thức
   App.tsx             Điều hướng màn hình, lưu và tải kết quả
   lib/
     firebase.ts       Khởi tạo Firestore từ biến môi trường

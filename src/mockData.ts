@@ -292,17 +292,18 @@ export const TOPICS: Topic[] = [
     btn: 'bg-red-500 border-red-700 text-white hover:bg-red-400',
   },
 
-  // ======================= HÌNH HỌC (HK1) =======================
+  // ======================= HÌNH HỌC =======================
   {
     id: 'hinh-hoc',
     name: 'Hình học – tổng hợp',
-    description: 'Trộn câu của mọi dạng hình học (tam giác, tỉ số diện tích, hình thang, hình tròn, hình ghép). Xem thêm tab “Công thức”.',
+    description: 'Trộn câu của mọi dạng hình học (tam giác, tỉ số diện tích, hình thang, hình tròn, hình ghép, hình hộp – lập phương). Xem thêm tab “Công thức”.',
     tips: [
       'Quên CHIA 2 là lỗi hay gặp nhất: tam giác, tam giác vuông, hình thang đều có “: 2”.',
       'Chiều cao phải VUÔNG GÓC với đáy – không lấy cạnh bên xiên làm chiều cao.',
       'Diện tích hình tròn dùng BÁN KÍNH r: đề cho đường kính d thì tính r = d : 2 trước.',
       'Đổi về CÙNG đơn vị trước khi tính; diện tích ghi cm², dm², m².',
       'Hình phức tạp: tách thành hình quen thuộc rồi CỘNG (ghép) hoặc TRỪ (phần tô đậm = hình lớn – hình bị cắt).',
+      'Diện tích ghi cm², dm², m²; thể tích ghi cm³, dm³, m³.',
     ],
     emoji: '🧭',
     accent: 'bg-lime-100 text-lime-700',
@@ -410,12 +411,10 @@ export const TOPICS: Topic[] = [
     text: 'text-yellow-700',
     btn: 'bg-yellow-400 border-yellow-600 text-yellow-950 hover:bg-yellow-300',
   },
-
-  // ======================= HỌC KỲ 2 (tách riêng) =======================
   {
     id: 'hinh-khoi',
-    term: 'HK2',
-    name: 'HK2 – Hình hộp chữ nhật & hình lập phương',
+    parent: 'hinh-hoc',
+    name: 'Hình học: Hình hộp chữ nhật & hình lập phương',
     description: 'Diện tích xung quanh, toàn phần, thể tích; tổng độ dài các cạnh; hình khai triển của hình lập phương.',
     tips: [
       'Hình hộp chữ nhật: Sxq = (a + b) × 2 × c;  Stp = Sxq + a × b × 2;  V = a × b × c.',
@@ -498,7 +497,7 @@ const HH_TS = bank('ti-so-dien-tich');
 const HH_HT = bank('hinh-thang');
 const HH_TR = bank('hinh-tron');
 const HH_GH = bank('hinh-ghep');
-// Học kỳ 2 (tiền tố hk)
+// Hình hộp chữ nhật & hình lập phương: mã câu dùng tiền tố hk (giữ nguyên mã cũ)
 const HK = bank('hinh-khoi');
 
 /** Gắn hình vẽ (mã trong src/figures.ts) cho câu hỏi */
@@ -1193,21 +1192,21 @@ export const QUESTIONS: Question[] = [
   fig('hcn-dmn', HH_GH.input('hh58', 'Hình chữ nhật ABCD có AB = 12 cm, BC = 8 cm. M là trung điểm AB, N là trung điểm BC. Tính diện tích tam giác DMN.', '36',
     'AM = MB = 6 cm; BN = NC = 4 cm. S hình chữ nhật: 12 × 8 = 96 (cm²)\nS(AMD) = 6 × 8 : 2 = 24; S(MBN) = 6 × 4 : 2 = 12; S(NCD) = 12 × 4 : 2 = 24 (cm²)\nS(DMN) = 96 – (24 + 12 + 24) = 36 (cm²).', 'Luyện thêm – Hình học', 'cm²')),
 
-  // ======================= HỌC KỲ 2 – HÌNH HỘP CHỮ NHẬT & HÌNH LẬP PHƯƠNG =======================
+  // --- Hình hộp chữ nhật & hình lập phương ---
   HK.input('hk4', 'Hình hộp chữ nhật có chiều dài 8 cm, chiều rộng 7 cm, chiều cao 4 cm. Tính diện tích xung quanh.', '120',
-    'Sxq = (a + b) × 2 × c = (8 + 7) × 2 × 4 = 120 (cm²).', 'Luyện thêm – Hình khối (HK2)', 'cm²'),
+    'Sxq = (a + b) × 2 × c = (8 + 7) × 2 × 4 = 120 (cm²).', 'Luyện thêm – Hình học', 'cm²'),
   HK.input('hk5', 'Hình hộp chữ nhật có chiều dài 8 cm, chiều rộng 7 cm, chiều cao 4 cm. Tính diện tích toàn phần.', '232',
-    'Sxq = (8 + 7) × 2 × 4 = 120 (cm²)\nStp = Sxq + 2 mặt đáy = 120 + 8 × 7 × 2 = 232 (cm²).', 'Luyện thêm – Hình khối (HK2)', 'cm²'),
+    'Sxq = (8 + 7) × 2 × 4 = 120 (cm²)\nStp = Sxq + 2 mặt đáy = 120 + 8 × 7 × 2 = 232 (cm²).', 'Luyện thêm – Hình học', 'cm²'),
   HK.input('hk6', 'Hình hộp chữ nhật có chiều dài 8 cm, chiều rộng 7 cm, chiều cao 4 cm. Tính thể tích.', '224',
-    'V = a × b × c = 8 × 7 × 4 = 224 (cm³).', 'Luyện thêm – Hình khối (HK2)', 'cm³'),
+    'V = a × b × c = 8 × 7 × 4 = 224 (cm³).', 'Luyện thêm – Hình học', 'cm³'),
   HK.input('hk7', 'Hình lập phương có diện tích toàn phần 486 cm². Tính độ dài cạnh.', '9',
-    'Diện tích một mặt: 486 : 6 = 81 (cm²)\na × a = 81 → a = 9 (cm).', 'Luyện thêm – Hình khối (HK2)', 'cm'),
+    'Diện tích một mặt: 486 : 6 = 81 (cm²)\na × a = 81 → a = 9 (cm).', 'Luyện thêm – Hình học', 'cm'),
   HK.input('hk8', 'Hình lập phương có diện tích toàn phần 486 cm². Tính thể tích.', '729',
-    'Một mặt: 486 : 6 = 81 = 9 × 9 → cạnh 9 cm.\nV = 9 × 9 × 9 = 729 (cm³).', 'Luyện thêm – Hình khối (HK2)', 'cm³'),
+    'Một mặt: 486 : 6 = 81 = 9 × 9 → cạnh 9 cm.\nV = 9 × 9 × 9 = 729 (cm³).', 'Luyện thêm – Hình học', 'cm³'),
   HK.mc('hk9', 'Hình lập phương cạnh 5 cm có diện tích xung quanh là:', ['100 cm²', '150 cm²', '125 cm²', '25 cm²'], 0,
-    'Sxq = a × a × 4 = 5 × 5 × 4 = 100 (cm²).\n(150 là diện tích toàn phần; 125 là thể tích.)', 'Luyện thêm – Hình khối (HK2)'),
+    'Sxq = a × a × 4 = 5 × 5 × 4 = 100 (cm²).\n(150 là diện tích toàn phần; 125 là thể tích.)', 'Luyện thêm – Hình học'),
   HK.input('hk10', 'Một bể nước hình hộp chữ nhật dài 1,5 m, rộng 0,8 m, cao 1 m. Tính thể tích bể.', '1,2',
-    'V = 1,5 × 0,8 × 1 = 1,2 (m³).', 'Luyện thêm – Hình khối (HK2)', 'm³'),
+    'V = 1,5 × 0,8 × 1 = 1,2 (m³).', 'Luyện thêm – Hình học', 'm³'),
 ];
 
 /** Dạng bài cần luyện nhiều (Ngân từng làm sai) – ưu tiên xuất hiện khi luyện chủ đề và trong đề ngẫu nhiên */
@@ -1261,10 +1260,10 @@ export const EXAMS: Exam[] = [
     ['tt57', 'tt58', 'tt64', 'tt51', 'tt52', 'tt53', 'tt54', 'tt55', 'tt56', 'tt59', 'tt60', 'tt61', 'tt62', 'tt63', 'tt65', 'tt66', 'lv46', 'lv47']),
   exam('chuyen-de-so-thap-phan-tam-giac', 'Chuyên đề: Nhân chia số thập phân & diện tích tam giác', 'Chuyên đề ôn tập (từ KT tháng 11)',
     ['tt65', 'tt66', 'tt67', 'tt68', 'tt69', 'tt70', 'tt71', 'tt72', 'dt35', 'dt36', 'dt37', 'dt38', 'lv48', 'lv36', 'lv32', 'lv33']),
-  exam('buoi-23-tren-lop', 'Buổi 23 – Ôn tập tổng hợp (bài trên lớp)', 'Buổi học thêm 27/11 · có 2 câu hình khối HK2',
+  exam('buoi-23-tren-lop', 'Buổi 23 – Ôn tập tổng hợp (bài trên lớp)', 'Buổi học thêm 27/11',
     ['tt73', 'lv74', 'hh1', 'lv75', 'hh2', 'hh3', 'hh4', 'hh5', 'hk1', 'hk2']),
-  exam('buoi-23-btvn', 'Buổi 23 – Bài tập về nhà', 'Buổi học thêm 27/11 · có 1 câu hình khối HK2',
+  exam('buoi-23-btvn', 'Buổi 23 – Bài tập về nhà', 'Buổi học thêm 27/11',
     ['tt74', 'tt75', 'lv76', 'hh6', 'hh7', 'hh8', 'hh9', 'hh10', 'hh11', 'hh12', 'hh13', 'hh14', 'hk3', 'hh15', 'hh16', 'hh17']),
-  exam('chuyen-de-hinh-hoc', 'Chuyên đề: Hình học (tam giác, hình thang, hình tròn)', 'Chuyên đề ôn tập (Hình học HK1)',
+  exam('chuyen-de-hinh-hoc', 'Chuyên đề: Hình học (tam giác, hình thang, hình tròn)', 'Chuyên đề ôn tập (Hình học)',
     ['hh19', 'hh23', 'hh24', 'hh26', 'hh29', 'hh32', 'hh33', 'hh39', 'hh41', 'hh47', 'hh48', 'hh51', 'hh53', 'hh55', 'hh56', 'hh58']),
 ];

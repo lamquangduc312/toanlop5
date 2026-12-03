@@ -104,12 +104,6 @@ export default function TopicList({ stats, roundsDone, onStart, onReview }: Prop
             {topic.parent && list[i - 1]?.topic.parent !== topic.parent && GROUP_TITLES[topic.parent] && (
               <h3 className="mt-4 text-xl font-bold text-slate-700 md:col-span-2">{GROUP_TITLES[topic.parent]}</h3>
             )}
-            {topic.term === 'HK2' && list[i - 1]?.topic.term !== 'HK2' && (
-              <div className="mt-4 md:col-span-2">
-                <h3 className="text-xl font-bold text-stone-700">📦 Học kỳ 2 – học trước</h3>
-                <p className="text-sm text-slate-500">Tách riêng khỏi phần Học kỳ 1, không có trong đề ngẫu nhiên.</p>
-              </div>
-            )}
             <TopicCard topic={topic} index={index} stat={stat} onStart={() => onStart(topic.id)} />
           </div>
         ))}

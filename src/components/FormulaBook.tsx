@@ -20,13 +20,13 @@ interface Section {
 }
 
 /** Bảng tổng hợp: hình – chu vi – diện tích – thể tích */
-const SUMMARY: { shape: string; perimeter: string; area: string; volume: string; hk2?: boolean }[] = [
+const SUMMARY: { shape: string; perimeter: string; area: string; volume: string }[] = [
   { shape: '🔺 Tam giác', perimeter: 'P = a + b + c', area: 'S = a × h : 2', volume: '—' },
   { shape: '📐 Tam giác vuông', perimeter: 'P = a + b + c', area: 'S = b × c : 2 (b, c: hai cạnh góc vuông)', volume: '—' },
   { shape: '🔷 Hình thang', perimeter: 'P = a + b + c + d', area: 'S = (a + b) × h : 2', volume: '—' },
   { shape: '⭕ Hình tròn', perimeter: 'C = d × 3,14 = r × 2 × 3,14', area: 'S = r × r × 3,14', volume: '—' },
-  { shape: '📦 Hình hộp chữ nhật', perimeter: '—', area: 'Sxq = (a + b) × 2 × c\nStp = Sxq + a × b × 2', volume: 'V = a × b × c', hk2: true },
-  { shape: '🧊 Hình lập phương', perimeter: '—', area: 'Sxq = a × a × 4\nStp = a × a × 6', volume: 'V = a × a × a', hk2: true },
+  { shape: '📦 Hình hộp chữ nhật', perimeter: '—', area: 'Sxq = (a + b) × 2 × c\nStp = Sxq + a × b × 2', volume: 'V = a × b × c' },
+  { shape: '🧊 Hình lập phương', perimeter: '—', area: 'Sxq = a × a × 4\nStp = a × a × 6', volume: 'V = a × a × a' },
 ];
 
 const MISTAKES = [
@@ -155,9 +155,6 @@ const SECTIONS: Section[] = [
       steps: ['r × r = (cạnh × cạnh) : 4 = 20 : 4 = 5 (cm²).', 'S hình tròn: 5 × 3,14 = 15,7 (cm²).', 'S tô đậm: 20 – 15,7 = 4,3 (cm²).'],
     },
   },
-];
-
-const HK2_SECTIONS: Section[] = [
   {
     id: 'hop-chu-nhat',
     title: 'Hình hộp chữ nhật',
@@ -245,7 +242,7 @@ export default function FormulaBook({ onPractice }: Props) {
         <h1 className="pr-20 text-3xl font-extrabold text-slate-800 sm:text-4xl">Sổ tay công thức Hình học</h1>
         <p className="mt-1 max-w-xl pr-16 text-slate-600">Xem lại công thức, mẹo và ví dụ – rồi bấm “Luyện dạng này” để làm bài ngay.</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          {[...SECTIONS, ...HK2_SECTIONS].map((s) => (
+          {SECTIONS.map((s) => (
             <a key={s.id} href={`#ct-${s.id}`} className="chip bg-white px-3 py-1 text-sm text-slate-600 hover:text-pink-600">
               {s.title}
             </a>
@@ -270,7 +267,6 @@ export default function FormulaBook({ onPractice }: Props) {
                 <tr key={r.shape} className="odd:bg-lime-50 even:bg-white">
                   <td className="border-b border-lime-100 px-3 py-2 font-bold text-slate-800">
                     {r.shape}
-                    {r.hk2 && <span className="chip ml-1 bg-stone-200 text-stone-700">HK2</span>}
                   </td>
                   <td className="border-b border-lime-100 px-3 py-2">{r.perimeter}</td>
                   <td className="whitespace-pre-line border-b border-lime-100 px-3 py-2">{r.area}</td>
@@ -301,16 +297,6 @@ export default function FormulaBook({ onPractice }: Props) {
         {SECTIONS.map((s) => (
           <SectionCard key={s.id} section={s} onPractice={onPractice} />
         ))}
-      </div>
-
-      <div>
-        <h2 className="text-2xl font-bold text-stone-700">📦 Học kỳ 2 – học trước</h2>
-        <p className="text-sm text-slate-500">Phần này thuộc chương trình Học kỳ 2, tách riêng để bé xem trước.</p>
-        <div className="mt-3 grid gap-5 md:grid-cols-2">
-          {HK2_SECTIONS.map((s) => (
-            <SectionCard key={s.id} section={s} onPractice={onPractice} />
-          ))}
-        </div>
       </div>
     </section>
   );

@@ -22,10 +22,7 @@ export type TopicId =
   | 'hinh-thang'
   | 'hinh-tron'
   | 'hinh-ghep'
-  // Học kỳ 2
   | 'hinh-khoi';
-
-export type Term = 'HK1' | 'HK2';
 
 export interface Topic {
   id: TopicId;
@@ -46,8 +43,6 @@ export interface Topic {
   btn: string;
   /** Chủ đề cha: luyện chủ đề cha sẽ trộn câu của mọi chủ đề con */
   parent?: TopicId;
-  /** Học kỳ của chủ đề; mặc định HK1. Chủ đề HK2 hiện ở nhóm riêng, không vào đề ngẫu nhiên HK1 */
-  term?: Term;
 }
 
 interface BaseQuestion {

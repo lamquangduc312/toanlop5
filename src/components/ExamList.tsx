@@ -103,7 +103,7 @@ export default function ExamList({ stats, onStart, onStartRandom }: Props) {
         <div className="flex-1">
           <p className="font-display text-2xl font-extrabold leading-tight">Đề ngẫu nhiên tổng hợp</p>
           <p className="text-sm text-white/90">
-            {RANDOM_EXAM_SIZE} câu – mỗi chủ đề {RANDOM_EXAM_SIZE / RANDOM_EXAM_TOPICS.length} câu (Học kỳ 1). Mỗi lần bấm là một đề mới!
+            {RANDOM_EXAM_SIZE} câu – mỗi chủ đề {RANDOM_EXAM_SIZE / RANDOM_EXAM_TOPICS.length} câu. Mỗi lần bấm là một đề mới!
           </p>
         </div>
         <Play className="h-8 w-8 shrink-0 fill-current" />
