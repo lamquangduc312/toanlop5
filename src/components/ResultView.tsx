@@ -4,6 +4,7 @@ import { QUESTION_MAP, TOPICS } from '../mockData';
 import { formatDuration, formatScore } from '../lib/grading';
 import { useLearner } from '../lib/account';
 import { playResultSound } from '../lib/sound';
+import type { RoundInfo } from '../App';
 import type { Attempt, SaveState, TopicId } from '../types';
 import ProgressBar from './ProgressBar';
 import QuestionCard from './QuestionCard';
@@ -13,6 +14,8 @@ interface Props {
   saveState: SaveState;
   /** Số sao bài này mang lại */
   starsGained: number;
+  /** Có khi là lượt ngắn Lời văn → mời làm tiếp lượt mới */
+  round?: RoundInfo;
   onRetry: () => void;
   onHome: () => void;
   onPracticeTopic: (topicId: TopicId) => void;
@@ -28,7 +31,7 @@ function cheer(score: number, name: string) {
 // Ghi nhớ bài đã phát âm thanh (tránh phát 2 lần khi React StrictMode chạy lại effect)
 let playedFor: number | undefined;
 
-export default function ResultView({ attempt, saveState, starsGained, onRetry, onHome, onPracticeTopic }: Props) {
+export default function ResultView({ attempt, saveState, starsGained, round, onRetry, onHome, onPracticeTopic }: Props) {
   const { name, loggedIn, child, openAccount } = useLearner();
   const [filter, setFilter] = useState<'all' | 'wrong'>('wrong');
   const c = cheer(attempt.score10, name === 'bạn' ? 'Bạn' : name);
@@ -103,6 +106,26 @@ export default function ResultView({ attempt, saveState, starsGained, onRetry, o
         )}
       </div>
 
+      {round && (
+        <div className="card border-2 border-orange-200 bg-orange-50 p-5">
+          <p className="font-display text-2xl font-extrabold text-slate-800">
+            {round.done >= round.goal ? '🏅 Đạt mục tiêu hôm nay rồi!' : `🔁 Lượt thứ ${round.done} hôm nay`}
+          </p>
+          <p className="mt-1 text-slate-600">
+            Mục tiêu: {round.goal} lượt Lời văn mỗi ngày, mỗi lượt {round.size} câu.{' '}
+            {round.done < round.goal ? `Còn ${round.goal - round.done} lượt nữa thôi!` : 'Làm thêm lượt nữa càng giỏi!'}
+          </p>
+          <div className="mt-3 flex gap-1.5" aria-label={`${Math.min(round.done, round.goal)}/${round.goal} lượt`}>
+            {Array.from({ length: round.goal }, (_, i) => (
+              <span key={i} className={`h-4 flex-1 rounded-full ${i < round.done ? 'bg-orange-500' : 'bg-orange-200'}`} />
+            ))}
+          </div>
+          <button onClick={onRetry} className="btn btn-orange mt-4 w-full py-3 text-xl sm:w-auto">
+            <RotateCcw className="h-5 w-5" /> Làm tiếp lượt mới ({round.size} câu khác)
+          </button>
+        </div>
+      )}
+
       <div className="card p-5">
         <h2 className="mb-3 text-2xl font-bold text-slate-800">🎯 Kết quả theo chủ đề</h2>
         <div className="space-y-3">
@@ -134,9 +157,11 @@ export default function ResultView({ attempt, saveState, starsGained, onRetry, o
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <button onClick={onRetry} className="btn btn-indigo">
-          <RotateCcw className="h-5 w-5" /> Làm lại
-        </button>
+        {!round && (
+          <button onClick={onRetry} className="btn btn-indigo">
+            <RotateCcw className="h-5 w-5" /> Làm lại
+          </button>
+        )}
         <button onClick={onHome} className="btn btn-white">
           <Home className="h-5 w-5" /> Về trang chính
         </button>

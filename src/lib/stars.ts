@@ -10,7 +10,7 @@ export const DAILY_CAP = 30;
 const STREAK_BONUS: Record<number, number> = { 3: 3, 7: 7, 14: 15, 30: 30 };
 
 export const STAR_RULES: { emoji: string; text: string; stars: string }[] = [
-  { emoji: '📚', text: 'Luyện xong 1 lượt chủ đề hoặc ôn câu sai (làm từ 5 câu)', stars: '+1' },
+  { emoji: '📚', text: 'Luyện xong 1 lượt chủ đề hoặc ôn câu sai (làm từ 5 câu; lượt Lời văn: đủ 3 câu)', stars: '+1' },
   { emoji: '🎯', text: 'Lượt luyện đó đúng từ 80% trở lên', stars: '+1' },
   { emoji: '⏱️', text: 'Làm xong 1 đề 40 phút (làm từ một nửa số câu)', stars: '+1' },
   { emoji: '🏅', text: 'Đề đạt từ 7 điểm / 9 điểm / 10 điểm (cùng một đề: chỉ thưởng khi vượt mức cũ)', stars: '+1 / +2 / +3' },

@@ -1,7 +1,11 @@
-import { EXAM_DURATION_MIN, EXAMS, FOCUS_QUESTION_IDS, QUESTION_MAP, QUESTIONS, TOPICS, topicFamily } from '../mockData';
-import type { Question, QuizSession, TopicId } from '../types';
+import { EXAM_DURATION_MIN, EXAMS, FOCUS_QUESTION_IDS, QUESTION_MAP, QUESTIONS, rootTopic, TOPICS, topicFamily } from '../mockData';
+import type { Attempt, Question, QuizSession, TopicId } from '../types';
+import { dayKey } from './stars';
 
 const TOPIC_PRACTICE_SIZE = 10;
+/** Toán có lời văn bài dài → lượt ngắn 3 câu, khuyến khích làm nhiều lượt trong ngày */
+const SHORT_PRACTICE_SIZE = 3;
+export const SHORT_ROUND_DAILY_GOAL = 5;
 const REVIEW_SIZE = 15;
 const RANDOM_EXAM_PER_TOPIC = 2;
 /** Số câu "dạng cần luyện nhiều" chắc chắn có trong mỗi lượt luyện chủ đề / đề ngẫu nhiên */
@@ -24,15 +28,42 @@ export function questionsOfTopic(topicId: TopicId): Question[] {
   return QUESTIONS.filter((q) => family.has(q.topicId));
 }
 
-/** Luyện chủ đề: ưu tiên các câu lần trước làm sai, phần còn lại chọn ngẫu nhiên */
-export function buildTopicSession(topicId: TopicId, needReviewIds: string[]): QuizSession {
+/** Lời văn (chủ đề 8 – 15): lượt ngắn */
+export function isShortRoundTopic(topicId: TopicId): boolean {
+  return rootTopic(topicId) === 'loi-van';
+}
+
+export function practiceSize(topicId: TopicId): number {
+  return isShortRoundTopic(topicId) ? SHORT_PRACTICE_SIZE : TOPIC_PRACTICE_SIZE;
+}
+
+/** Số lượt ngắn (Lời văn) đã làm trong ngày */
+export function shortRoundsToday(attempts: Attempt[], now = Date.now()): number {
+  const today = dayKey(now);
+  return attempts.filter((a) => a.mode === 'topic' && isShortRoundTopic(a.refId as TopicId) && dayKey(a.createdAt) === today).length;
+}
+
+/** Câu đã gặp trong vài bài gần nhất – xếp xuống cuối để mỗi lượt mới gặp câu khác */
+export function recentQuestionIds(attempts: Attempt[], lastN = 5): string[] {
+  return [...attempts]
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .slice(0, lastN)
+    .flatMap((a) => (a.results ?? []).map((r) => r.questionId));
+}
+
+/** Luyện chủ đề: ưu tiên các câu lần trước làm sai, rồi câu chưa gặp gần đây, chọn ngẫu nhiên */
+export function buildTopicSession(topicId: TopicId, needReviewIds: string[], recentIds: string[] = []): QuizSession {
+  const size = practiceSize(topicId);
   const all = questionsOfTopic(topicId);
   const reviewSet = new Set(needReviewIds);
+  const recentSet = new Set(recentIds);
   const wrongFirst = shuffle(all.filter((q) => reviewSet.has(q.id)));
-  // Sau câu sai là vài câu dạng cần luyện nhiều, rồi mới đến các câu còn lại
-  const focus = shuffle(all.filter((q) => !reviewSet.has(q.id) && focusSet.has(q.id))).slice(0, FOCUS_PER_PRACTICE);
+  // Sau câu sai là vài câu dạng cần luyện nhiều (lượt ngắn: 1 câu), rồi mới đến các câu còn lại
+  const focusCount = Math.min(FOCUS_PER_PRACTICE, Math.ceil(size / 3));
+  const focus = shuffle(all.filter((q) => !reviewSet.has(q.id) && !recentSet.has(q.id) && focusSet.has(q.id))).slice(0, focusCount);
   const picked = new Set([...wrongFirst, ...focus].map((q) => q.id));
-  const others = shuffle(all.filter((q) => !picked.has(q.id)));
+  const rest = all.filter((q) => !picked.has(q.id));
+  const others = [...shuffle(rest.filter((q) => !recentSet.has(q.id))), ...shuffle(rest.filter((q) => recentSet.has(q.id)))];
   const topic = TOPICS.find((t) => t.id === topicId);
   return {
     mode: 'topic',
@@ -40,8 +71,8 @@ export function buildTopicSession(topicId: TopicId, needReviewIds: string[]): Qu
     title: `Luyện chủ đề: ${topic?.name ?? topicId}`,
     questions: [
       ...wrongFirst,
-      ...shuffle([...focus, ...others.slice(0, Math.max(0, TOPIC_PRACTICE_SIZE - wrongFirst.length - focus.length))]),
-    ].slice(0, TOPIC_PRACTICE_SIZE),
+      ...shuffle([...focus, ...others.slice(0, Math.max(0, size - wrongFirst.length - focus.length))]),
+    ].slice(0, size),
     timeLimitSec: null,
   };
 }

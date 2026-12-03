@@ -11,7 +11,17 @@ import TopicList from './components/TopicList';
 import TopicPractice from './components/TopicPractice';
 import { LearnerContext, useAccount, type LearnerInfo } from './lib/account';
 import { saveProgress } from './lib/children';
-import { buildExamSession, buildRandomExamSession, buildReviewSession, buildTopicSession } from './lib/session';
+import {
+  buildExamSession,
+  buildRandomExamSession,
+  buildReviewSession,
+  buildTopicSession,
+  isShortRoundTopic,
+  practiceSize,
+  recentQuestionIds,
+  SHORT_ROUND_DAILY_GOAL,
+  shortRoundsToday,
+} from './lib/session';
 import { computeStars } from './lib/stars';
 import { computeStats } from './lib/stats';
 import { countGuestAttempts, importGuestAttempts, loadAttempts, saveAttempt, type DataSource, type Owner } from './lib/storage';
@@ -20,7 +30,14 @@ import type { Attempt, QuizSession, SaveState, TopicId } from './types';
 type Screen =
   | { kind: 'home' }
   | { kind: 'quiz'; session: QuizSession; runId: number }
-  | { kind: 'result'; session: QuizSession; attempt: Attempt; starsGained: number };
+  | { kind: 'result'; session: QuizSession; attempt: Attempt; starsGained: number; round?: RoundInfo };
+
+/** Lượt ngắn (Lời văn): đã làm mấy lượt hôm nay */
+export interface RoundInfo {
+  done: number;
+  goal: number;
+  size: number;
+}
 
 export default function App() {
   const account = useAccount();
@@ -104,7 +121,7 @@ export default function App() {
     window.scrollTo({ top: 0 });
   };
 
-  const startTopic = (topicId: TopicId) => start(buildTopicSession(topicId, stats.needReviewIds));
+  const startTopic = (topicId: TopicId) => start(buildTopicSession(topicId, stats.needReviewIds, recentQuestionIds(attemptsRef.current)));
   const startReview = () => start(buildReviewSession(stats.needReviewIds));
 
   const goHome = (nextTab?: Tab) => {
@@ -118,7 +135,12 @@ export default function App() {
       const before = attemptsRef.current;
       const next = [attempt, ...before];
       const starsGained = computeStars(next).total - computeStars(before).total;
-      setScreen({ kind: 'result', session, attempt, starsGained });
+      const topicId = session.refId as TopicId;
+      const round =
+        session.mode === 'topic' && isShortRoundTopic(topicId)
+          ? { done: shortRoundsToday(next), goal: SHORT_ROUND_DAILY_GOAL, size: practiceSize(topicId) }
+          : undefined;
+      setScreen({ kind: 'result', session, attempt, starsGained, round });
       window.scrollTo({ top: 0 });
       setSaveState({ status: 'saving' });
       const res = await saveAttempt(attempt, owner);
@@ -205,6 +227,7 @@ export default function App() {
               attempt={screen.attempt}
               saveState={saveState}
               starsGained={screen.starsGained}
+              round={screen.round}
               onRetry={() => retry(screen.session)}
               onHome={() => goHome(screen.session.mode === 'exam' ? 'exams' : 'topics')}
               onPracticeTopic={startTopic}

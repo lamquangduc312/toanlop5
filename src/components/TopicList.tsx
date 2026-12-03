@@ -1,7 +1,7 @@
 import { ChevronDown, Play, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { TOPICS } from '../mockData';
-import { questionsOfTopic } from '../lib/session';
+import { practiceSize, questionsOfTopic } from '../lib/session';
 import type { Stats, Topic, TopicId, TopicLevel, TopicStat } from '../types';
 import { useLearner } from '../lib/account';
 import ProgressBar from './ProgressBar';
@@ -68,7 +68,9 @@ function TopicCard({ topic, index, stat, onStart }: { topic: Topic; index: numbe
       <div className="mt-auto flex items-end gap-3 pt-4">
         <div className="flex-1">
           <div className="mb-1.5 flex justify-between text-xs text-slate-500">
-            <span>{questionsOfTopic(topic.id).length} câu hỏi</span>
+            <span>
+              {questionsOfTopic(topic.id).length} câu hỏi · {practiceSize(topic.id)} câu/lượt
+            </span>
             <span className="font-semibold">
               {stat?.accuracy != null ? `Đúng ${Math.round(stat.accuracy * 100)}% · ${stat.attemptCount} lượt` : 'Chưa có dữ liệu'}
             </span>
@@ -120,7 +122,7 @@ export default function TopicList({ stats, onStart, onReview }: Props) {
         </span>
         <h1 className="pr-20 text-3xl font-extrabold text-slate-800 sm:text-4xl">Chào {name}! 👋</h1>
         <p className="mt-1 max-w-xl pr-16 text-slate-600">
-          Hôm nay mình luyện chủ đề nào nhỉ? Mỗi lượt 10 câu, làm câu nào chấm câu đó, có hướng dẫn giải ngay.
+          Hôm nay mình luyện chủ đề nào nhỉ? Mỗi lượt 10 câu (Lời văn: lượt ngắn 3 câu, làm nhiều lượt), làm câu nào chấm câu đó, có hướng dẫn giải ngay.
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {loggedIn && child ? (
