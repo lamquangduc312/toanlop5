@@ -6,16 +6,28 @@ import { computeStats } from './stats';
  * bài cũ của Hà Ngân cũng được cộng sao). Thưởng cả sự chăm chỉ lẫn kết quả, có trần mỗi ngày để chống "cày".
  */
 
-export const DAILY_CAP = 30;
+export const DAILY_CAP = 80;
 const STREAK_BONUS: Record<number, number> = { 3: 3, 7: 7, 14: 15, 30: 30 };
+/** Mục tiêu số lượt luyện (chủ đề / ôn câu sai) mỗi ngày và sao thưởng khi đạt */
+export const DAILY_ROUND_GOAL = 6;
+const GOAL_BONUS = 5;
+
+/** Lượt luyện được tính (để cộng sao, đếm mục tiêu ngày): ít nhất 3 câu, làm đủ 5 câu (lượt ngắn: làm hết) */
+export function isQualifiedRound(at: Attempt): boolean {
+  if (at.mode === 'exam') return false;
+  const answered = (at.results ?? []).filter((r) => String(r.userAnswer ?? '').trim() !== '').length;
+  return at.total >= 3 && answered >= Math.min(5, at.total);
+}
 
 export const STAR_RULES: { emoji: string; text: string; stars: string }[] = [
-  { emoji: '📚', text: 'Luyện xong 1 lượt chủ đề hoặc ôn câu sai (làm từ 5 câu; lượt Lời văn: đủ 3 câu)', stars: '+1' },
-  { emoji: '🎯', text: 'Lượt luyện đó đúng từ 80% trở lên', stars: '+1' },
+  { emoji: '📚', text: 'Luyện xong 1 lượt chủ đề hoặc ôn câu sai (làm hết 5 câu; Lời văn: 3 câu)', stars: '+1' },
+  { emoji: '✅', text: 'Mỗi câu làm đúng (trong lượt luyện và trong đề)', stars: '+1' },
+  { emoji: '🎯', text: 'Lượt luyện đúng từ 80% / đúng hết', stars: '+1 / +2' },
+  { emoji: '🏁', text: `Đạt mục tiêu ${DAILY_ROUND_GOAL} lượt luyện trong ngày`, stars: `+${GOAL_BONUS}` },
   { emoji: '⏱️', text: 'Làm xong 1 đề 40 phút (làm từ một nửa số câu)', stars: '+1' },
   { emoji: '🏅', text: 'Đề đạt từ 7 điểm / 9 điểm / 10 điểm (cùng một đề: chỉ thưởng khi vượt mức cũ)', stars: '+1 / +2 / +3' },
-  { emoji: '🧠', text: 'Làm đúng một câu trước đây từng sai (mỗi câu một lần)', stars: '+1' },
-  { emoji: '☀️', text: 'Bài học đầu tiên trong ngày', stars: '+1' },
+  { emoji: '🧠', text: 'Làm đúng một câu trước đây từng sai (mỗi câu một lần)', stars: '+2' },
+  { emoji: '☀️', text: 'Bài học đầu tiên trong ngày', stars: '+2' },
   { emoji: '🔥', text: 'Học liên tục 3 / 7 / 14 / 30 ngày', stars: '+3 / +7 / +15 / +30' },
 ];
 
@@ -33,8 +45,10 @@ export const BADGES: Badge[] = [
   { id: 'fixer', emoji: '🧠', label: 'Sửa sai', desc: 'Làm đúng 20 câu từng sai' },
   { id: 'exams5', emoji: '📝', label: 'Chiến binh đề', desc: 'Làm 5 đề khác nhau' },
   { id: 'perfect', emoji: '💯', label: 'Điểm 10', desc: 'Đạt 10 điểm một đề' },
-  { id: 'allTopics', emoji: '🎓', label: 'Nhà toán học nhí', desc: 'Đạt "Giỏi lắm" cả 8 chủ đề' },
+  { id: 'allTopics', emoji: '🎓', label: 'Nhà toán học nhí', desc: 'Đạt "Giỏi lắm" tất cả chủ đề' },
+  { id: 'goal', emoji: '🏁', label: 'Về đích', desc: `Đạt mục tiêu ${DAILY_ROUND_GOAL} lượt luyện trong một ngày` },
   { id: 'stars100', emoji: '⭐', label: '100 sao', desc: 'Tích lũy 100 sao' },
+  { id: 'stars500', emoji: '🌟', label: '500 sao', desc: 'Tích lũy 500 sao' },
 ];
 
 export interface StarSummary {
@@ -87,6 +101,8 @@ export function computeStars(attempts: Attempt[], now = Date.now()): StarSummary
   let total = 0;
   let fixedCount = 0;
   let perfect = false;
+  let goalReached = false;
+  const roundsPerDay: Record<string, number> = {};
   let anyQualified = false;
   let lastDay = '';
   let streak = 0;
@@ -112,7 +128,7 @@ export function computeStars(attempts: Attempt[], now = Date.now()): StarSummary
     if (at.mode === 'exam') {
       qualified = at.total > 0 && answered >= at.total / 2;
       if (qualified) {
-        earned += 1;
+        earned += 1 + at.correctCount;
         const tier = examTier(at.score10);
         const key = at.refId === 'random' ? `random-${at.createdAt}` : at.refId;
         earned += Math.max(0, tier - (bestTier[key] ?? 0));
@@ -121,10 +137,18 @@ export function computeStars(attempts: Attempt[], now = Date.now()): StarSummary
         if (at.score10 >= 10) perfect = true;
       }
     } else {
-      qualified = at.total >= 3 && answered >= Math.min(5, at.total);
+      qualified = isQualifiedRound(at);
       if (qualified) {
-        earned += 1;
-        if (at.correctCount / at.total >= 0.8) earned += 1;
+        earned += 1 + at.correctCount;
+        const acc = at.correctCount / at.total;
+        if (acc >= 1) earned += 2;
+        else if (acc >= 0.8) earned += 1;
+        const day = dayKey(at.createdAt);
+        roundsPerDay[day] = (roundsPerDay[day] ?? 0) + 1;
+        if (roundsPerDay[day] === DAILY_ROUND_GOAL) {
+          earned += GOAL_BONUS;
+          goalReached = true;
+        }
       }
     }
 
@@ -133,7 +157,7 @@ export function computeStars(attempts: Attempt[], now = Date.now()): StarSummary
       if (String(r.userAnswer ?? '').trim() === '') continue;
       if (r.correct) {
         if (wrongOpen.has(r.questionId) && !fixedOnce.has(r.questionId)) {
-          earned += 1;
+          earned += 2;
           fixedCount += 1;
           fixedOnce.add(r.questionId);
         }
@@ -147,7 +171,7 @@ export function computeStars(attempts: Attempt[], now = Date.now()): StarSummary
       anyQualified = true;
       const day = dayKey(at.createdAt);
       if (day !== lastDay) {
-        earned += 1; // bài đầu tiên trong ngày
+        earned += 2; // bài đầu tiên trong ngày
         streak = lastDay && prevDay(day) === lastDay ? streak + 1 : 1;
         bestStreak = Math.max(bestStreak, streak);
         lastDay = day;
@@ -168,7 +192,9 @@ export function computeStars(attempts: Attempt[], now = Date.now()): StarSummary
   if (examsDone.size >= 5) badges.push('exams5');
   if (perfect) badges.push('perfect');
   if (attempts.length && computeStats(attempts).topicStats.every((s) => s.level === 'good')) badges.push('allTopics');
+  if (goalReached) badges.push('goal');
   if (total >= 100) badges.push('stars100');
+  if (total >= 500) badges.push('stars500');
 
   return { total, weeks, today: perDay[today] ?? 0, streak: liveStreak, bestStreak, badges, lastActiveDay: lastDay };
 }

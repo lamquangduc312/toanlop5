@@ -2,12 +2,15 @@ import { ChevronDown, Play, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { TOPICS } from '../mockData';
 import { practiceSize, questionsOfTopic } from '../lib/session';
+import { DAILY_ROUND_GOAL } from '../lib/stars';
 import type { Stats, Topic, TopicId, TopicLevel, TopicStat } from '../types';
 import { useLearner } from '../lib/account';
 import ProgressBar from './ProgressBar';
 
 interface Props {
   stats: Stats;
+  /** Số lượt luyện đã làm hôm nay */
+  roundsDone: number;
   onStart: (topicId: TopicId) => void;
   onReview: () => void;
 }
@@ -85,7 +88,7 @@ function TopicCard({ topic, index, stat, onStart }: { topic: Topic; index: numbe
   );
 }
 
-export default function TopicList({ stats, onStart, onReview }: Props) {
+export default function TopicList({ stats, roundsDone, onStart, onReview }: Props) {
   const goodCount = stats.topicStats.filter((s) => s.level === 'good').length;
 
   // Chủ đề chưa ôn lên đầu để bé làm trước; số "Chủ đề N" vẫn giữ theo thứ tự gốc
@@ -122,7 +125,7 @@ export default function TopicList({ stats, onStart, onReview }: Props) {
         </span>
         <h1 className="pr-20 text-3xl font-extrabold text-slate-800 sm:text-4xl">Chào {name}! 👋</h1>
         <p className="mt-1 max-w-xl pr-16 text-slate-600">
-          Hôm nay mình luyện chủ đề nào nhỉ? Mỗi lượt 10 câu (Lời văn: lượt ngắn 3 câu, làm nhiều lượt), làm câu nào chấm câu đó, có hướng dẫn giải ngay.
+          Hôm nay mình luyện chủ đề nào nhỉ? Mỗi lượt ngắn 5 câu (Lời văn 3 câu), làm câu nào chấm câu đó. Cố gắng làm đủ {DAILY_ROUND_GOAL} lượt mỗi ngày nhé!
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {loggedIn && child ? (
@@ -135,6 +138,9 @@ export default function TopicList({ stats, onStart, onReview }: Props) {
               ⭐ Đăng nhập để tích sao & xếp hạng
             </button>
           )}
+          <span className={`chip px-3 py-1 text-sm ${roundsDone >= DAILY_ROUND_GOAL ? 'bg-emerald-500 text-white' : 'bg-white text-orange-600'}`}>
+            🏁 Hôm nay {roundsDone}/{DAILY_ROUND_GOAL} lượt{roundsDone >= DAILY_ROUND_GOAL ? ' – về đích!' : ''}
+          </span>
           <span className="chip bg-white px-3 py-1 text-sm text-orange-600">📝 {stats.totalAttempts} lượt đã làm</span>
           <span className="chip bg-white px-3 py-1 text-sm text-emerald-600">
             🌟 {goodCount}/{TOPICS.length} chủ đề giỏi

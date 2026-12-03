@@ -16,13 +16,11 @@ import {
   buildRandomExamSession,
   buildReviewSession,
   buildTopicSession,
-  isShortRoundTopic,
   practiceSize,
   recentQuestionIds,
-  SHORT_ROUND_DAILY_GOAL,
-  shortRoundsToday,
+  roundsToday,
 } from './lib/session';
-import { computeStars } from './lib/stars';
+import { computeStars, DAILY_ROUND_GOAL } from './lib/stars';
 import { computeStats } from './lib/stats';
 import { countGuestAttempts, importGuestAttempts, loadAttempts, saveAttempt, type DataSource, type Owner } from './lib/storage';
 import type { Attempt, QuizSession, SaveState, TopicId } from './types';
@@ -32,7 +30,7 @@ type Screen =
   | { kind: 'quiz'; session: QuizSession; runId: number }
   | { kind: 'result'; session: QuizSession; attempt: Attempt; starsGained: number; round?: RoundInfo };
 
-/** Lượt ngắn (Lời văn): đã làm mấy lượt hôm nay */
+/** Lượt luyện: đã làm mấy lượt hôm nay so với mục tiêu ngày */
 export interface RoundInfo {
   done: number;
   goal: number;
@@ -135,11 +133,14 @@ export default function App() {
       const before = attemptsRef.current;
       const next = [attempt, ...before];
       const starsGained = computeStars(next).total - computeStars(before).total;
-      const topicId = session.refId as TopicId;
       const round =
-        session.mode === 'topic' && isShortRoundTopic(topicId)
-          ? { done: shortRoundsToday(next), goal: SHORT_ROUND_DAILY_GOAL, size: practiceSize(topicId) }
-          : undefined;
+        session.mode === 'exam'
+          ? undefined
+          : {
+              done: roundsToday(next),
+              goal: DAILY_ROUND_GOAL,
+              size: session.mode === 'topic' ? practiceSize(session.refId as TopicId) : session.questions.length,
+            };
       setScreen({ kind: 'result', session, attempt, starsGained, round });
       window.scrollTo({ top: 0 });
       setSaveState({ status: 'saving' });
@@ -195,7 +196,7 @@ export default function App() {
             </div>
           )}
 
-          {screen.kind === 'home' && tab === 'topics' && <TopicList stats={stats} onStart={startTopic} onReview={startReview} />}
+          {screen.kind === 'home' && tab === 'topics' && <TopicList stats={stats} roundsDone={roundsToday(attempts)} onStart={startTopic} onReview={startReview} />}
           {screen.kind === 'home' && tab === 'formulas' && <FormulaBook onPractice={startTopic} />}
           {screen.kind === 'home' && tab === 'exams' && (
             <ExamList stats={stats} onStart={(id) => start(buildExamSession(id))} onStartRandom={() => start(buildRandomExamSession())} />

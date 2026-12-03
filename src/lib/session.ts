@@ -1,12 +1,11 @@
 import { EXAM_DURATION_MIN, EXAMS, FOCUS_QUESTION_IDS, QUESTION_MAP, QUESTIONS, rootTopic, TOPICS, topicFamily } from '../mockData';
 import type { Attempt, Question, QuizSession, TopicId } from '../types';
-import { dayKey } from './stars';
+import { dayKey, isQualifiedRound } from './stars';
 
-const TOPIC_PRACTICE_SIZE = 10;
-/** Toán có lời văn bài dài → lượt ngắn 3 câu, khuyến khích làm nhiều lượt trong ngày */
+/** Lượt ngắn để bé làm nhiều lượt trong ngày: 5 câu; toán có lời văn bài dài: 3 câu */
+const TOPIC_PRACTICE_SIZE = 5;
 const SHORT_PRACTICE_SIZE = 3;
-export const SHORT_ROUND_DAILY_GOAL = 5;
-const REVIEW_SIZE = 15;
+const REVIEW_SIZE = 5;
 const RANDOM_EXAM_PER_TOPIC = 2;
 /** Số câu "dạng cần luyện nhiều" chắc chắn có trong mỗi lượt luyện chủ đề / đề ngẫu nhiên */
 const FOCUS_PER_PRACTICE = 3;
@@ -37,10 +36,10 @@ export function practiceSize(topicId: TopicId): number {
   return isShortRoundTopic(topicId) ? SHORT_PRACTICE_SIZE : TOPIC_PRACTICE_SIZE;
 }
 
-/** Số lượt ngắn (Lời văn) đã làm trong ngày */
-export function shortRoundsToday(attempts: Attempt[], now = Date.now()): number {
+/** Số lượt luyện (chủ đề / ôn câu sai) được tính trong ngày */
+export function roundsToday(attempts: Attempt[], now = Date.now()): number {
   const today = dayKey(now);
-  return attempts.filter((a) => a.mode === 'topic' && isShortRoundTopic(a.refId as TopicId) && dayKey(a.createdAt) === today).length;
+  return attempts.filter((a) => isQualifiedRound(a) && dayKey(a.createdAt) === today).length;
 }
 
 /** Câu đã gặp trong vài bài gần nhất – xếp xuống cuối để mỗi lượt mới gặp câu khác */
