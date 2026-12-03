@@ -14,7 +14,18 @@ export type TopicId =
   | 'rut-ve-don-vi'
   | 'dien-tich-nang-suat'
   | 'mua-ban-con-lai'
-  | 'tang-giam-kich-thuoc';
+  | 'tang-giam-kich-thuoc'
+  // Hình học (chủ đề con của 'hinh-hoc')
+  | 'hinh-hoc'
+  | 'tam-giac'
+  | 'ti-so-dien-tich'
+  | 'hinh-thang'
+  | 'hinh-tron'
+  | 'hinh-ghep'
+  // Học kỳ 2
+  | 'hinh-khoi';
+
+export type Term = 'HK1' | 'HK2';
 
 export interface Topic {
   id: TopicId;
@@ -35,6 +46,8 @@ export interface Topic {
   btn: string;
   /** Chủ đề cha: luyện chủ đề cha sẽ trộn câu của mọi chủ đề con */
   parent?: TopicId;
+  /** Học kỳ của chủ đề; mặc định HK1. Chủ đề HK2 hiện ở nhóm riêng, không vào đề ngẫu nhiên HK1 */
+  term?: Term;
 }
 
 interface BaseQuestion {
@@ -47,6 +60,8 @@ interface BaseQuestion {
   source: string;
   /** Điểm của câu; mặc định: trắc nghiệm 0,5 – điền số 1 – lời văn 2 */
   points?: number;
+  /** Mã hình vẽ trong FIGURES (src/figures.ts) – hiện dưới đề bài */
+  figure?: string;
 }
 
 export interface MCQuestion extends BaseQuestion {

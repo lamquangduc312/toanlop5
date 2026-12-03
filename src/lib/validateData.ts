@@ -2,6 +2,7 @@
  * Kiểm tra toàn bộ ngân hàng câu hỏi và đề thi trước khi đưa lên web.
  * Chạy bằng:  npm run check   (tự động chạy trong npm run sync)
  */
+import { FIGURES } from '../figures';
 import { EXAMS, QUESTIONS, TOPICS } from '../mockData';
 import type { TopicId } from '../types';
 import { isCorrect } from './grading';
@@ -23,6 +24,13 @@ export const ID_PREFIX: Record<TopicId, string> = {
   'dien-tich-nang-suat': 'lv',
   'mua-ban-con-lai': 'lv',
   'tang-giam-kich-thuoc': 'lv',
+  'hinh-hoc': 'hh',
+  'tam-giac': 'hh',
+  'ti-so-dien-tich': 'hh',
+  'hinh-thang': 'hh',
+  'hinh-tron': 'hh',
+  'hinh-ghep': 'hh',
+  'hinh-khoi': 'hk',
 };
 
 export interface ValidationReport {
@@ -52,6 +60,7 @@ export function validateData(): ValidationReport {
     if (!q.explanation.trim()) errors.push(`${where}: thiếu hướng dẫn giải.`);
     if (!q.source.trim()) warnings.push(`${where}: thiếu nguồn đề.`);
     if (q.points != null && !(q.points > 0)) errors.push(`${where}: điểm phải lớn hơn 0.`);
+    if (q.figure != null && !FIGURES[q.figure]) errors.push(`${where}: không có hình "${q.figure}" trong src/figures.ts.`);
 
     if (q.type === 'mc') {
       if (q.options.length < 2) errors.push(`${where}: trắc nghiệm cần ít nhất 2 phương án.`);
@@ -84,7 +93,7 @@ export function validateData(): ValidationReport {
 
   const perTopic = TOPICS.map((t) => {
     const prefix = ID_PREFIX[t.id];
-    // Các dạng lời văn dùng chung tiền tố lv → mã mới tính trên toàn bộ câu cùng tiền tố
+    // Các dạng lời văn (lv) / hình học (hh) dùng chung tiền tố → mã mới tính trên toàn bộ câu cùng tiền tố
     const nums = QUESTIONS.filter((q) => ID_PREFIX[q.topicId] === prefix)
       .map((q) => Number(q.id.match(new RegExp(`^${prefix}(\\d+)`))?.[1] ?? 0));
     return {

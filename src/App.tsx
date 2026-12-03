@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AccountPanel from './components/AccountPanel';
 import ExamList from './components/ExamList';
 import ExamRunner from './components/ExamRunner';
+import FormulaBook from './components/FormulaBook';
 import Header, { type Tab } from './components/Header';
 import Leaderboard from './components/Leaderboard';
 import ResultView from './components/ResultView';
@@ -173,6 +174,7 @@ export default function App() {
           )}
 
           {screen.kind === 'home' && tab === 'topics' && <TopicList stats={stats} onStart={startTopic} onReview={startReview} />}
+          {screen.kind === 'home' && tab === 'formulas' && <FormulaBook onPractice={startTopic} />}
           {screen.kind === 'home' && tab === 'exams' && (
             <ExamList stats={stats} onStart={(id) => start(buildExamSession(id))} onStartRandom={() => start(buildRandomExamSession())} />
           )}
@@ -211,7 +213,7 @@ export default function App() {
         </main>
 
         <footer className="pb-8 text-center text-sm text-slate-400">
-          📚 Câu hỏi tổng hợp từ 21 đề kiểm tra giữa kì I – Toán 5 · Chúc các bạn học thật vui và thi thật tốt! 💖
+          📚 Câu hỏi tổng hợp từ các đề kiểm tra Toán 5 và bài ôn tập theo buổi · Chúc các bạn học thật vui và thi thật tốt! 💖
         </footer>
 
         {panelOpen && <AccountPanel account={account} onClose={() => setPanelOpen(false)} />}

@@ -58,9 +58,13 @@ export function buildExamSession(examId: string): QuizSession {
   };
 }
 
-/** Đề ngẫu nhiên: mỗi chủ đề gốc 2 câu (các dạng lời văn tính chung là 1 chủ đề), xếp theo thứ tự chủ đề như đề thật */
+/** Chủ đề gốc của đề ngẫu nhiên: bỏ chủ đề HK2 (đề ngẫu nhiên là đề HK1) */
+export const RANDOM_EXAM_TOPICS = TOPICS.filter((t) => !t.parent && t.term !== 'HK2');
+export const RANDOM_EXAM_SIZE = RANDOM_EXAM_TOPICS.length * RANDOM_EXAM_PER_TOPIC;
+
+/** Đề ngẫu nhiên: mỗi chủ đề gốc 2 câu (các dạng lời văn / hình học tính chung là 1 chủ đề), xếp theo thứ tự chủ đề như đề thật */
 export function buildRandomExamSession(): QuizSession {
-  const questions = TOPICS.filter((t) => !t.parent).flatMap((t) => {
+  const questions = RANDOM_EXAM_TOPICS.flatMap((t) => {
     const all = questionsOfTopic(t.id);
     const focus = shuffle(all.filter((q) => focusSet.has(q.id))).slice(0, FOCUS_PER_RANDOM_EXAM);
     const others = shuffle(all.filter((q) => !focusSet.has(q.id)));

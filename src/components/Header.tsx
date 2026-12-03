@@ -4,7 +4,7 @@ import { useLearner } from '../lib/account';
 import { isMuted, playTest, setMuted } from '../lib/sound';
 import type { DataSource } from '../lib/storage';
 
-export type Tab = 'topics' | 'exams' | 'stats' | 'rank';
+export type Tab = 'topics' | 'formulas' | 'exams' | 'stats' | 'rank';
 
 interface Props {
   tab: Tab;
@@ -15,6 +15,7 @@ interface Props {
 
 const TABS: { id: Tab; label: string; short: string; emoji: string; active: string }[] = [
   { id: 'topics', label: 'Học theo chủ đề', short: 'Chủ đề', emoji: '📚', active: 'bg-pink-500 border-pink-700 text-white' },
+  { id: 'formulas', label: 'Sổ tay công thức', short: 'Công thức', emoji: '📐', active: 'bg-lime-500 border-lime-700 text-white' },
   { id: 'exams', label: 'Làm đề 40 phút', short: 'Làm đề', emoji: '⏱️', active: 'bg-indigo-500 border-indigo-700 text-white' },
   { id: 'stats', label: 'Thống kê', short: 'Tiến bộ', emoji: '📊', active: 'bg-emerald-500 border-emerald-700 text-white' },
   { id: 'rank', label: 'Xếp hạng', short: 'Xếp hạng', emoji: '🏆', active: 'bg-amber-400 border-amber-600 text-white' },

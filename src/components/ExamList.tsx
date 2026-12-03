@@ -1,6 +1,7 @@
 import { Play } from 'lucide-react';
 import { EXAM_DURATION_MIN, EXAMS } from '../mockData';
 import { formatScore } from '../lib/grading';
+import { RANDOM_EXAM_SIZE, RANDOM_EXAM_TOPICS } from '../lib/session';
 import type { Exam, Stats } from '../types';
 
 interface Props {
@@ -8,6 +9,17 @@ interface Props {
   onStart: (examId: string) => void;
   onStartRandom: () => void;
 }
+
+type ExamGroup = 'book' | 'review' | 'school';
+
+/** Đề sách KNTT · ôn tập theo buổi / chuyên đề · đề thi thật của trường */
+export function examGroup(exam: Exam): ExamGroup {
+  if (exam.source.includes('KNTT')) return 'book';
+  if (/^(Buổi|Chuyên đề)/.test(exam.source) || exam.title.startsWith('Chuyên đề')) return 'review';
+  return 'school';
+}
+
+const GROUP_ICON: Record<ExamGroup, string> = { book: '📝', review: '🎯', school: '🏫' };
 
 const PALETTE = [
   { soft: 'bg-sky-50', border: 'border-sky-200', text: 'text-sky-700', btn: 'bg-sky-500 border-sky-700 text-white hover:bg-sky-400' },
@@ -24,12 +36,11 @@ function stars(score: number) {
 
 function ExamCard({ exam, index, summary, onStart }: { exam: Exam; index: number; summary?: { best: number; count: number }; onStart: () => void }) {
   const c = PALETTE[index % PALETTE.length];
-  const isSchool = !exam.source.includes('KNTT');
   return (
     <article className={`flex flex-col rounded-3xl border-2 p-4 transition hover:-translate-y-0.5 hover:shadow-lg ${c.soft} ${c.border}`}>
       <div className="flex items-start gap-3">
         <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl border-2 border-b-4 bg-white text-2xl ${c.border}`} aria-hidden>
-          {isSchool ? '🏫' : '📝'}
+          {GROUP_ICON[examGroup(exam)]}
         </span>
         <div className="min-w-0">
           <h3 className="text-lg font-bold leading-snug text-slate-800">{exam.title}</h3>
@@ -63,8 +74,9 @@ function ExamCard({ exam, index, summary, onStart }: { exam: Exam; index: number
 }
 
 export default function ExamList({ stats, onStart, onStartRandom }: Props) {
-  const bookExams = EXAMS.filter((e) => e.source.includes('KNTT'));
-  const schoolExams = EXAMS.filter((e) => !e.source.includes('KNTT'));
+  const bookExams = EXAMS.filter((e) => examGroup(e) === 'book');
+  const reviewExams = EXAMS.filter((e) => examGroup(e) === 'review');
+  const schoolExams = EXAMS.filter((e) => examGroup(e) === 'school');
 
   return (
     <section className="space-y-6">
@@ -90,7 +102,9 @@ export default function ExamList({ stats, onStart, onStartRandom }: Props) {
         </span>
         <div className="flex-1">
           <p className="font-display text-2xl font-extrabold leading-tight">Đề ngẫu nhiên tổng hợp</p>
-          <p className="text-sm text-white/90">16 câu – mỗi chủ đề 2 câu. Mỗi lần bấm là một đề mới!</p>
+          <p className="text-sm text-white/90">
+            {RANDOM_EXAM_SIZE} câu – mỗi chủ đề {RANDOM_EXAM_SIZE / RANDOM_EXAM_TOPICS.length} câu (Học kỳ 1). Mỗi lần bấm là một đề mới!
+          </p>
         </div>
         <Play className="h-8 w-8 shrink-0 fill-current" />
       </button>
@@ -100,6 +114,15 @@ export default function ExamList({ stats, onStart, onStartRandom }: Props) {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {bookExams.map((exam, i) => (
             <ExamCard key={exam.id} exam={exam} index={i} summary={stats.examSummary[exam.id]} onStart={() => onStart(exam.id)} />
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h2 className="mb-3 text-2xl font-bold text-slate-800">🎯 Ôn tập theo buổi học & chuyên đề</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {reviewExams.map((exam, i) => (
+            <ExamCard key={exam.id} exam={exam} index={i + 1} summary={stats.examSummary[exam.id]} onStart={() => onStart(exam.id)} />
           ))}
         </div>
       </div>

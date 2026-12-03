@@ -19,6 +19,12 @@ export const LEVEL_BADGE: Record<TopicLevel, { label: string; cls: string }> = {
   good: { label: '🌟 Giỏi lắm', cls: 'bg-emerald-100 text-emerald-700' },
 };
 
+/** Tiêu đề nhóm trước các chủ đề con của cùng một chủ đề cha */
+const GROUP_TITLES: Partial<Record<TopicId, string>> = {
+  'loi-van': '📖 Luyện riêng từng dạng toán có lời văn',
+  'hinh-hoc': '📐 Luyện riêng từng dạng hình học',
+};
+
 function TopicCard({ topic, index, stat, onStart }: { topic: Topic; index: number; stat?: TopicStat; onStart: () => void }) {
   const [showTips, setShowTips] = useState(false);
   const badge = LEVEL_BADGE[stat?.level ?? 'none'];
@@ -90,8 +96,14 @@ export default function TopicList({ stats, onStart, onReview }: Props) {
       <div className="grid gap-5 md:grid-cols-2">
         {list.map(({ topic, index, stat }, i) => (
           <div key={topic.id} className="contents">
-            {topic.parent && !list[i - 1]?.topic.parent && (
-              <h3 className="mt-4 text-xl font-bold text-slate-700 md:col-span-2">📖 Luyện riêng từng dạng toán có lời văn</h3>
+            {topic.parent && list[i - 1]?.topic.parent !== topic.parent && GROUP_TITLES[topic.parent] && (
+              <h3 className="mt-4 text-xl font-bold text-slate-700 md:col-span-2">{GROUP_TITLES[topic.parent]}</h3>
+            )}
+            {topic.term === 'HK2' && list[i - 1]?.topic.term !== 'HK2' && (
+              <div className="mt-4 md:col-span-2">
+                <h3 className="text-xl font-bold text-stone-700">📦 Học kỳ 2 – học trước</h3>
+                <p className="text-sm text-slate-500">Tách riêng khỏi phần Học kỳ 1, không có trong đề ngẫu nhiên.</p>
+              </div>
             )}
             <TopicCard topic={topic} index={index} stat={stat} onStart={() => onStart(topic.id)} />
           </div>

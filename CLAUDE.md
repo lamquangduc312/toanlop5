@@ -14,15 +14,15 @@ Người dùng là phụ huynh, giao tiếp bằng **tiếng Việt**.
 Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:
 
 1. **Đọc file đề** (thường trong `E:\HA NGAN\Toan_Lop5\De_moi\`). `.docx`: giải nén `word/document.xml` (phân số/công thức thường là ảnh hoặc OMML → suy ra từ lời giải, ghi "Theo dạng…" nếu phải tự dựng số liệu). `.doc`: chuyển bằng Word COM. Đọc TOÀN BỘ, kể cả đáp án.
-2. **Xếp chủ đề** cho từng câu (15 chủ đề trong `TOPICS`: 1–7 kiến thức, 8 "Lời văn – tổng hợp" không có câu riêng, 9–15 là từng dạng lời văn có `parent: 'loi-van'`). Chạy `npm.cmd run check` để lấy **mã câu tiếp theo** của mỗi chủ đề.
-3. **Viết câu hỏi** vào `QUESTIONS` trong `src/mockData.ts`, đặt trong đúng khu vực chủ đề, dùng factory `DV/SS/LT/PS/DD/DT/TT` hoặc theo dạng lời văn `LV_TH` (tổng – hiệu), `LV_TB` (trung bình cộng), `LV_TI` (tổng/hiệu – tỉ, phân số), `LV_RV` (rút về đơn vị), `LV_DS` (diện tích & thu hoạch), `LV_MB` (mua bán, còn lại), `LV_KT` (tăng – giảm kích thước) `.mc(...)` / `.input(...)` – mọi dạng lời văn dùng chung tiền tố `lv`:
+2. **Xếp chủ đề** cho từng câu (22 chủ đề trong `TOPICS`: 1–7 kiến thức; 8 "Lời văn – tổng hợp" + 9–15 dạng lời văn `parent: 'loi-van'`; 16 "Hình học – tổng hợp" + 17–21 dạng hình học `parent: 'hinh-hoc'` (tam giác, tỉ số diện tích, hình thang, hình tròn, hình ghép); 22 `hinh-khoi` là **HK2** (`term: 'HK2'`, không vào đề ngẫu nhiên). Chủ đề cha không có câu riêng). Chạy `npm.cmd run check` để lấy **mã câu tiếp theo** của mỗi chủ đề.
+3. **Viết câu hỏi** vào `QUESTIONS` trong `src/mockData.ts`, đặt trong đúng khu vực chủ đề, dùng factory `DV/SS/LT/PS/DD/DT/TT` hoặc theo dạng lời văn `LV_TH` (tổng – hiệu), `LV_TB` (trung bình cộng), `LV_TI` (tổng/hiệu – tỉ, phân số), `LV_RV` (rút về đơn vị), `LV_DS` (diện tích & thu hoạch), `LV_MB` (mua bán, còn lại), `LV_KT` (tăng – giảm kích thước); hình học `HH_TG` (tam giác), `HH_TS` (tỉ số diện tích), `HH_HT` (hình thang), `HH_TR` (hình tròn), `HH_GH` (hình ghép) – chung tiền tố `hh`; HK2 `HK` (tiền tố `hk`) `.mc(...)` / `.input(...)` – mọi dạng lời văn dùng chung tiền tố `lv`:
    - `mc(id, prompt, options, answerIndex, explanation, source, points?)`
    - `input(id, prompt, answers, explanation, source, unit?, points?)` – số thập phân dùng dấu phẩy.
    - Điểm mặc định: mc 0,5 · input 1 · loi-van 2; chỉnh `points` cho khớp đề gốc nếu cần.
    - **Tự tính lại mọi đáp án**; nếu đáp án gốc sai → dùng đáp án đúng và ghi "(Đã sửa đáp án: …)" trong explanation.
-   - Câu phụ thuộc hình vẽ không mô tả được bằng lời → bỏ, liệt kê trong báo cáo.
+   - Câu có hình vẽ: vẽ lại bằng SVG trong `src/figures.ts` (dùng các hàm `svg/poly/line/text/right/tick/cells`), rồi bọc câu `fig('<mã hình>', HH_xx.input(...))`. Chỉ bỏ câu khi hình quá phức tạp, liệt kê trong báo cáo. Kiểm tra hình: xuất SVG ra PNG (esbuild + PyMuPDF) hoặc xem trong preview.
    - Câu đã có sẵn trong ngân hàng → dùng lại mã cũ, không tạo trùng.
-4. **Tạo đề** trong `EXAMS`: `exam('<ma-de-khong-dau>', '<Tên>', '<Nguồn>', [ids theo thứ tự đề])`. Nguồn có "KNTT" → nhóm Đề luyện sách; không có → nhóm Đề trường.
+4. **Tạo đề** trong `EXAMS`: `exam('<ma-de-khong-dau>', '<Tên>', '<Nguồn>', [ids theo thứ tự đề])`. Nhóm hiển thị (`examGroup` trong ExamList): nguồn có "KNTT" → Đề luyện sách; nguồn bắt đầu "Buổi"/"Chuyên đề" → Ôn tập theo buổi & chuyên đề; còn lại → Đề trường.
 5. `npm.cmd run check` phải ✅. Mở dev server (`preview_start toan5-dev`), vào tab Làm đề, mở đề mới, xem vài câu hiển thị đúng (không nộp bài – tránh ghi dữ liệu thử lên Firestore).
 6. `npm.cmd run sync -- "Thêm đề <tên>"` → đợi ~60 s, xác nhận link live có đề mới.
 7. Báo cáo ngắn bằng tiếng Việt: số câu thêm theo chủ đề, câu bị bỏ + lý do, lỗi đáp án gốc đã sửa, mã commit.
@@ -37,7 +37,8 @@ Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:
 
 ## Cấu trúc nhanh
 - `src/mockData.ts` – TOPICS, QUESTIONS, EXAMS, FOCUS_QUESTION_IDS (dạng bé hay sai → ưu tiên 3 câu/lượt luyện, 1 câu/đề ngẫu nhiên).
-- Phạm vi hiện tại: **Học kỳ 1 lớp 5**. Đề HK2 phụ huynh sẽ gửi sau → tách nhóm riêng, không trộn vào chủ đề HK1.
+- `src/figures.ts` – hình vẽ SVG cho câu hỏi (`figure`) và sổ tay. `src/components/FormulaBook.tsx` – tab "Công thức" (sổ tay Hình học, nút "Luyện dạng này").
+- Phạm vi: **Học kỳ 1 lớp 5**. Phần HK2 để riêng ở chủ đề `term: 'HK2'` (hiện có `hinh-khoi`: hình hộp chữ nhật, lập phương), không trộn vào chủ đề HK1.
 - Thống kê chủ đề xếp câu theo chủ đề HIỆN TẠI của câu (`QUESTION_MAP`) và cộng dồn lên chủ đề cha → chuyển câu sang chủ đề khác không mất lịch sử.
 - `src/lib/validateData.ts` + `scripts/check-data.mjs` – `npm run check`.
 - `src/lib/grading.ts` – chấm điểm (hiểu số kiểu VN). `stats.ts` – thống kê. `storage.ts` – Firestore + fallback localStorage.

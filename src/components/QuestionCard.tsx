@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { FIGURES } from '../figures';
 import { TOPICS } from '../mockData';
 import { OPTION_LETTERS, correctAnswerText, isCorrect, questionPoints, userAnswerText } from '../lib/grading';
 import type { Question } from '../types';
@@ -31,6 +32,18 @@ function praiseFor(id: string) {
   return PRAISES[sum % PRAISES.length];
 }
 
+/** Hình vẽ của câu hỏi (SVG soạn sẵn trong src/figures.ts) */
+export function Figure({ svg, className = '' }: { svg: string; className?: string }) {
+  return (
+    <div
+      className={`mx-auto mt-4 w-full max-w-sm rounded-2xl border-2 border-slate-100 bg-white p-3 [&>svg]:h-auto [&>svg]:w-full ${className}`}
+      role="img"
+      aria-label="Hình vẽ minh hoạ"
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
+  );
+}
+
 export default function QuestionCard({ question: q, index, value, onChange, locked, showFeedback, onEnter, autoFocus }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const topic = TOPICS.find((t) => t.id === q.topicId);
@@ -53,6 +66,8 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
       </div>
 
       <p className="whitespace-pre-line text-xl font-medium leading-relaxed text-slate-800">{q.prompt}</p>
+
+      {q.figure && FIGURES[q.figure] && <Figure svg={FIGURES[q.figure]} />}
 
       {q.type === 'mc' ? (
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
