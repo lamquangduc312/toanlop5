@@ -42,7 +42,7 @@ export interface RoundInfo {
 export default function App() {
   const account = useAccount();
   const { user, child, ready, replaceChild } = account;
-  const [tab, setTab] = useState<Tab>('topics');
+  const [tab, setTab] = useState<Tab>('exams');
   const [screen, setScreen] = useState<Screen>({ kind: 'home' });
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [dataSource, setDataSource] = useState<DataSource>('guest');
