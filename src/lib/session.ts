@@ -109,13 +109,49 @@ export function buildRandomExamSession(): QuizSession {
   };
 }
 
-export function buildReviewSession(needReviewIds: string[], title = 'Ôn lại các câu còn sai'): QuizSession {
-  const questions = shuffle(needReviewIds.map((id) => QUESTION_MAP[id]).filter(Boolean)).slice(0, REVIEW_SIZE);
+export function buildReviewSession(
+  needReviewIds: string[],
+  title = 'Ôn lại các câu còn sai',
+  refId = 'review-wrong',
+  size = REVIEW_SIZE,
+): QuizSession {
+  const questions = shuffle(needReviewIds.map((id) => QUESTION_MAP[id]).filter(Boolean)).slice(0, size);
   return {
     mode: 'review',
-    refId: 'review-wrong',
+    refId,
     title,
     questions,
+    timeLimitSec: null,
+  };
+}
+
+// ---------- Đề luyện cuối kì I – TH Đại Kim (ưu tiên ôn tập) ----------
+export const DAI_KIM_REVIEW_ID = 'review-dai-kim';
+const DAI_KIM_REVIEW_SIZE = 10;
+
+export function isDaiKimExam(exam: { source: string }): boolean {
+  return exam.source.includes('Đại Kim');
+}
+
+/** Mọi câu nằm trong các đề Đại Kim */
+export const DAI_KIM_QUESTION_IDS = new Set(EXAMS.filter(isDaiKimExam).flatMap((e) => e.questionIds));
+
+/** Câu trong đề Đại Kim mà lần làm gần nhất còn sai */
+export function daiKimWrongIds(needReviewIds: string[]): string[] {
+  return needReviewIds.filter((id) => DAI_KIM_QUESTION_IDS.has(id));
+}
+
+/** Ôn lại các câu sai trong đề Đại Kim, xếp theo chuyên đề để bé làm liền các câu cùng dạng */
+export function buildDaiKimReviewSession(needReviewIds: string[]): QuizSession {
+  const order = new Map(TOPICS.map((t, i) => [t.id, i]));
+  const ids = shuffle(daiKimWrongIds(needReviewIds))
+    .slice(0, DAI_KIM_REVIEW_SIZE)
+    .sort((a, b) => (order.get(QUESTION_MAP[a].topicId) ?? 0) - (order.get(QUESTION_MAP[b].topicId) ?? 0));
+  return {
+    mode: 'review',
+    refId: DAI_KIM_REVIEW_ID,
+    title: 'Ôn câu sai – Đề luyện cuối kì Đại Kim',
+    questions: ids.map((id) => QUESTION_MAP[id]),
     timeLimitSec: null,
   };
 }

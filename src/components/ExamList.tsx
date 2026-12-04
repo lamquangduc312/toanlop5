@@ -1,25 +1,28 @@
-import { Play } from 'lucide-react';
-import { EXAM_DURATION_MIN, EXAMS } from '../mockData';
+import { Play, RotateCcw } from 'lucide-react';
+import { EXAM_DURATION_MIN, EXAMS, QUESTION_MAP, TOPICS } from '../mockData';
 import { formatScore } from '../lib/grading';
-import { RANDOM_EXAM_SIZE, RANDOM_EXAM_TOPICS } from '../lib/session';
-import type { Exam, Stats } from '../types';
+import { daiKimWrongIds, isDaiKimExam, RANDOM_EXAM_SIZE, RANDOM_EXAM_TOPICS } from '../lib/session';
+import type { Exam, Stats, TopicId } from '../types';
 
 interface Props {
   stats: Stats;
   onStart: (examId: string) => void;
   onStartRandom: () => void;
+  onStartTopic: (topicId: TopicId) => void;
+  onReviewDaiKim: () => void;
 }
 
-type ExamGroup = 'book' | 'review' | 'school';
+type ExamGroup = 'daikim' | 'book' | 'review' | 'school';
 
-/** Đề sách KNTT · ôn tập theo buổi / chuyên đề · đề thi thật của trường */
+/** Đề luyện cuối kì Đại Kim (ưu tiên) · đề sách KNTT · ôn tập theo buổi / chuyên đề · đề thi thật của trường */
 export function examGroup(exam: Exam): ExamGroup {
+  if (isDaiKimExam(exam)) return 'daikim';
   if (exam.source.includes('KNTT')) return 'book';
   if (/^(Buổi|Chuyên đề)/.test(exam.source) || exam.title.startsWith('Chuyên đề')) return 'review';
   return 'school';
 }
 
-const GROUP_ICON: Record<ExamGroup, string> = { book: '📝', review: '🎯', school: '🏫' };
+const GROUP_ICON: Record<ExamGroup, string> = { daikim: '⭐', book: '📝', review: '🎯', school: '🏫' };
 
 const PALETTE = [
   { soft: 'bg-sky-50', border: 'border-sky-200', text: 'text-sky-700', btn: 'bg-sky-500 border-sky-700 text-white hover:bg-sky-400' },
@@ -73,6 +76,53 @@ function ExamCard({ exam, index, summary, onStart }: { exam: Exam; index: number
   );
 }
 
+/** Câu sai trong đề Đại Kim, gom theo chuyên đề → nút luyện đúng chuyên đề đó */
+function DaiKimMistakes({ stats, onStartTopic, onReviewDaiKim }: Pick<Props, 'stats' | 'onStartTopic' | 'onReviewDaiKim'>) {
+  const wrong = daiKimWrongIds(stats.needReviewIds);
+  const done = EXAMS.filter(isDaiKimExam).filter((e) => stats.examSummary[e.id]).length;
+  if (done === 0 && wrong.length === 0) {
+    return (
+      <p className="rounded-2xl border-2 border-dashed border-amber-300 bg-white/70 p-3 text-sm text-slate-600">
+        Làm xong mỗi đề, các câu sai sẽ được gom theo chuyên đề ở đây để bé luyện lại đúng dạng còn yếu.
+      </p>
+    );
+  }
+  const byTopic = new Map<TopicId, number>();
+  for (const id of wrong) {
+    const t = QUESTION_MAP[id].topicId;
+    byTopic.set(t, (byTopic.get(t) ?? 0) + 1);
+  }
+  const topics = TOPICS.filter((t) => byTopic.has(t.id)).sort((a, b) => byTopic.get(b.id)! - byTopic.get(a.id)!);
+  return (
+    <div className="rounded-2xl border-2 border-amber-300 bg-white p-4">
+      {wrong.length === 0 ? (
+        <p className="font-semibold text-emerald-700">🎉 Đã làm {done} đề – không còn câu sai nào. Giỏi lắm!</p>
+      ) : (
+        <>
+          <p className="font-bold text-slate-800">
+            🔎 Còn <span className="text-rose-600">{wrong.length} câu sai</span> trong các đề Đại Kim – tập trung vào các chuyên đề:
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {topics.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => onStartTopic(t.id)}
+                className={`chip border-2 px-3 py-1.5 text-sm transition hover:-translate-y-0.5 ${t.soft} ${t.border} ${t.text}`}
+                title="Luyện chủ đề này (câu sai được ưu tiên ra trước)"
+              >
+                {t.emoji} {t.name} · <b>{byTopic.get(t.id)}</b>
+              </button>
+            ))}
+          </div>
+          <button onClick={onReviewDaiKim} className="btn mt-3 border-rose-700 bg-rose-500 text-white hover:bg-rose-400">
+            <RotateCcw className="h-4 w-4" /> Làm lại các câu sai (tối đa 10 câu, xếp theo chuyên đề)
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
 function ExamGroupBlock({
   step,
   title,
@@ -105,7 +155,8 @@ function ExamGroupBlock({
   );
 }
 
-export default function ExamList({ stats, onStart, onStartRandom }: Props) {
+export default function ExamList({ stats, onStart, onStartRandom, onStartTopic, onReviewDaiKim }: Props) {
+  const daiKimExams = EXAMS.filter((e) => examGroup(e) === 'daikim');
   const bookExams = EXAMS.filter((e) => examGroup(e) === 'book');
   const reviewExams = EXAMS.filter((e) => examGroup(e) === 'review');
   const schoolExams = EXAMS.filter((e) => examGroup(e) === 'school');
@@ -124,6 +175,22 @@ export default function ExamList({ stats, onStart, onStartRandom }: Props) {
           <span className="chip bg-white px-3 py-1 text-sm text-indigo-600">🔍 Dò lại dấu phẩy</span>
         </div>
       </div>
+
+      {daiKimExams.length > 0 && (
+        <div className="space-y-3 rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-50 to-orange-50 p-4 sm:p-5">
+          <div>
+            <p className="font-display text-sm font-bold uppercase tracking-wider text-amber-700">⭐ Ưu tiên ôn thi cuối kì I</p>
+            <h2 className="text-2xl font-bold text-slate-800">Đề luyện cuối học kì I – TH Đại Kim</h2>
+            <p className="text-sm text-slate-600">Đề cô giao trên lớp – mỗi đề {EXAM_DURATION_MIN} phút như thi thật. Câu sai được lưu lại để luyện tiếp theo chuyên đề.</p>
+          </div>
+          <DaiKimMistakes stats={stats} onStartTopic={onStartTopic} onReviewDaiKim={onReviewDaiKim} />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {daiKimExams.map((exam) => (
+              <ExamCard key={exam.id} exam={exam} index={4} summary={stats.examSummary[exam.id]} onStart={() => onStart(exam.id)} />
+            ))}
+          </div>
+        </div>
+      )}
 
       <button
         onClick={onStartRandom}

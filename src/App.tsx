@@ -12,7 +12,9 @@ import TopicPractice from './components/TopicPractice';
 import { LearnerContext, useAccount, type LearnerInfo } from './lib/account';
 import { saveProgress } from './lib/children';
 import {
+  buildDaiKimReviewSession,
   buildExamSession,
+  DAI_KIM_REVIEW_ID,
   buildRandomExamSession,
   buildReviewSession,
   buildTopicSession,
@@ -121,6 +123,7 @@ export default function App() {
 
   const startTopic = (topicId: TopicId) => start(buildTopicSession(topicId, stats.needReviewIds, recentQuestionIds(attemptsRef.current)));
   const startReview = () => start(buildReviewSession(stats.needReviewIds));
+  const startDaiKimReview = () => start(buildDaiKimReviewSession(stats.needReviewIds));
 
   const goHome = (nextTab?: Tab) => {
     if (nextTab) setTab(nextTab);
@@ -168,6 +171,7 @@ export default function App() {
   /** Làm lại: đề cố định giữ nguyên câu hỏi; chủ đề / đề ngẫu nhiên tạo bộ câu mới */
   const retry = (session: QuizSession) => {
     if (session.mode === 'topic') return startTopic(session.refId as TopicId);
+    if (session.refId === DAI_KIM_REVIEW_ID) return startDaiKimReview();
     if (session.mode === 'review') return startReview();
     if (session.refId === 'random') return start(buildRandomExamSession());
     start(buildExamSession(session.refId));
@@ -205,7 +209,13 @@ export default function App() {
             />}
           {screen.kind === 'home' && tab === 'formulas' && <FormulaBook onPractice={startTopic} />}
           {screen.kind === 'home' && tab === 'exams' && (
-            <ExamList stats={stats} onStart={(id) => start(buildExamSession(id))} onStartRandom={() => start(buildRandomExamSession())} />
+            <ExamList
+              stats={stats}
+              onStart={(id) => start(buildExamSession(id))}
+              onStartRandom={() => start(buildRandomExamSession())}
+              onStartTopic={startTopic}
+              onReviewDaiKim={startDaiKimReview}
+            />
           )}
           {screen.kind === 'home' && tab === 'stats' && (
             <StatsDashboard

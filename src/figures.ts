@@ -348,6 +348,145 @@ export const FIGURES: Record<string, string> = {
   'btvn23-san-khau': hinhChuNhatNuaTron('12 m', '8 m'),
   'btvn23-thang-noi-ac': thangNoiAC(),
 
+  // ===== Đề luyện cuối kì I – TH Đại Kim =====
+  'dk1-quat': svg(
+    280,
+    165,
+    `<path d="M20 130 A120 120 0 0 1 260 130 L200 130 A60 60 0 0 0 80 130 Z" fill="#94a3b8"/>` +
+      `<path d="M80 130 A60 60 0 0 1 200 130 Z" fill="#fff"/>` +
+      [0, 30, 60, 90, 120, 150, 180]
+        .map((deg) => {
+          const a = (deg * Math.PI) / 180;
+          return line([140, 130], [140 + 120 * Math.cos(a), 130 - 120 * Math.sin(a)]);
+        })
+        .join('') +
+      `<line x1="140" y1="145" x2="260" y2="145" stroke="#ea580c"/>` +
+      `<line x1="200" y1="139" x2="200" y2="151" stroke="#ea580c"/>` +
+      text(170, 162, '2 cm', 'middle', '#c2410c') +
+      text(230, 162, '2 cm', 'middle', '#c2410c'),
+  ),
+  'dk1-ngoi-sao': hinhVuongBonPhanTu('30 cm'),
+  'dk2-edc': (() => {
+    const A: P = [30, 25];
+    const E: P = [90, 25];
+    const B: P = [255, 25];
+    const C: P = [255, 125];
+    const D: P = [30, 125];
+    return svg(
+      300,
+      160,
+      poly([A, B, C, D], '#fff') +
+        poly([E, D, C], SHADE) +
+        text(A[0], A[1] - 8, 'A') +
+        text(E[0], E[1] - 8, 'E') +
+        text(B[0], B[1] - 8, 'B') +
+        text(C[0] + 8, C[1] + 6, 'C', 'start') +
+        text(D[0] - 8, D[1] + 6, 'D', 'end') +
+        text(263, 80, '4 cm', 'start') +
+        text(142, 148, '7,5 cm'),
+    );
+  })(),
+  'dk3-tham-robot': svg(
+    320,
+    150,
+    `<path d="M70 20 L250 20 A50 50 0 0 1 250 120 L70 120 A50 50 0 0 1 70 20 Z" fill="${LIGHT}"/>` +
+      line([70, 20], [70, 120], true) +
+      line([250, 20], [250, 120], true) +
+      text(160, 75, 'Hình chữ nhật') +
+      text(160, 142, '40 cm') +
+      text(62, 75, '20 cm', 'end') +
+      dot([250, 70]) +
+      `<line x1="250" y1="70" x2="300" y2="70" stroke="#ea580c"/>` +
+      text(275, 64, '10 cm', 'middle', '#c2410c'),
+  ),
+  'dk4-hcn-to-dam': svg(
+    300,
+    150,
+    `<rect x="20" y="30" width="240" height="80" fill="#fff"/>` +
+      poly([[20, 110], [160, 110], [260, 30]], '#475569') +
+      text(140, 22, '12 cm') +
+      text(268, 75, '4 cm', 'start') +
+      `<line x1="160" y1="122" x2="260" y2="122" stroke="#ea580c"/>` +
+      text(210, 142, '5 cm', 'middle', '#c2410c'),
+  ),
+  'dk4-tron-tam-giac': (() => {
+    const O: P = [130, 120];
+    const B: P = [30, 120];
+    const C: P = [230, 120];
+    const H: P = [70, 120];
+    const A: P = [70, 40];
+    return svg(
+      260,
+      240,
+      `<circle cx="130" cy="120" r="100" fill="#fff"/>` +
+        poly([A, B, C], LIGHT) +
+        line(A, H, true) +
+        right(H, [1, 0], [0, -1], 8) +
+        dot(O) +
+        text(A[0], A[1] - 8, 'A') +
+        text(B[0] - 8, B[1] + 5, 'B', 'end') +
+        text(C[0] + 8, C[1] + 5, 'C', 'start') +
+        text(H[0], H[1] + 18, 'H') +
+        text(O[0], O[1] + 18, 'O'),
+    );
+  })(),
+  'dk6-thang-vuong': svg(
+    300,
+    150,
+    poly([[40, 30], [100, 30], [250, 120], [40, 120]], '#94a3b8') +
+      right([40, 30], [1, 0], [0, 1]) +
+      right([40, 120], [1, 0], [0, -1]) +
+      text(70, 22, '2 cm') +
+      text(32, 80, '3 cm', 'end') +
+      text(145, 142, '7 cm'),
+  ),
+  'dk6-hinh-h': svg(
+    160,
+    160,
+    `<path d="M30 25 L130 25 A50 50 0 0 1 30 25 Z" fill="${LIGHT}"/>` +
+      `<path d="M30 125 A50 50 0 0 1 130 125 Z" fill="${LIGHT}"/>` +
+      dot([80, 25]) +
+      dot([80, 125]) +
+      text(80, 18, '4 cm', 'middle', '#c2410c') +
+      text(80, 145, '4 cm', 'middle', '#c2410c'),
+  ),
+  'dk6-trai-tim': svg(
+    260,
+    200,
+    `<path d="M30 80 A40 40 0 0 1 110 80 A60 60 0 0 1 230 80 A100 100 0 0 1 30 80 Z" fill="none" stroke="#0284c7" stroke-width="3"/>` +
+      line([30, 80], [230, 80], true) +
+      dot([110, 80]) +
+      text(110, 100, 'A') +
+      `<line x1="30" y1="70" x2="70" y2="70" stroke="#ea580c" stroke-width="1.5"/>` +
+      text(50, 64, '2 cm', 'middle', '#c2410c') +
+      `<line x1="110" y1="70" x2="170" y2="70" stroke="#ea580c" stroke-width="1.5"/>` +
+      text(140, 64, '3 cm', 'middle', '#c2410c'),
+  ),
+  'dk9-tam-giac-tu': svg(
+    220,
+    190,
+    poly([[40, 20], [110, 140], [200, 170]], LIGHT) +
+      text(40, 14, 'B') +
+      text(100, 152, 'C', 'end') +
+      text(205, 185, 'A', 'start'),
+  ),
+  'dk9-bong-hoa': svg(
+    200,
+    200,
+    `<path d="M60 60 A40 40 0 0 1 140 60 A40 40 0 0 1 140 140 A40 40 0 0 1 60 140 A40 40 0 0 1 60 60 Z" fill="${LIGHT}" stroke-width="3"/>` +
+      `<rect x="60" y="60" width="80" height="80" stroke-dasharray="6 5" stroke-width="1.5"/>` +
+      text(100, 78, '7 cm'),
+  ),
+  'dk10-tam-giac-vuong': svg(
+    220,
+    170,
+    poly([[30, 25], [170, 25], [170, 145]], LIGHT) +
+      right([170, 25], [-1, 0], [0, 1]) +
+      text(24, 20, 'A', 'end') +
+      text(178, 20, 'B', 'start') +
+      text(178, 160, 'C', 'start'),
+  ),
+
   // ===== Hình chung cho câu luyện thêm =====
   'vuong-tron-noi-tiep': hinhVuongTronNoiTiep(),
   'vuong-bon-phan-tu': hinhVuongBonPhanTu(),
