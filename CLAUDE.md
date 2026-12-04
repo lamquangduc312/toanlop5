@@ -22,7 +22,7 @@ Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:
    - **Tự tính lại mọi đáp án**; nếu đáp án gốc sai → dùng đáp án đúng và ghi "(Đã sửa đáp án: …)" trong explanation.
    - Câu có hình vẽ: vẽ lại bằng SVG trong `src/figures.ts` (dùng các hàm `svg/poly/line/text/right/tick/cells`), rồi bọc câu `fig('<mã hình>', HH_xx.input(...))`. Chỉ bỏ câu khi hình quá phức tạp, liệt kê trong báo cáo. Kiểm tra hình: xuất SVG ra PNG (esbuild + PyMuPDF) hoặc xem trong preview.
    - Câu đã có sẵn trong ngân hàng → dùng lại mã cũ, không tạo trùng.
-4. **Tạo đề** trong `EXAMS`: `exam('<ma-de-khong-dau>', '<Tên>', '<Nguồn>', [ids theo thứ tự đề])`. Nhóm hiển thị (`examGroup` trong ExamList): nguồn có "KNTT" → Đề luyện sách; nguồn bắt đầu "Buổi"/"Chuyên đề" → Ôn tập theo buổi & chuyên đề; còn lại → Đề trường.
+4. **Tạo đề** trong `EXAMS`: `exam('<ma-de-khong-dau>', '<Tên>', '<Nguồn>', [ids theo thứ tự đề])`. Nhóm hiển thị (`examGroup` trong ExamList): nguồn có "Đại Kim" → khối ⭐ ưu tiên ôn cuối kì ở đầu tab Làm đề (kèm khung câu sai gom theo chuyên đề, `buildDaiKimReviewSession`); nguồn có "KNTT" → Đề luyện sách; nguồn bắt đầu "Buổi"/"Chuyên đề" → Ôn tập theo buổi & chuyên đề; còn lại → Đề trường.
 5. `npm.cmd run check` phải ✅. Mở dev server (`preview_start toan5-dev`), vào tab Làm đề, mở đề mới, xem vài câu hiển thị đúng (không nộp bài – tránh ghi dữ liệu thử lên Firestore).
 6. `npm.cmd run sync -- "Thêm đề <tên>"` → đợi ~60 s, xác nhận link live có đề mới.
 7. Báo cáo ngắn bằng tiếng Việt: số câu thêm theo chủ đề, câu bị bỏ + lý do, lỗi đáp án gốc đã sửa, mã commit.
