@@ -3,7 +3,8 @@
  * Chạy bằng:  npm run check   (tự động chạy trong npm run sync)
  */
 import { FIGURES } from '../figures';
-import { EXAMS, LEARNING_PATH, QUESTIONS, TOPICS } from '../mockData';
+import { EXAMS, LEARNING_PATH, MISTAKE_TAGS, QUESTIONS, TOPICS } from '../mockData';
+import { MISTAKES, mistakeCoverage } from './mistakes';
 import type { TopicId } from '../types';
 import { isCorrect } from './grading';
 
@@ -39,6 +40,8 @@ export interface ValidationReport {
   questionCount: number;
   examCount: number;
   perTopic: { topic: string; count: number; nextId: string }[];
+  /** Phương án nhiễu trắc nghiệm đã có nhãn lỗi (tay + tự động) */
+  mistakeCoverage: { labelled: number; total: number };
 }
 
 export function validateData(): ValidationReport {
@@ -84,6 +87,20 @@ export function validateData(): ValidationReport {
   }
   for (const id of inPath) if (!topicIds.has(id)) errors.push(`LEARNING_PATH có chủ đề lạ "${id}".`);
 
+  // Nhãn lỗi gắn tay
+  for (const [id, tags] of Object.entries(MISTAKE_TAGS)) {
+    const q = QUESTIONS.find((x) => x.id === id);
+    if (!q) {
+      errors.push(`MISTAKE_TAGS: không có câu "${id}".`);
+      continue;
+    }
+    for (const [key, m] of Object.entries(tags)) {
+      if (!MISTAKES[m]) errors.push(`MISTAKE_TAGS ${id}: loại lỗi "${m}" không tồn tại.`);
+      if (q.type === 'mc' && !(Number(key) >= 0 && Number(key) < q.options.length && Number(key) !== q.answer))
+        errors.push(`MISTAKE_TAGS ${id}: "${key}" phải là chỉ số một phương án SAI (0 – ${q.options.length - 1}).`);
+    }
+  }
+
   const examIds = new Set<string>();
   for (const e of EXAMS) {
     const where = `Đề "${e.id}"`;
@@ -111,5 +128,5 @@ export function validateData(): ValidationReport {
     };
   });
 
-  return { errors, warnings, questionCount: QUESTIONS.length, examCount: EXAMS.length, perTopic };
+  return { errors, warnings, questionCount: QUESTIONS.length, examCount: EXAMS.length, perTopic, mistakeCoverage: mistakeCoverage(QUESTIONS) };
 }

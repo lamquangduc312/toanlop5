@@ -208,7 +208,15 @@ export default function App() {
             <ExamList stats={stats} onStart={(id) => start(buildExamSession(id))} onStartRandom={() => start(buildRandomExamSession())} />
           )}
           {screen.kind === 'home' && tab === 'stats' && (
-            <StatsDashboard stats={stats} attempts={attempts} loading={loading} onRefresh={refresh} onPracticeTopic={startTopic} onReview={startReview} />
+            <StatsDashboard
+              stats={stats}
+              attempts={attempts}
+              loading={loading}
+              onRefresh={refresh}
+              onPracticeTopic={startTopic}
+              onReview={startReview}
+              onPracticeQuestions={(ids, title) => start(buildReviewSession(ids, title))}
+            />
           )}
           {screen.kind === 'home' && tab === 'rank' && <Leaderboard />}
 

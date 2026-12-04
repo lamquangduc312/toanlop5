@@ -1,5 +1,6 @@
 import { QUESTION_MAP, TOPICS } from '../mockData';
-import type { Attempt, Stats, TopicLevel, TopicStat } from '../types';
+import type { Attempt, MistakeId, Stats, TopicLevel, TopicStat } from '../types';
+import { detectMistake } from './mistakes';
 
 /** Chủ đề con → chủ đề cha; chủ đề cũ 'loi-van' cũng là cha của chính nó */
 const PARENT: Record<string, string> = Object.fromEntries(TOPICS.map((t) => [t.id, t.parent ?? t.id]));
@@ -7,9 +8,14 @@ const HAS_CHILDREN = new Set(TOPICS.flatMap((t) => (t.parent ? [t.parent] : []))
 
 /** Chỉ tính N câu gần nhất của mỗi chủ đề để thấy được sự tiến bộ */
 const RECENT_WINDOW = 30;
+/** Cần làm ít nhất ngần này câu của chủ đề mới xếp mức thành thạo (ít hơn: "Đang luyện") */
+export const MIN_SAMPLE = 8;
+/** Số câu sai gần nhất dùng để thống kê lỗi hay mắc */
+const MISTAKE_WINDOW = 120;
 
-function levelOf(accuracy: number | null): TopicLevel {
+function levelOf(accuracy: number | null, count: number): TopicLevel {
   if (accuracy === null) return 'none';
+  if (count < MIN_SAMPLE) return 'few';
   if (accuracy < 0.6) return 'weak';
   if (accuracy < 0.85) return 'ok';
   return 'good';
@@ -58,16 +64,38 @@ export function computeStats(attempts: Attempt[]): Stats {
       correct,
       total: recent.length,
       accuracy,
-      level: levelOf(accuracy),
+      level: levelOf(accuracy, recent.length),
     };
   });
 
   // Chủ đề cha chỉ là tổng hợp → gợi ý ôn thẳng vào dạng con còn yếu
   const weakTopics = topicStats
-    .filter((s) => s.accuracy !== null && s.accuracy < 0.85 && !HAS_CHILDREN.has(s.topicId))
+    .filter((s) => s.total >= MIN_SAMPLE && s.accuracy !== null && s.accuracy < 0.85 && !HAS_CHILDREN.has(s.topicId))
     .sort((a, b) => (a.accuracy ?? 0) - (b.accuracy ?? 0));
 
   const needReviewIds = [...latestByQuestion.entries()].filter(([, ok]) => !ok).map(([id]) => id);
+
+  // Lỗi hay mắc: xét các câu sai (có trả lời) gần nhất
+  const wrong = chronological
+    .flatMap((at) => (at.results ?? []).filter((r) => !r.correct && String(r.userAnswer ?? '').trim() !== ''))
+    .slice(-MISTAKE_WINDOW);
+  const byMistake = new Map<MistakeId, { count: number; ids: Set<string> }>();
+  let unclassifiedWrong = 0;
+  for (const r of wrong) {
+    const q = QUESTION_MAP[r.questionId];
+    const m = q ? detectMistake(q, r.userAnswer) : null;
+    if (!m) {
+      unclassifiedWrong += 1;
+      continue;
+    }
+    const cur = byMistake.get(m) ?? { count: 0, ids: new Set<string>() };
+    cur.count += 1;
+    cur.ids.add(r.questionId);
+    byMistake.set(m, cur);
+  }
+  const mistakes = [...byMistake.entries()]
+    .map(([id, v]) => ({ id, count: v.count, questionIds: [...v.ids] }))
+    .sort((a, b) => b.count - a.count);
 
   return {
     totalAttempts: attempts.length,
@@ -78,6 +106,9 @@ export function computeStats(attempts: Attempt[]): Stats {
     topicStats,
     weakTopics,
     needReviewIds,
+    mistakes,
+    recentWrong: wrong.length,
+    unclassifiedWrong,
     examSummary,
   };
 }

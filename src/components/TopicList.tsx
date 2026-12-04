@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { LEARNING_PATH, TOPICS } from '../mockData';
 import { practiceSize, questionsOfTopic } from '../lib/session';
 import { DAILY_ROUND_GOAL } from '../lib/stars';
+import { MIN_SAMPLE } from '../lib/stats';
 import type { Stats, Topic, TopicId, TopicLevel, TopicStat } from '../types';
 import { useLearner } from '../lib/account';
 import ProgressBar from './ProgressBar';
@@ -18,6 +19,7 @@ interface Props {
 
 export const LEVEL_BADGE: Record<TopicLevel, { label: string; cls: string }> = {
   none: { label: '🌱 Chưa luyện', cls: 'bg-white text-slate-500 ring-1 ring-slate-200' },
+  few: { label: '⏳ Đang luyện', cls: 'bg-sky-100 text-sky-700' },
   weak: { label: '💪 Cần ôn thêm', cls: 'bg-red-100 text-red-700' },
   ok: { label: '🙂 Khá rồi', cls: 'bg-amber-100 text-amber-800' },
   good: { label: '🌟 Giỏi lắm', cls: 'bg-emerald-100 text-emerald-700' },
@@ -29,16 +31,17 @@ const PARENT_IDS = new Set(TOPICS.flatMap((t) => (t.parent ? [t.parent] : [])));
 const SUGGEST_REASON: Record<TopicLevel, string> = {
   weak: '💪 Cần ôn thêm',
   none: '🌱 Học tiếp',
+  few: '⏳ Làm thêm để đánh giá',
   ok: '🙂 Sắp giỏi rồi',
   good: '🌟 Giỏi',
 };
 
-/** Gợi ý tối đa 3 chủ đề: chủ đề yếu → chủ đề chưa học (theo thứ tự lộ trình) → chủ đề khá */
+/** Gợi ý tối đa 3 chủ đề: chủ đề yếu → đang luyện dở (chưa đủ câu) → chưa học (theo thứ tự lộ trình) → chủ đề khá */
 function suggestTopics(stats: Stats): { topic: Topic; level: TopicLevel }[] {
   const leaves = LEARNING_PATH.flatMap((s) => s.topics).filter((id) => !PARENT_IDS.has(id));
   const levelOf = (id: TopicId) => stats.topicStats.find((s) => s.topicId === id)?.level ?? 'none';
   const pick = (level: TopicLevel) => leaves.filter((id) => levelOf(id) === level);
-  return [...pick('weak'), ...pick('none'), ...pick('ok')]
+  return [...pick('weak'), ...pick('few'), ...pick('none'), ...pick('ok')]
     .slice(0, 3)
     .map((id) => ({ topic: TOPICS.find((t) => t.id === id)!, level: levelOf(id) }));
 }
@@ -100,7 +103,11 @@ function TopicCard({ topic, label, stat, onStart }: { topic: Topic; label: strin
               {questionsOfTopic(topic.id).length} câu hỏi · {practiceSize(topic.id)} câu/lượt
             </span>
             <span className="font-semibold">
-              {stat?.accuracy != null ? `Đúng ${Math.round(stat.accuracy * 100)}% · ${stat.attemptCount} lượt` : 'Chưa có dữ liệu'}
+              {stat?.accuracy == null
+                ? 'Chưa có dữ liệu'
+                : stat.level === 'few'
+                  ? `Đã làm ${stat.total}/${MIN_SAMPLE} câu để đánh giá`
+                  : `Đúng ${Math.round(stat.accuracy * 100)}% · ${stat.attemptCount} lượt`}
             </span>
           </div>
           <ProgressBar value={stat?.accuracy ?? 0} colorClass={topic.bar} />

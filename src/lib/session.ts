@@ -109,12 +109,12 @@ export function buildRandomExamSession(): QuizSession {
   };
 }
 
-export function buildReviewSession(needReviewIds: string[]): QuizSession {
+export function buildReviewSession(needReviewIds: string[], title = 'Ôn lại các câu còn sai'): QuizSession {
   const questions = shuffle(needReviewIds.map((id) => QUESTION_MAP[id]).filter(Boolean)).slice(0, REVIEW_SIZE);
   return {
     mode: 'review',
     refId: 'review-wrong',
-    title: 'Ôn lại các câu còn sai',
+    title,
     questions,
     timeLimitSec: null,
   };

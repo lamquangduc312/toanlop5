@@ -26,6 +26,10 @@ try {
   console.log('Chủ đề                                          Số câu   Mã câu mới tiếp theo');
   for (const t of r.perTopic) console.log(`  ${t.topic.padEnd(46)} ${String(t.count).padStart(4)}     ${t.nextId}`);
 
+  const mc = r.mistakeCoverage;
+  console.log(`
+🔍 Nhãn lỗi: ${mc.labelled}/${mc.total} phương án nhiễu trắc nghiệm nhận dạng được lỗi (tay + tự động).`);
+
   if (r.warnings.length) {
     console.log(`\n⚠️  ${r.warnings.length} lưu ý (không chặn):`);
     for (const w of r.warnings) console.log('   - ' + w);

@@ -9,7 +9,7 @@
  *  - Các lỗi in sai trong đáp án gốc đã được sửa (đánh dấu "đã sửa đáp án").
  *  - Số thập phân dùng dấu phẩy theo cách viết của Việt Nam.
  */
-import type { Exam, InputQuestion, MCQuestion, Question, Topic, TopicId } from './types';
+import type { Exam, InputQuestion, MCQuestion, MistakeId, Question, Topic, TopicId } from './types';
 
 export const STUDENT = {
   id: 'lam-ha-ngan-5a7',
@@ -1250,6 +1250,25 @@ export const QUESTIONS: Question[] = [
   HK.input('hk10', 'Một bể nước hình hộp chữ nhật dài 1,5 m, rộng 0,8 m, cao 1 m. Tính thể tích bể.', '1,2',
     'V = 1,5 × 0,8 × 1 = 1,2 (m³).', 'Luyện thêm – Hình học', 'm³'),
 ];
+
+/**
+ * Nhãn lỗi gắn tay cho phương án nhiễu mà máy không tự nhận ra được (xem src/lib/mistakes.ts).
+ * Khoá ngoài: mã câu; khoá trong: chỉ số phương án (trắc nghiệm) hoặc giá trị bé nhập (điền số).
+ * Lỗi "quên chia 2", "sai dấu phẩy", "nhầm bán kính", "sai một chữ số" được nhận dạng tự động – không cần ghi ở đây.
+ */
+export const MISTAKE_TAGS: Record<string, Record<string, MistakeId>> = {
+  dt35: { '1': 'cong-thuc' }, // 21 = 15 + 6 (cộng thay vì nhân)
+  lv35: { '0': 'chia-2', '1': 'cong-thuc', '3': 'cong-thuc' },
+  hh23: { '0': 'chieu-cao' }, // 40 = 10 × 8 : 2 (lấy cạnh bên)
+  hh30: { '1': 'ti-so', '2': 'ti-so' }, // BM : MC, MC : BC
+  hh34: { '1': 'ti-so', '2': 'ti-so' }, // đảo ngược, phần : tổng
+  hh47: { '2': 'cong-thuc', '3': 'cong-thuc' }, // 31,4 là chu vi
+  hk9: { '1': 'cong-thuc', '2': 'cong-thuc' }, // Stp, V thay vì Sxq
+};
+for (const [id, tags] of Object.entries(MISTAKE_TAGS)) {
+  const q = QUESTIONS.find((x) => x.id === id);
+  if (q) q.mistakes = tags;
+}
 
 /** Dạng bài cần luyện nhiều (Ngân từng làm sai) – ưu tiên xuất hiện khi luyện chủ đề và trong đề ngẫu nhiên */
 export const FOCUS_QUESTION_IDS = ['lv32', 'lv33', 'lv34', 'lv35', 'lv36', 'lv37', 'lv38', 'lv39', 'lv40', 'lv41', 'lv42', 'lv43', 'lv44',

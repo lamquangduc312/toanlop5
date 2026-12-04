@@ -1,8 +1,13 @@
 import { Loader2, RefreshCw, RotateCcw } from 'lucide-react';
+import { useMemo } from 'react';
 import { LEARNING_PATH, TOPICS } from '../mockData';
 import { formatDuration, formatScore } from '../lib/grading';
 import type { Attempt, Stats, TopicId } from '../types';
 import { useLearner } from '../lib/account';
+import { weeklyProgress } from '../lib/progress';
+import { MIN_SAMPLE } from '../lib/stats';
+import MistakeStats from './MistakeStats';
+import WeeklyProgress from './WeeklyProgress';
 import ProgressBar from './ProgressBar';
 import { LEVEL_BADGE } from './TopicList';
 
@@ -13,6 +18,7 @@ interface Props {
   onRefresh: () => void;
   onPracticeTopic: (topicId: TopicId) => void;
   onReview: () => void;
+  onPracticeQuestions: (questionIds: string[], title: string) => void;
 }
 
 const MODE_LABEL: Record<Attempt['mode'], string> = { topic: '📚 Chủ đề', exam: '⏱️ Đề 40 phút', review: '🔁 Ôn câu sai' };
@@ -29,8 +35,9 @@ function StatCard({ emoji, label, value, cls }: { emoji: string; label: string; 
   );
 }
 
-export default function StatsDashboard({ stats, attempts, loading, onRefresh, onPracticeTopic, onReview }: Props) {
+export default function StatsDashboard({ stats, attempts, loading, onRefresh, onPracticeTopic, onReview, onPracticeQuestions }: Props) {
   const { name } = useLearner();
+  const weeks = useMemo(() => weeklyProgress(attempts), [attempts]);
   return (
     <section className="space-y-6">
       <div className="card relative overflow-hidden bg-gradient-to-br from-emerald-100 via-teal-50 to-sky-100 p-6">
@@ -79,8 +86,13 @@ export default function StatsDashboard({ stats, attempts, loading, onRefresh, on
         </div>
       )}
 
+      <MistakeStats stats={stats} onPractice={onPracticeQuestions} />
+
+      <WeeklyProgress weeks={weeks} />
+
       <div className="card p-5">
-        <h2 className="mb-4 text-2xl font-bold text-slate-800">🧭 Mức độ thành thạo theo chủ đề</h2>
+        <h2 className="text-2xl font-bold text-slate-800">🧭 Mức độ thành thạo theo chủ đề</h2>
+        <p className="mb-4 text-sm text-slate-500">Mỗi chủ đề cần làm ít nhất {MIN_SAMPLE} câu mới được xếp mức (trước đó ghi “Đang luyện”).</p>
         <div className="space-y-6">
           {LEARNING_PATH.map((part, pi) => (
             <div key={part.id} className="space-y-4">

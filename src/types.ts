@@ -57,7 +57,15 @@ interface BaseQuestion {
   points?: number;
   /** Mã hình vẽ trong FIGURES (src/figures.ts) – hiện dưới đề bài */
   figure?: string;
+  /**
+   * Nhãn lỗi gắn tay cho câu trả lời sai: khoá là chỉ số phương án (trắc nghiệm, "0".."3")
+   * hoặc giá trị bé nhập (điền số). Ngoài nhãn tay, lỗi còn được nhận dạng tự động (src/lib/mistakes.ts).
+   */
+  mistakes?: Record<string, MistakeId>;
 }
+
+/** Các loại lỗi hay gặp */
+export type MistakeId = 'chia-2' | 'ban-kinh' | 'dau-phay' | 'mot-chu-so' | 'chieu-cao' | 'ti-so' | 'cong-thuc';
 
 export interface MCQuestion extends BaseQuestion {
   type: 'mc';
@@ -132,7 +140,8 @@ export interface Attempt {
   createdAt: number;
 }
 
-export type TopicLevel = 'none' | 'weak' | 'ok' | 'good';
+/** few = đã làm nhưng chưa đủ số câu tối thiểu để đánh giá */
+export type TopicLevel = 'none' | 'few' | 'weak' | 'ok' | 'good';
 
 export interface TopicStat {
   topicId: TopicId;
@@ -153,6 +162,11 @@ export interface Stats {
   weakTopics: TopicStat[];
   /** Câu mà lần làm gần nhất còn sai */
   needReviewIds: string[];
+  /** Lỗi hay mắc (trong các câu sai gần đây), nhiều nhất trước */
+  mistakes: { id: MistakeId; count: number; questionIds: string[] }[];
+  /** Số câu sai gần đây được xét / chưa phân loại được lỗi */
+  recentWrong: number;
+  unclassifiedWrong: number;
   examSummary: Record<string, { best: number; count: number }>;
 }
 
