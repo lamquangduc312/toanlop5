@@ -57,9 +57,10 @@ export function computeStats(allAttempts: Attempt[], subject: Subject = 'toan'):
     }
     if (at.mode === 'exam') {
       examScores.push(at.score10);
-      const cur = (examSummary[at.refId] ??= { best: 0, count: 0 });
+      const cur = (examSummary[at.refId] ??= { best: 0, last: 0, count: 0 });
       cur.count += 1;
       cur.best = Math.max(cur.best, at.score10);
+      cur.last = at.score10;
     }
   }
 

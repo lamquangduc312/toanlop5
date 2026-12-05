@@ -18,6 +18,10 @@ interface Props {
   /** Có khi là lượt luyện (chủ đề / ôn câu sai) → mời làm tiếp lượt mới */
   round?: RoundInfo;
   onRetry: () => void;
+  /** Chỉ làm lại các câu sai của bài này */
+  onFixWrong: () => void;
+  /** Bài này đã là lượt làm lại câu sai */
+  isFix: boolean;
   onHome: () => void;
   onPracticeTopic: (topicId: TopicId) => void;
 }
@@ -32,7 +36,8 @@ function cheer(score: number, name: string) {
 // Ghi nhớ bài đã phát âm thanh (tránh phát 2 lần khi React StrictMode chạy lại effect)
 let playedFor: number | undefined;
 
-export default function ResultView({ attempt, saveState, starsGained, round, onRetry, onHome, onPracticeTopic }: Props) {
+export default function ResultView({ attempt, saveState, starsGained, round, onRetry, onFixWrong, isFix, onHome, onPracticeTopic }: Props) {
+  const wrongCount = attempt.total - attempt.correctCount;
   const { name, loggedIn, child, openAccount } = useLearner();
   const [filter, setFilter] = useState<'all' | 'wrong'>('wrong');
   const c = cheer(attempt.score10, name === 'bạn' ? 'Bạn' : name);
@@ -92,6 +97,13 @@ export default function ResultView({ attempt, saveState, starsGained, round, onR
             <Volume2 className="h-5 w-5" />
           </button>
         </p>
+        {wrongCount > 0 ? (
+          <button onClick={onFixWrong} className="btn mt-4 border-rose-800 bg-white py-3 text-xl text-rose-600 hover:bg-rose-50">
+            🎯 Làm lại {wrongCount} câu sai
+          </button>
+        ) : (
+          isFix && <p className="mt-3 font-display text-xl font-bold">✅ Sửa đúng hết các câu vừa làm!</p>
+        )}
         {starsGained > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className="chip animate-wiggle bg-white px-3 py-1 font-display text-xl font-extrabold text-amber-500 shadow">+{starsGained} ⭐</span>
@@ -162,7 +174,7 @@ export default function ResultView({ attempt, saveState, starsGained, round, onR
       </div>
 
       <div className="flex flex-wrap gap-3">
-        {!round && (
+        {!round && !isFix && (
           <button onClick={onRetry} className="btn btn-indigo">
             <RotateCcw className="h-5 w-5" /> Làm lại
           </button>

@@ -5,7 +5,10 @@ import type { TopicId } from '../types';
 import { Figure } from './QuestionCard';
 
 interface Props {
-  onPractice: (topicId: TopicId) => void;
+  /** Không truyền = đang xem trong cửa sổ nổi giữa lúc luyện bài → ẩn phần đầu và nút "Luyện dạng này" */
+  onPractice?: (topicId: TopicId) => void;
+  /** Đưa phần công thức của chủ đề đang luyện lên đầu */
+  focusTopicId?: TopicId;
 }
 
 interface Section {
@@ -189,7 +192,7 @@ const SECTIONS: Section[] = [
   },
 ];
 
-function SectionCard({ section, onPractice }: { section: Section; onPractice: (topicId: TopicId) => void }) {
+function SectionCard({ section, onPractice }: { section: Section; onPractice?: (topicId: TopicId) => void }) {
   const topic = TOPICS.find((t) => t.id === section.topicId)!;
   return (
     <article id={`ct-${section.id}`} className={`flex scroll-mt-32 flex-col rounded-3xl border-2 p-5 ${topic.soft} ${topic.border}`}>
@@ -225,16 +228,20 @@ function SectionCard({ section, onPractice }: { section: Section; onPractice: (t
         ))}
       </div>
 
-      <button onClick={() => onPractice(section.topicId)} className={`btn mt-4 self-start ${topic.btn}`}>
-        <Play className="h-4 w-4 fill-current" /> Luyện dạng này
-      </button>
+      {onPractice && (
+          <button onClick={() => onPractice(section.topicId)} className={`btn mt-4 self-start ${topic.btn}`}>
+            <Play className="h-4 w-4 fill-current" /> Luyện dạng này
+          </button>
+      )}
     </article>
   );
 }
 
-export default function FormulaBook({ onPractice }: Props) {
+export default function FormulaBook({ onPractice, focusTopicId }: Props) {
+  const sections = focusTopicId ? [...SECTIONS].sort((a, b) => Number(b.topicId === focusTopicId) - Number(a.topicId === focusTopicId)) : SECTIONS;
   return (
     <section className="space-y-6">
+      {onPractice && (
       <div className="card relative overflow-hidden bg-gradient-to-br from-lime-100 via-amber-50 to-sky-100 p-6">
         <span className="pointer-events-none absolute right-4 top-4 text-6xl leading-none animate-floaty sm:right-6 sm:top-5 sm:text-7xl" aria-hidden>
           📐
@@ -248,6 +255,8 @@ export default function FormulaBook({ onPractice }: Props) {
           ))}
         </div>
       </div>
+
+      )}
 
       <div className="card p-5">
         <h2 className="text-2xl font-bold text-slate-800">📋 Bảng tổng hợp công thức</h2>
@@ -293,7 +302,7 @@ export default function FormulaBook({ onPractice }: Props) {
       </div>
 
       <div className="grid gap-5 md:grid-cols-2">
-        {SECTIONS.map((s) => (
+        {sections.map((s) => (
           <SectionCard key={s.id} section={s} onPractice={onPractice} />
         ))}
       </div>

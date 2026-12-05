@@ -1,9 +1,11 @@
-import { ArrowRight, CheckCheck, ChevronLeft, Flag } from 'lucide-react';
+import { ArrowRight, CheckCheck, ChevronLeft, Flag, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { TOPICS } from '../mockData';
+import { subjectOfTopic, TOPICS } from '../mockData';
 import { buildAttempt, isAnswered, isCorrect } from '../lib/grading';
+import { FIX_PREFIX } from '../lib/session';
 import { playCorrect, playStart, playStreak, playWrong } from '../lib/sound';
 import type { Attempt, QuizSession } from '../types';
+import FormulaBook from './FormulaBook';
 import { useNudge } from './Nudge';
 import { optionKey, typingTarget } from './keys';
 import ProgressBar from './ProgressBar';
@@ -23,6 +25,8 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const nudge = useNudge(3500);
   const showNudge = nudge.show;
+  /** Cửa sổ nổi Sổ tay công thức (chỉ môn Toán) – xem xong đóng lại, bài đang làm giữ nguyên */
+  const [showFormulas, setShowFormulas] = useState(false);
   /** Số câu đúng liên tiếp – đúng liền 3 câu / 5 câu thì khen */
   const streak = useRef(0);
 
@@ -85,6 +89,10 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
   // Phím tắt: Enter = Kiểm tra / Câu tiếp, 1–4 hoặc A–D = chọn đáp án (ô nhập tự xử lí Enter của nó)
   const onKey = useRef<(e: KeyboardEvent) => void>();
   onKey.current = (e) => {
+    if (showFormulas) {
+      if (e.key === 'Escape') setShowFormulas(false);
+      return;
+    }
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || typingTarget(e.target)) return;
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -120,7 +128,7 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
         </button>
         <div className="min-w-0 flex-1">
           <p className="truncate font-display text-lg font-bold leading-tight text-slate-800">
-            <span aria-hidden>{topic?.emoji ?? '🔁'}</span> {topic?.name ?? session.title}
+            <span aria-hidden>{topic?.emoji ?? (session.refId.startsWith(FIX_PREFIX) ? '🎯' : '🔁')}</span> {topic?.name ?? session.title}
           </p>
           <div className="mt-1 flex items-center gap-2">
             <ProgressBar
@@ -134,6 +142,11 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
             <span className="hidden shrink-0 font-display text-base font-bold text-emerald-600 sm:inline">⭐ {correctSoFar}/{checkedCount}</span>
           </div>
         </div>
+        {subjectOfTopic(q.topicId) === 'toan' && (
+          <button onClick={() => setShowFormulas(true)} className="btn btn-white shrink-0 px-3 py-2 text-base" title="Xem công thức (không mất bài)">
+            📐 <span className="hidden md:inline">Công thức</span>
+          </button>
+        )}
         {!isChecked ? (
           <button onClick={check} disabled={!isAnswered(q, value)} className="btn btn-pink shrink-0 px-4 py-3 text-xl sm:px-6">
             <CheckCheck className="h-6 w-6" /> Kiểm tra
@@ -164,6 +177,27 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
         onEnter={isChecked ? next : check}
         autoFocus
       />
+
+      {showFormulas && (
+        <div className="fixed inset-0 z-30 flex justify-center bg-slate-900/50 p-2 sm:p-4" onClick={() => setShowFormulas(false)}>
+          <div
+            className="flex h-full w-full max-w-5xl flex-col overflow-hidden rounded-3xl bg-[#fff9ef] shadow-2xl animate-pop"
+            role="dialog"
+            aria-label="Sổ tay công thức"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3 border-b-2 border-lime-200 bg-white px-4 py-3">
+              <p className="min-w-0 flex-1 font-display text-xl font-bold text-slate-800">📐 Sổ tay công thức</p>
+              <button onClick={() => setShowFormulas(false)} className="btn btn-indigo px-4 py-2" autoFocus>
+                <X className="h-5 w-5" /> Đóng – làm tiếp
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-3 sm:p-5">
+              <FormulaBook focusTopicId={q.topicId} />
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

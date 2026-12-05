@@ -132,6 +132,31 @@ export function buildReviewSession(
   };
 }
 
+// ---------- Chỉ làm lại câu sai (không làm lại cả đề) ----------
+export const FIX_PREFIX = 'fix-';
+const FIX_TITLE = 'Câu sai – ';
+
+/** Câu của một đề mà lần làm gần nhất (ở bất kì đâu) còn sai – theo thứ tự trong đề */
+export function examWrongIds(exam: { questionIds: string[] }, needReviewIds: string[]): string[] {
+  const wrong = new Set(needReviewIds);
+  return exam.questionIds.filter((id) => wrong.has(id));
+}
+
+/** Lượt chỉ gồm các câu sai, xếp theo chuyên đề (giữ thứ tự gốc trong cùng chuyên đề), chấm từng câu, không tính giờ */
+export function buildFixSession(title: string, originRefId: string, wrongIds: string[]): QuizSession {
+  const order = new Map(TOPICS.map((t, i) => [t.id, i]));
+  const ids = [...new Set(wrongIds)]
+    .filter((id) => QUESTION_MAP[id])
+    .sort((a, b) => (order.get(QUESTION_MAP[a].topicId) ?? 0) - (order.get(QUESTION_MAP[b].topicId) ?? 0));
+  return {
+    mode: 'review',
+    refId: FIX_PREFIX + originRefId.replace(FIX_PREFIX, ''),
+    title: FIX_TITLE + title.replace(FIX_TITLE, ''),
+    questions: ids.map((id) => QUESTION_MAP[id]),
+    timeLimitSec: null,
+  };
+}
+
 // ---------- Đề luyện cuối kì I – TH Đại Kim (ưu tiên ôn tập) ----------
 export const DAI_KIM_REVIEW_ID = 'review-dai-kim';
 const DAI_KIM_REVIEW_SIZE = 10;

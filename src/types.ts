@@ -202,7 +202,8 @@ export interface Stats {
   /** Số câu sai gần đây được xét / chưa phân loại được lỗi */
   recentWrong: number;
   unclassifiedWrong: number;
-  examSummary: Record<string, { best: number; count: number }>;
+  /** Theo mã đề: điểm cao nhất, điểm lần gần nhất, số lần làm */
+  examSummary: Record<string, { best: number; last: number; count: number }>;
 }
 
 export type SaveState =

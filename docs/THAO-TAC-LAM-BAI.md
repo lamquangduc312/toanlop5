@@ -29,4 +29,24 @@ Trên điện thoại các phần xếp từ trên xuống: đề → hình / b�
   - Luyện chủ đề: nút **‹ Dừng** → các câu **đã bấm Kiểm tra** được chấm và lưu; câu chưa kiểm tra bỏ qua.
   - Làm đề: nút **✕** → hỏi lại, nếu đồng ý thì bài **không được chấm, không lưu**, đồng hồ dừng. Muốn giữ điểm phải bấm **Nộp bài**.
 - Tải lại trang / đóng tab / nút Quay lại của trình duyệt cũng làm mất bài đang làm. Khi đang làm đề, trình duyệt sẽ hỏi lại trước khi rời.
-- Muốn xem công thức thì xem **trước** khi bắt đầu, hoặc sau khi nộp bài / dừng.
+- **Luyện chủ đề môn Toán** có nút **📐 Công thức** trên thanh trên cùng: mở sổ tay trong cửa sổ nổi (phần của chủ đề đang luyện ở đầu), bấm **Đóng – làm tiếp** hoặc phím Esc là quay về đúng câu đang làm, không mất gì.
+- **Làm đề** không có nút Công thức (giữ như thi thật) – muốn xem thì xem trước khi bắt đầu hoặc sau khi nộp bài.
+
+## Màu thẻ đề theo điểm (tab Làm đề)
+
+| Màu | Điểm cao nhất | Nghĩa |
+|---|---|---|
+| 🟩 Xanh lá – 🏆 Giỏi | ≥ 9 | Đã vững |
+| 🟦 Xanh dương – 🌟 Khá | 7 – 8,9 | Sửa nốt câu sai |
+| 🟨 Vàng – 💪 Cần ôn | 5 – 6,9 | Nên làm lại câu sai sớm |
+| 🟥 Hồng – 🌱 Làm lại | < 5 | Ưu tiên làm lại |
+| ⬜ Trắng | – | Chưa làm |
+
+Góc phải thẻ là điểm cao nhất; dòng dưới ghi "Gần nhất x" (nếu khác), **❌ Còn N câu sai** hoặc **✅ Hết câu sai**.
+
+## Chỉ làm lại câu sai (đỡ làm lại cả đề)
+
+- Thẻ đề còn câu sai có 2 nút: **🎯 Làm N câu sai** (chỉ các câu sai, chấm ngay từng câu, có hướng dẫn giải, không tính giờ, câu cùng chuyên đề đứng liền nhau) và **Cả đề** (làm lại cả đề có giờ như thi thật).
+- Trang kết quả của mọi bài (đề, chủ đề, ôn câu sai) có nút **🎯 Làm lại N câu sai** ngay trong khung điểm.
+- "Câu sai" = câu mà **lần làm gần nhất** còn sai. Làm đúng câu đó ở bất kì đâu (lượt câu sai, luyện chủ đề, đề khác) thì số câu sai trên thẻ đề giảm theo.
+- Gợi ý ôn: làm đề → làm lại câu sai đến khi thẻ ghi ✅ Hết câu sai → vài hôm sau làm lại **Cả đề** để lấy điểm (màu thẻ theo điểm cả đề).

@@ -16,6 +16,9 @@ import { saveProgress } from './lib/children';
 import {
   buildDaiKimReviewSession,
   buildExamSession,
+  buildFixSession,
+  examWrongIds,
+  FIX_PREFIX,
   DAI_KIM_REVIEW_ID,
   buildRandomExamSession,
   buildReviewSession,
@@ -29,6 +32,7 @@ import { computeStats } from './lib/stats';
 import { countGuestAttempts, importGuestAttempts, loadAttempts, saveAttempt, type DataSource, type Owner } from './lib/storage';
 import { loadSubject, saveSubject } from './subjects';
 import type { Attempt, QuizSession, SaveState, Subject, TopicId } from './types';
+import { EXAMS } from './mockData';
 
 type Screen =
   | { kind: 'home' }
@@ -130,6 +134,14 @@ export default function App() {
   const startTopic = (topicId: TopicId) => start(buildTopicSession(topicId, stats.needReviewIds, recentQuestionIds(attemptsRef.current)));
   const startReview = () => start(buildReviewSession(stats.needReviewIds));
   const startDaiKimReview = () => start(buildDaiKimReviewSession(stats.needReviewIds));
+  /** Chỉ làm lại câu còn sai của một đề (không làm lại cả đề) */
+  const startExamFix = (examId: string) => {
+    const exam = EXAMS.find((e) => e.id === examId);
+    if (exam) start(buildFixSession(exam.title, exam.id, examWrongIds(exam, stats.needReviewIds)));
+  };
+  /** Từ trang kết quả: làm lại đúng các câu sai của bài vừa làm */
+  const startAttemptFix = (session: QuizSession, attempt: Attempt) =>
+    start(buildFixSession(session.title, session.refId, attempt.results.filter((r) => !r.correct).map((r) => r.questionId)));
 
   const changeSubject = (s: Subject) => {
     setSubjectState(s);
@@ -152,7 +164,7 @@ export default function App() {
       const next = [attempt, ...before];
       const starsGained = computeStars(next).total - computeStars(before).total;
       const round =
-        session.mode === 'exam' || session.refId === WARMUP_ID
+        session.mode === 'exam' || session.refId === WARMUP_ID || session.refId.startsWith(FIX_PREFIX)
           ? undefined
           : {
               done: roundsToday(next),
@@ -184,7 +196,9 @@ export default function App() {
   };
 
   /** Làm lại: đề cố định giữ nguyên câu hỏi; chủ đề / đề ngẫu nhiên tạo bộ câu mới */
-  const retry = (session: QuizSession) => {
+  const retry = (session: QuizSession, attempt: Attempt) => {
+    // Lượt câu sai: làm tiếp đúng các câu vẫn còn sai; sửa hết rồi thì về danh sách đề
+    if (session.refId.startsWith(FIX_PREFIX)) return attempt.correctCount < attempt.total ? startAttemptFix(session, attempt) : goHome();
     if (session.mode === 'topic') return startTopic(session.refId as TopicId);
     if (session.refId === DAI_KIM_REVIEW_ID) return startDaiKimReview();
     const w = parseWritingRef(session.refId);
@@ -243,6 +257,7 @@ export default function App() {
               onStartRandom={() => start(buildRandomExamSession(subject))}
               onStartTopic={startTopic}
               onReviewDaiKim={startDaiKimReview}
+              onFixExam={startExamFix}
             />
           )}
           {screen.kind === 'home' && tab === 'stats' && (
@@ -283,7 +298,9 @@ export default function App() {
               saveState={saveState}
               starsGained={screen.starsGained}
               round={screen.round}
-              onRetry={() => retry(screen.session)}
+              onRetry={() => retry(screen.session, screen.attempt)}
+              onFixWrong={() => startAttemptFix(screen.session, screen.attempt)}
+              isFix={screen.session.refId.startsWith(FIX_PREFIX)}
               onHome={() => goHome()}
               onPracticeTopic={startTopic}
             />
