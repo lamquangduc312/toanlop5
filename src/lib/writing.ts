@@ -2,7 +2,7 @@
  * Ôn viết đoạn văn: phiên luyện theo bậc của từng bài mẫu, tiến độ, và "khởi động dàn ý" nhắc giãn dần.
  */
 import { QUESTION_MAP } from '../mockData';
-import { LEVEL_IDS, LEVELS, SAMPLE_MAP, WARMUP_QUESTIONS } from '../tv/doanVan';
+import { LEVEL_IDS, LEVELS, WARMUP_QUESTIONS, writingTitle } from '../tv/doanVan';
 import type { Attempt, QuizSession } from '../types';
 import { shuffle } from './session';
 import { dayKey } from './stars';
@@ -21,14 +21,13 @@ export function parseWritingRef(refId: string): { sampleId: string; level: numbe
 
 /** Phiên luyện một bậc: bậc 1 giữ thứ tự câu trong bài (đọc lần lượt), bậc 3 xáo để nhớ thật */
 export function buildWritingSession(sampleId: string, level: number): QuizSession {
-  const s = SAMPLE_MAP[sampleId];
   const ids = LEVEL_IDS[sampleId]?.[level] ?? [];
   const lv = LEVELS.find((l) => l.n === level);
   const ordered = level === 3 ? shuffle(ids) : ids;
   return {
     mode: 'review',
     refId: writingRefId(sampleId, level),
-    title: `${lv?.emoji ?? ''} ${lv?.name ?? ''} – ${s?.title ?? sampleId}`,
+    title: `${lv?.emoji ?? ''} ${lv?.name ?? ''} – ${writingTitle(sampleId)}`,
     questions: ordered.map((id) => QUESTION_MAP[id]).filter(Boolean),
     timeLimitSec: null,
   };
@@ -74,7 +73,7 @@ export function buildWarmupSession(): QuizSession {
   return {
     mode: 'review',
     refId: WARMUP_ID,
-    title: '🖐️ Khởi động dàn ý',
+    title: '📋 Khởi động dàn ý',
     questions: questions.slice(0, WARMUP_SIZE),
     timeLimitSec: null,
   };

@@ -1,8 +1,19 @@
-import { Eye, EyeOff, Play } from 'lucide-react';
+import { Eye, EyeOff, Play, RotateCcw } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { formatScore } from '../lib/grading';
 import { buildWarmupSession, buildWritingSession, PASS_SCORE, writingProgress } from '../lib/writing';
-import { FINGER_STYLE, LEVEL_IDS, LEVELS, OUTLINES, SAMPLES, type Outline, type OutlineId, type Sample } from '../tv/doanVan';
+import {
+  LEVEL_IDS,
+  LEVELS,
+  OUTLINES,
+  PART_STYLE,
+  PRACTICES,
+  SAMPLE_LEVELS,
+  SAMPLES,
+  type Outline,
+  type OutlineId,
+  type Sample,
+} from '../tv/doanVan';
 import type { Attempt, QuizSession } from '../types';
 import { scoreLevel, TONES } from './ScoreLevel';
 
@@ -11,8 +22,15 @@ interface Props {
   onStart: (session: QuizSession) => void;
 }
 
-/** Thẻ "Bàn tay đoạn văn": 5 ngón = 5 ý; chế độ che để bé tự nhớ rồi lật từng ngón */
-function HandCard({ outline }: { outline: Outline }) {
+/** Màu nút theo điểm cao nhất: đạt → xanh lá; đã làm chưa đạt → màu theo điểm; chưa làm → trắng (hoặc cam nếu là bước gợi ý tiếp theo) */
+function levelBtnClass(score: number | undefined, isNext = false) {
+  if (score != null && score >= PASS_SCORE) return 'border-emerald-700 bg-emerald-500 text-white';
+  if (score != null) return `${TONES[scoreLevel(score).tone].badge} text-white`;
+  return isNext ? 'btn-orange' : 'btn-white';
+}
+
+/** ① Dàn ý: 5 ý theo thứ tự – nội dung cần có – mẫu câu; chế độ che để bé tự nhớ rồi mở từng ý */
+function OutlineCard({ outline }: { outline: Outline }) {
   const [cover, setCover] = useState(false);
   const [shown, setShown] = useState<number[]>([]);
   const toggleCover = () => {
@@ -22,60 +40,67 @@ function HandCard({ outline }: { outline: Outline }) {
   return (
     <div className="card p-5">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-2xl font-bold text-slate-800">🖐️ Bàn tay đoạn văn</h2>
+        <h2 className="text-2xl font-bold text-slate-800">① Dàn ý</h2>
         <span className="chip bg-slate-800 px-3 py-1 font-display text-base text-white">{outline.chant}</span>
         <button onClick={toggleCover} className="btn btn-white ml-auto px-3 py-1.5 text-sm">
           {cover ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />} {cover ? 'Hiện hết' : 'Che để tự nhớ'}
         </button>
       </div>
-      <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-5">
-        {outline.fingers.map((f, i) => {
+
+      <div className="mt-4 hidden gap-4 px-4 text-xs font-bold uppercase tracking-wide text-slate-400 md:grid md:grid-cols-[15rem_1fr_1fr]">
+        <span>Ý</span>
+        <span>Nội dung cần có</span>
+        <span>Mẫu câu</span>
+      </div>
+      <ol className="mt-2 space-y-3">
+        {outline.parts.map((p, i) => {
           const hidden = cover && !shown.includes(i);
-          const st = FINGER_STYLE[i];
+          const st = PART_STYLE[i];
           return (
-            <div key={f.key} className={`flex flex-col rounded-2xl border-2 p-3 ${st.chip}`}>
-              <div className="flex items-center gap-2">
-                <span className="text-3xl" aria-hidden>
-                  {f.emoji}
-                </span>
-                <div className="min-w-0">
-                  <p className="font-display text-xl font-extrabold leading-none">{f.key}</p>
+            <li key={p.title} className={`grid gap-3 rounded-2xl border-2 p-4 md:grid-cols-[15rem_1fr_1fr] md:gap-4 ${st.chip}`}>
+              <div className="flex items-start gap-3">
+                <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-display text-lg font-extrabold text-white ${st.dot}`}>{i + 1}</span>
+                <div>
+                  <p className="font-display text-lg font-extrabold leading-tight">{p.title}</p>
                   <p className="text-xs font-semibold opacity-80">
-                    {f.finger} · {f.part}
+                    {p.part} · {p.key}
                   </p>
                 </div>
               </div>
               {hidden ? (
-                <button onClick={() => setShown((s) => [...s, i])} className="mt-3 rounded-xl border-2 border-dashed border-current bg-white/60 py-3 text-sm font-bold">
-                  🤔 Ngón này viết gì? Bấm để xem
+                <button
+                  onClick={() => setShown((s) => [...s, i])}
+                  className="rounded-xl border-2 border-dashed border-current bg-white/60 py-3 text-sm font-bold md:col-span-2"
+                >
+                  🤔 Ý này viết gì? Bấm để xem
                 </button>
               ) : (
-                <div className="mt-2 space-y-2 text-sm text-slate-700">
-                  <ul className="list-disc space-y-1 pl-4">
-                    {f.points.map((p) => (
-                      <li key={p}>{p}</li>
+                <>
+                  <ul className="list-disc space-y-1 pl-5 text-[15px] text-slate-700">
+                    {p.points.map((x) => (
+                      <li key={x}>{x}</li>
                     ))}
                   </ul>
-                  <div className="rounded-xl bg-white/70 p-2 text-[13px] italic text-slate-600">
-                    {f.frames.map((fr) => (
+                  <div className="space-y-1.5 rounded-xl bg-white/80 p-3 text-[15px] italic text-slate-700">
+                    {p.frames.map((fr) => (
                       <p key={fr}>✍️ {fr}</p>
                     ))}
                   </div>
-                </div>
+                </>
               )}
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ol>
     </div>
   );
 }
 
-/** Bài mẫu tô màu theo ngón + 6 bậc luyện */
+/** ② Bài văn mẫu: tô màu theo ý của dàn ý + 4 bước học bài mẫu */
 function SampleCard({ sample, best, onStart }: { sample: Sample; best: Record<number, number>; onStart: (s: QuizSession) => void }) {
   const [colored, setColored] = useState(true);
   const outline = OUTLINES[sample.outline];
-  const levels = LEVELS.filter((l) => (LEVEL_IDS[sample.id]?.[l.n] ?? []).length > 0);
+  const levels = LEVELS.filter((l) => (SAMPLE_LEVELS as readonly number[]).includes(l.n) && (LEVEL_IDS[sample.id]?.[l.n] ?? []).length > 0);
   const next = levels.find((l) => (best[l.n] ?? 0) < PASS_SCORE)?.n;
 
   return (
@@ -83,16 +108,33 @@ function SampleCard({ sample, best, onStart }: { sample: Sample; best: Record<nu
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-2xl font-bold text-slate-800">📄 {sample.title}</h3>
         <button onClick={() => setColored((c) => !c)} className="btn btn-white ml-auto px-3 py-1.5 text-sm">
-          {colored ? '⬜ Bỏ tô màu' : '🎨 Tô màu theo ngón'}
+          {colored ? '⬜ Bỏ tô màu' : '🎨 Tô màu theo dàn ý'}
         </button>
       </div>
+
+      {colored && (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {outline.parts.map((p, i) => (
+            <span key={p.title} className={`chip border-2 ${PART_STYLE[i].chip}`}>
+              {i + 1}. {p.title}
+            </span>
+          ))}
+        </div>
+      )}
 
       <p className="mt-3 text-[17px] leading-loose text-slate-700">
         {sample.sentences.map((x, i) => {
           const newChunk = i === 0 || sample.sentences[i - 1].f !== x.f;
           return (
-            <span key={i} className={colored ? `rounded px-0.5 underline decoration-2 underline-offset-4 ${FINGER_STYLE[x.f].mark}` : ''}>
-              {colored && newChunk && <span className="mr-1 text-xl no-underline" aria-label={outline.fingers[x.f].key}>{outline.fingers[x.f].emoji}</span>}
+            <span key={i} className={colored ? `rounded px-0.5 underline decoration-2 underline-offset-4 ${PART_STYLE[x.f].mark}` : ''}>
+              {colored && newChunk && (
+                <span
+                  className={`mr-1 inline-grid h-6 w-6 place-items-center rounded-full align-middle font-display text-sm font-extrabold text-white no-underline ${PART_STYLE[x.f].dot}`}
+                  aria-label={`Ý ${x.f + 1}: ${outline.parts[x.f].title}`}
+                >
+                  {x.f + 1}
+                </span>
+              )}
               {x.t}{' '}
             </span>
           );
@@ -116,18 +158,10 @@ function SampleCard({ sample, best, onStart }: { sample: Sample; best: Record<nu
             <button
               key={l.n}
               onClick={() => onStart(buildWritingSession(sample.id, l.n))}
-              className={`btn px-3 py-2 text-sm ${
-                passed
-                  ? 'border-emerald-700 bg-emerald-500 text-white'
-                  : score != null
-                    ? `${TONES[scoreLevel(score).tone].badge} text-white` // đã làm chưa đạt → màu theo điểm
-                    : isNext
-                      ? 'btn-orange'
-                      : 'btn-white'
-              }`}
+              className={`btn px-3 py-2 text-sm ${levelBtnClass(score, isNext)}`}
               title={score != null ? `Điểm cao nhất ${formatScore(score)}` : 'Chưa làm'}
             >
-              {passed ? '✅' : isNext ? <Play className="h-4 w-4 fill-current" /> : l.emoji} {l.n === 6 ? l.name : `Bậc ${l.n}: ${l.name}`}
+              {passed ? '✅' : isNext ? <Play className="h-4 w-4 fill-current" /> : l.emoji} {l.name}
               {score != null && !passed && <span className="opacity-80">· {formatScore(score)}</span>}
             </button>
           );
@@ -137,18 +171,36 @@ function SampleCard({ sample, best, onStart }: { sample: Sample; best: Record<nu
   );
 }
 
+interface PracticeItem {
+  key: string;
+  level: number;
+  emoji: string;
+  title: string;
+}
+
+/** ③ Bài thực hành: viết theo mẫu câu về truyện khác + đọc truyện → lập dàn ý → viết */
+function practicesOf(outlineId: OutlineId): PracticeItem[] {
+  const fromSamples = SAMPLES.filter((s) => s.outline === outlineId).flatMap((s) => [
+    ...((LEVEL_IDS[s.id]?.[4] ?? []).length ? [{ key: s.id, level: 4, emoji: '📝', title: `Viết về “${s.frameTask.story}” theo mẫu câu` }] : []),
+    ...((LEVEL_IDS[s.id]?.[6] ?? []).length ? [{ key: s.id, level: 6, emoji: '📖', title: `Đọc “${s.title}” → lập dàn ý → viết` }] : []),
+  ]);
+  const own = PRACTICES.filter((p) => p.outline === outlineId).map((p) => ({ key: `th-${p.id}`, level: 6, emoji: '📖', title: `Đọc “${p.title}” → lập dàn ý → viết` }));
+  return [...fromSamples, ...own];
+}
+
 export default function WritingStudio({ attempts, onStart }: Props) {
   const [outlineId, setOutlineId] = useState<OutlineId>('cam-xuc');
   const progress = useMemo(() => writingProgress(attempts), [attempts]);
   const outline = OUTLINES[outlineId];
   const samples = SAMPLES.filter((s) => s.outline === outlineId);
+  const practices = practicesOf(outlineId);
 
   return (
     <section className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-extrabold text-slate-800 sm:text-4xl">✍️ Viết đoạn văn</h1>
         <button onClick={() => onStart(buildWarmupSession())} className="btn btn-white px-3 py-2 text-base">
-          🖐️ Khởi động dàn ý
+          📋 Khởi động dàn ý
         </button>
       </div>
 
@@ -168,11 +220,46 @@ export default function WritingStudio({ attempts, onStart }: Props) {
         ))}
       </div>
 
-      <HandCard key={outlineId} outline={outline} />
+      <OutlineCard key={outlineId} outline={outline} />
 
-      {samples.map((s) => (
-        <SampleCard key={s.id} sample={s} best={progress[s.id] ?? {}} onStart={onStart} />
-      ))}
+      {samples.length > 0 && (
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold text-slate-800">② Bài văn mẫu</h2>
+          {samples.map((s) => (
+            <SampleCard key={s.id} sample={s} best={progress[s.id] ?? {}} onStart={onStart} />
+          ))}
+        </div>
+      )}
+
+      {practices.length > 0 && (
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold text-slate-800">③ Bài thực hành</h2>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {practices.map((p) => {
+              const score = progress[p.key]?.[p.level];
+              const tone = score != null ? TONES[score >= PASS_SCORE ? 'good' : scoreLevel(score).tone] : TONES.none;
+              return (
+                <article key={`${p.key}-${p.level}`} className={`flex flex-col rounded-3xl border-2 p-4 ${tone.card}`}>
+                  <div className="flex items-start gap-3">
+                    <span className="text-3xl" aria-hidden>
+                      {p.emoji}
+                    </span>
+                    <h3 className="min-w-0 flex-1 text-lg font-bold leading-snug text-slate-800">{p.title}</h3>
+                    {score != null && (
+                      <span className={`shrink-0 rounded-2xl border-b-4 px-2.5 py-1 font-display text-xl font-extrabold leading-none text-white ${tone.badge}`}>
+                        {formatScore(score)}
+                      </span>
+                    )}
+                  </div>
+                  <button onClick={() => onStart(buildWritingSession(p.key, p.level))} className={`btn mt-4 ${levelBtnClass(score)}`}>
+                    {score != null ? <RotateCcw className="h-4 w-4" /> : <Play className="h-4 w-4 fill-current" />} {score != null ? 'Làm lại' : 'Bắt đầu'}
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

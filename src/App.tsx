@@ -324,7 +324,7 @@ export default function App() {
           <div className="fixed inset-0 z-30 grid place-items-center bg-slate-900/40 p-4">
             <div className="card w-full max-w-sm p-6 text-center animate-pop">
               <p className="text-5xl" aria-hidden>
-                🖐️
+                📋
               </p>
               <p className="mt-2 font-display text-2xl font-extrabold text-slate-800">Khởi động dàn ý – 1 phút</p>
               <div className="mt-5 flex justify-center gap-3">

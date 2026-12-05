@@ -1,26 +1,29 @@
 /**
- * Ôn viết đoạn văn theo "Bàn tay đoạn văn" – từ tài liệu "Buổi 22: Ôn tập cuối kì 1 (Đoạn văn)".
+ * Ôn viết đoạn văn – từ tài liệu "Buổi 22: Ôn tập cuối kì 1 (Đoạn văn)".
+ * Trọng tâm: nhớ DÀN Ý (5 ý theo thứ tự) – NỘI DUNG cần có của từng ý – MẪU CÂU; rồi học bài văn mẫu và làm bài thực hành.
+ * (Không dùng hình ảnh "bàn tay / ngón tay" trên giao diện – phụ huynh yêu cầu bé nhớ nội dung, không nhớ hình.)
  *
- * Mỗi dạng đoạn văn = 5 ngón tay = 5 ý (câu thần chú để đọc thuộc).
- * Mỗi bài mẫu được chia câu và gắn ngón (`f`: 0 = ngón cái … 4 = ngón út); web tự sinh 5 bậc luyện:
- *   1 Nhận diện (câu này thuộc ngón nào) · 2 Sắp xếp · 3 Điền khuyết · 4 Viết theo khung (truyện mới) · 5 Viết lại theo trí nhớ.
+ * Mỗi bài mẫu được chia câu và gắn ý (`f`: 0 = ý 1 … 4 = ý 5). Web tự sinh:
+ *   Học bài mẫu: 1 Nhận diện (câu thuộc ý nào) · 2 Sắp xếp · 3 Điền khuyết · 5 Viết lại theo trí nhớ.
+ *   Bài thực hành: 4 Viết theo mẫu câu về truyện khác (`frameTask`) · 6 Đọc truyện → lập dàn ý → viết (`practice`).
  *
- * THÊM BÀI MẪU MỚI: thêm một phần tử vào SAMPLES (id ngắn không dấu, outline, sentences + f, cloze, frameTask).
- * Mã câu sinh ra dạng `vd-<id>-…` – KHÔNG đổi id bài mẫu sau khi đã đưa lên web (thống kê gắn với mã câu).
+ * THÊM BÀI MẪU: thêm một phần tử vào SAMPLES (id ngắn không dấu, outline, sentences + f, cloze, frameTask, practice nếu có).
+ * THÊM BÀI THỰC HÀNH (không có bài mẫu đi kèm): thêm vào PRACTICES (truyện đọc trong PASSAGES – src/tv/viet.ts).
+ * Mã câu dạng `vd-<id>-…` / `vd-th-<id>-…` – KHÔNG đổi id sau khi đã đưa lên web (thống kê gắn với mã câu).
  */
 import type { MCQuestion, OrderQuestion, InputQuestion, Question, SelfQuestion } from '../types';
 
 export type OutlineId = 'cam-xuc' | 'nhan-vat';
 
-export interface Finger {
-  emoji: string;
-  /** Tên ngón */
-  finger: string;
-  /** Từ khoá trong câu thần chú */
+/** Một ý trong dàn ý */
+export interface OutlinePart {
+  /** Tên ý, vd "Giới thiệu câu chuyện" */
+  title: string;
+  /** Từ khoá ngắn để đọc thuộc thứ tự ý */
   key: string;
   /** Mở đoạn / Thân đoạn / Kết đoạn */
   part: string;
-  /** Câu ngắn: ngón này viết gì (dùng làm phương án trắc nghiệm) */
+  /** Câu ngắn: ý này viết gì (dùng làm phương án trắc nghiệm) */
   short: string;
   /** Các ý cần có (theo dàn ý tài liệu) */
   points: string[];
@@ -31,12 +34,13 @@ export interface Finger {
 export interface Outline {
   id: OutlineId;
   name: string;
+  /** Thứ tự từ khoá các ý, vd "Giới – Tóm – Thích – Cảm – Kết" */
   chant: string;
-  fingers: Finger[];
+  parts: OutlinePart[];
 }
 
-/** Màu từng ngón – viết đủ tên lớp để Tailwind sinh CSS */
-export const FINGER_STYLE = [
+/** Màu từng ý (1–5) – viết đủ tên lớp để Tailwind sinh CSS */
+export const PART_STYLE = [
   { chip: 'bg-rose-100 text-rose-700 border-rose-300', mark: 'bg-rose-100 decoration-rose-400', dot: 'bg-rose-500' },
   { chip: 'bg-sky-100 text-sky-700 border-sky-300', mark: 'bg-sky-100 decoration-sky-400', dot: 'bg-sky-500' },
   { chip: 'bg-amber-100 text-amber-800 border-amber-300', mark: 'bg-amber-100 decoration-amber-400', dot: 'bg-amber-500' },
@@ -49,21 +53,21 @@ export const OUTLINES: Record<OutlineId, Outline> = {
     id: 'cam-xuc',
     name: 'Nêu tình cảm, cảm xúc về một câu chuyện',
     chant: 'Giới – Tóm – Thích – Cảm – Kết',
-    fingers: [
+    parts: [
       {
-        emoji: '👍', finger: 'Ngón cái', key: 'GIỚI', part: 'Mở đoạn',
+        title: 'Giới thiệu câu chuyện', key: 'Giới', part: 'Mở đoạn',
         short: 'Giới thiệu tên truyện, tác giả + ấn tượng chung',
         points: ['Tên câu chuyện, tên tác giả.', 'Ấn tượng chung: rất thích, đọc lâu rồi mà vẫn nhớ mãi, ấn tượng sâu sắc, ấn tượng khó quên…'],
         frames: ['“……” của tác giả …… là câu chuyện em rất thích / đọc lâu rồi mà vẫn nhớ mãi, vì ……'],
       },
       {
-        emoji: '☝️', finger: 'Ngón trỏ', key: 'TÓM', part: 'Thân đoạn',
+        title: 'Tóm tắt nội dung', key: 'Tóm', part: 'Thân đoạn',
         short: 'Kể tóm tắt các sự việc chính',
         points: ['Kể tóm tắt nội dung câu chuyện – chỉ kể những sự việc chính.'],
         frames: ['Câu chuyện kể về …… . Khi …… , …… . Cuối cùng, …… .'],
       },
       {
-        emoji: '🖕', finger: 'Ngón giữa (dài nhất)', key: 'THÍCH', part: 'Thân đoạn',
+        title: 'Điều em thích', key: 'Thích', part: 'Thân đoạn',
         short: 'Điều em thích: nhân vật, tình huống',
         points: [
           'Về một nhân vật: ngoại hình, nội tâm, suy nghĩ, lời nói, hành động…',
@@ -72,7 +76,7 @@ export const OUTLINES: Record<OutlineId, Outline> = {
         frames: ['Em thích nhất nhân vật …… vì …… .', 'Đặc biệt, chi tiết …… khiến em thật bất ngờ / thích thú.'],
       },
       {
-        emoji: '💍', finger: 'Ngón áp út (đeo nhẫn = tình cảm)', key: 'CẢM', part: 'Thân đoạn',
+        title: 'Cảm xúc và bài học', key: 'Cảm', part: 'Thân đoạn',
         short: 'Cảm xúc của em + bài học, điều mới mẻ',
         points: [
           'Với nhân vật: yêu mến, ngưỡng mộ, cảm phục, quý mến.',
@@ -81,7 +85,7 @@ export const OUTLINES: Record<OutlineId, Outline> = {
         frames: ['Em vô cùng yêu mến / cảm phục …… .', 'Câu chuyện giúp em hiểu rằng …… .'],
       },
       {
-        emoji: '🤙', finger: 'Ngón út', key: 'KẾT', part: 'Kết đoạn',
+        title: 'Khẳng định giá trị', key: 'Kết', part: 'Kết đoạn',
         short: 'Khẳng định giá trị + nhấn mạnh cảm xúc',
         points: ['Khẳng định giá trị của câu chuyện.', 'Nhấn mạnh tình cảm, cảm xúc của em.'],
         frames: ['“……” thật sự là một câu chuyện ý nghĩa, để lại trong em ấn tượng khó quên.', 'Em sẽ …… .'],
@@ -92,9 +96,9 @@ export const OUTLINES: Record<OutlineId, Outline> = {
     id: 'nhan-vat',
     name: 'Giới thiệu nhân vật trong tác phẩm văn học',
     chant: 'Giới – Dáng – Tính – Nghĩa – Kết',
-    fingers: [
+    parts: [
       {
-        emoji: '👍', finger: 'Ngón cái', key: 'GIỚI', part: 'Mở đoạn',
+        title: 'Giới thiệu nhân vật', key: 'Giới', part: 'Mở đoạn',
         short: 'Giới thiệu nhân vật, tác phẩm + nhận xét chung',
         points: ['Tên nhân vật + tên tác phẩm.', 'Nhận xét chung về nhân vật (yêu mến, ngưỡng mộ, ấn tượng…).'],
         frames: [
@@ -103,13 +107,13 @@ export const OUTLINES: Record<OutlineId, Outline> = {
         ],
       },
       {
-        emoji: '☝️', finger: 'Ngón trỏ', key: 'DÁNG', part: 'Thân đoạn',
+        title: 'Hoàn cảnh, ngoại hình', key: 'Dáng', part: 'Thân đoạn',
         short: 'Hoàn cảnh, ngoại hình của nhân vật',
         points: ['Hoàn cảnh, ngoại hình (kèm dẫn chứng).'],
         frames: ['Đó là một cô bé / cậu bé có …… (hoàn cảnh, ngoại hình như thế nào).'],
       },
       {
-        emoji: '🖕', finger: 'Ngón giữa (dài nhất)', key: 'TÍNH', part: 'Thân đoạn',
+        title: 'Tính cách, phẩm chất', key: 'Tính', part: 'Thân đoạn',
         short: 'Tính cách, phẩm chất + dẫn chứng là hành động',
         points: ['Tính cách, phẩm chất 1 – kèm dẫn chứng.', 'Tính cách, phẩm chất 2 – kèm dẫn chứng (nên tìm từ 2 phẩm chất trở lên).'],
         frames: [
@@ -118,13 +122,13 @@ export const OUTLINES: Record<OutlineId, Outline> = {
         ],
       },
       {
-        emoji: '💍', finger: 'Ngón áp út', key: 'NGHĨA', part: 'Thân đoạn',
+        title: 'Ý nghĩa nhân vật', key: 'Nghĩa', part: 'Thân đoạn',
         short: 'Ý nghĩa nhân vật: đại diện cho ai, điều gì',
         points: ['Ý nghĩa nhân vật.'],
         frames: ['Nhân vật …… đại diện cho những người tốt bụng / nhân hậu / yêu nước …… .'],
       },
       {
-        emoji: '🤙', finger: 'Ngón út', key: 'KẾT', part: 'Kết đoạn',
+        title: 'Cảm xúc và liên hệ bản thân', key: 'Kết', part: 'Kết đoạn',
         short: 'Cảm xúc của em + liên hệ bản thân',
         points: ['Nêu cảm xúc của em về nhân vật.', 'Liên hệ bản thân (nhận thức, hành động).'],
         frames: [
@@ -141,17 +145,17 @@ export interface Sample {
   title: string;
   outline: OutlineId;
   source: string;
-  /** Các câu của bài mẫu theo thứ tự, `f` = ngón (0–4) */
+  /** Các câu của bài mẫu theo thứ tự, `f` = ý trong dàn ý (0–4) */
   sentences: { t: string; f: number }[];
   /** Cụm từ then chốt để điền khuyết: [chỉ số câu, cụm từ, cách viết khác được chấp nhận] */
   cloze: [number, string, string[]?][];
   /** Bài mẫu còn thiếu ý gì so với dàn ý – nhắc bé tự thêm khi viết bài của mình */
   missing: string[];
-  /** Bậc 4: viết về truyện khác theo khung */
+  /** Bậc 4 – bài thực hành: viết về truyện khác theo mẫu câu (`sample`: mỗi dòng một ý, thứ tự 1–5) */
   frameTask: { story: string; sample: string };
   /**
    * Bậc 6 – Thực hành (có khi tài liệu cho sẵn truyện gốc): đọc truyện (mã bài đọc trong PASSAGES) →
-   * lập dàn ý bằng bàn tay (mỗi ngón 1 câu chọn ý) → viết đoạn văn → so với bài mẫu.
+   * lập dàn ý (mỗi ý 1 câu chọn nội dung) → viết đoạn văn → so với bài mẫu.
    */
   practice?: { passage: string; plan: { f: number; prompt: string; options: string[]; answer: number; explain: string }[] };
 }
@@ -196,7 +200,7 @@ export const SAMPLES: Sample[] = [
     frameTask: {
       story: 'Vết sẹo',
       sample:
-        '👍 “Vết sẹo” là câu chuyện em đọc lâu rồi mà vẫn nhớ mãi, vì nó rất cảm động.\n☝️ Câu chuyện kể về một cậu bé ngượng ngùng vì vết sẹo lớn trên má mẹ. Khi nghe mẹ kể với cô giáo, cậu mới biết mẹ bị bỏng vì liều mình cứu cậu khỏi đám cháy. Cuối cùng, cậu ôm chầm lấy mẹ, nước mắt lưng tròng.\n🖕 Em thích nhất nhân vật người mẹ vì mẹ dũng cảm và thương con vô cùng. Đặc biệt, chi tiết mẹ ghé thân che cho con khiến em thật xúc động.\n💍 Em vô cùng cảm phục người mẹ. Câu chuyện giúp em hiểu rằng không nên đánh giá ai qua vẻ bề ngoài.\n🤙 “Vết sẹo” thật sự là một câu chuyện ý nghĩa, để lại trong em ấn tượng khó quên. Em sẽ luôn yêu thương và biết ơn mẹ.',
+        '“Vết sẹo” là câu chuyện em đọc lâu rồi mà vẫn nhớ mãi, vì nó rất cảm động.\nCâu chuyện kể về một cậu bé ngượng ngùng vì vết sẹo lớn trên má mẹ. Khi nghe mẹ kể với cô giáo, cậu mới biết mẹ bị bỏng vì liều mình cứu cậu khỏi đám cháy. Cuối cùng, cậu ôm chầm lấy mẹ, nước mắt lưng tròng.\nEm thích nhất nhân vật người mẹ vì mẹ dũng cảm và thương con vô cùng. Đặc biệt, chi tiết mẹ ghé thân che cho con khiến em thật xúc động.\nEm vô cùng cảm phục người mẹ. Câu chuyện giúp em hiểu rằng không nên đánh giá ai qua vẻ bề ngoài.\n“Vết sẹo” thật sự là một câu chuyện ý nghĩa, để lại trong em ấn tượng khó quên. Em sẽ luôn yêu thương và biết ơn mẹ.',
     },
   },
   {
@@ -251,7 +255,7 @@ export const SAMPLES: Sample[] = [
     frameTask: {
       story: 'Hãy giữ vững ước mơ',
       sample:
-        '👍 “Hãy giữ vững ước mơ” là câu chuyện em rất thích, vì nó cho em thêm niềm tin vào ước mơ.\n☝️ Câu chuyện kể về một cậu bé nhà nghèo đã dũng cảm cứu con trai nhà quý tộc. Khi được hỏi về ước mơ, cậu ước được đi học để trở thành bác sĩ. Cuối cùng, nhờ nhà quý tộc giúp đỡ, cậu trở thành bác sĩ A-lếch-xan-đơ Fle-minh tìm ra thuốc pe-ni-xi-lin.\n🖕 Em thích nhất nhân vật cậu bé vì cậu dũng cảm và có ước mơ đẹp. Đặc biệt, chi tiết cậu bé nhà nghèo trở thành ân nhân của cả nhân loại khiến em thật bất ngờ.\n💍 Em vô cùng cảm phục cậu bé. Câu chuyện giúp em hiểu rằng dù khó khăn, ta vẫn phải giữ vững ước mơ.\n🤙 “Hãy giữ vững ước mơ” thật sự là một câu chuyện ý nghĩa. Em sẽ chăm chỉ học tập để thực hiện ước mơ của mình.',
+        '“Hãy giữ vững ước mơ” là câu chuyện em rất thích, vì nó cho em thêm niềm tin vào ước mơ.\nCâu chuyện kể về một cậu bé nhà nghèo đã dũng cảm cứu con trai nhà quý tộc. Khi được hỏi về ước mơ, cậu ước được đi học để trở thành bác sĩ. Cuối cùng, nhờ nhà quý tộc giúp đỡ, cậu trở thành bác sĩ A-lếch-xan-đơ Fle-minh tìm ra thuốc pe-ni-xi-lin.\nEm thích nhất nhân vật cậu bé vì cậu dũng cảm và có ước mơ đẹp. Đặc biệt, chi tiết cậu bé nhà nghèo trở thành ân nhân của cả nhân loại khiến em thật bất ngờ.\nEm vô cùng cảm phục cậu bé. Câu chuyện giúp em hiểu rằng dù khó khăn, ta vẫn phải giữ vững ước mơ.\n“Hãy giữ vững ước mơ” thật sự là một câu chuyện ý nghĩa. Em sẽ chăm chỉ học tập để thực hiện ước mơ của mình.',
     },
   },
   {
@@ -287,35 +291,73 @@ export const SAMPLES: Sample[] = [
     frameTask: {
       story: 'Bông sen trong giếng ngọc (Mạc Đĩnh Chi)',
       sample:
-        '👍 Nhân vật chính trong câu chuyện “Bông sen trong giếng ngọc” là Mạc Đĩnh Chi. Đây là nhân vật khiến em vô cùng ngưỡng mộ.\n☝️ Đó là một cậu bé có ngoại hình đen đủi, xấu xí và nhà rất nghèo.\n🖕 Thông qua hành động đứng ngoài lớp nghe giảng, bắt đom đóm bỏ vào vỏ trứng để học bài, em thấy nhân vật là người có phẩm chất ham học, vượt khó. Hơn thế nữa, cậu còn có ý chí không nản lòng, thể hiện qua việc làm bài phú “Bông sen trong giếng ngọc” dâng vua khi bị chê xấu xí.\n💍 Nhân vật Mạc Đĩnh Chi đại diện cho những người tài giỏi, có ý chí vươn lên.\n🤙 Em thực sự khâm phục Mạc Đĩnh Chi. Em sẽ noi gương ông để chăm chỉ học tập, hoàn thiện bản thân mình mỗi ngày.',
+        'Nhân vật chính trong câu chuyện “Bông sen trong giếng ngọc” là Mạc Đĩnh Chi. Đây là nhân vật khiến em vô cùng ngưỡng mộ.\nĐó là một cậu bé có ngoại hình đen đủi, xấu xí và nhà rất nghèo.\nThông qua hành động đứng ngoài lớp nghe giảng, bắt đom đóm bỏ vào vỏ trứng để học bài, em thấy nhân vật là người có phẩm chất ham học, vượt khó. Hơn thế nữa, cậu còn có ý chí không nản lòng, thể hiện qua việc làm bài phú “Bông sen trong giếng ngọc” dâng vua khi bị chê xấu xí.\nNhân vật Mạc Đĩnh Chi đại diện cho những người tài giỏi, có ý chí vươn lên.\nEm thực sự khâm phục Mạc Đĩnh Chi. Em sẽ noi gương ông để chăm chỉ học tập, hoàn thiện bản thân mình mỗi ngày.',
     },
   },
 ];
 
 export const SAMPLE_MAP: Record<string, Sample> = Object.fromEntries(SAMPLES.map((s) => [s.id, s]));
 
+/**
+ * Bài thực hành không đi kèm bài mẫu – phụ huynh gửi thêm truyện để bé luyện.
+ * Đọc truyện (mã bài đọc trong PASSAGES) → chọn nội dung cho từng ý của dàn ý → viết đoạn văn → so với đoạn văn tham khảo.
+ */
+export interface Practice {
+  /** Mã ngắn không dấu – câu hỏi sinh ra có mã `vd-th-<id>-…` */
+  id: string;
+  /** Tên truyện */
+  title: string;
+  outline: OutlineId;
+  source: string;
+  passage: string;
+  /** Mỗi ý (f = 0–4) một câu trắc nghiệm chọn nội dung */
+  plan: { f: number; prompt: string; options: string[]; answer: number; explain: string }[];
+  /** Đoạn văn tham khảo: mỗi dòng một ý, thứ tự 1–5 */
+  sample: string;
+}
+
+export const PRACTICES: Practice[] = [];
+
 export const LEVELS = [
-  { n: 1, emoji: '🔍', name: 'Nhận diện' },
+  { n: 1, emoji: '🔍', name: 'Nhận diện ý' },
   { n: 2, emoji: '🧩', name: 'Sắp xếp' },
-  { n: 3, emoji: '✏️', name: 'Điền khuyết' },
-  { n: 4, emoji: '🖐️', name: 'Viết theo khung' },
+  { n: 3, emoji: '✏️', name: 'Điền từ' },
+  { n: 4, emoji: '📝', name: 'Viết theo mẫu câu' },
   { n: 5, emoji: '🧠', name: 'Viết theo trí nhớ' },
-  { n: 6, emoji: '📖', name: 'Thực hành' },
+  { n: 6, emoji: '📖', name: 'Đọc truyện – lập dàn ý – viết' },
 ] as const;
+/** Bậc học bài mẫu (hiện trên thẻ bài mẫu) và bậc thực hành (hiện ở mục Bài thực hành) */
+export const SAMPLE_LEVELS = [1, 2, 3, 5] as const;
+export const PRACTICE_LEVELS = [4, 6] as const;
 
 const TOPIC = 'tv-doan-van' as const;
 
-const fingerLabel = (o: Outline, f: number) => `${o.fingers[f].emoji} ${o.fingers[f].key} – ${o.fingers[f].short}`;
+/** "Ý 2 – Tóm tắt nội dung" */
+export const partName = (o: Outline, f: number) => `Ý ${f + 1} – ${o.parts[f].title}`;
+/** Dàn ý viết gọn trên một dòng: 1. Giới thiệu câu chuyện → 2. … */
+export const outlineLine = (o: Outline) => o.parts.map((p, i) => `${i + 1}. ${p.title}`).join(' → ');
+/** Bảng tự chấm: mỗi ý một ô */
+const checklist = (o: Outline) => o.parts.map((p, i) => `☐ ${i + 1}. ${p.title}: ${p.short}`).join('\n');
+/** Đoạn văn tham khảo (mỗi dòng một ý) → gắn tên ý ở đầu dòng */
+const labelLines = (o: Outline, text: string) =>
+  text
+    .split('\n')
+    .map((line, i) => (o.parts[i] ? `${i + 1}. ${o.parts[i].title}: ${line}` : line))
+    .join('\n');
 
 function mc(id: string, prompt: string, options: string[], answer: number, explanation: string, source: string): MCQuestion {
-  // Giữ nguyên thứ tự 5 ngón (không xáo) – thứ tự chính là điều bé cần nhớ
+  // Giữ nguyên thứ tự 5 ý (không xáo) – thứ tự dàn ý chính là điều bé cần nhớ
   return { id, topicId: TOPIC, type: 'mc', prompt, options, answer, explanation, source, points: 0.5 };
 }
 
 /** Bài mẫu viết liền thành đoạn văn */
 export const sampleText = (s: Sample) => s.sentences.map((x) => x.t).join(' ');
 
-/** Gom các câu liền nhau cùng ngón thành từng khúc */
+/** Bài mẫu chia theo ý: mỗi dòng "n. Tên ý: các câu của ý đó" */
+const sampleByPart = (o: Outline, s: Sample) =>
+  o.parts.map((p, i) => `${i + 1}. ${p.title}: ${s.sentences.filter((x) => x.f === i).map((x) => x.t).join(' ')}`).join('\n');
+
+/** Gom các câu liền nhau cùng ý thành từng khúc */
 function chunks(s: Sample): { f: number; text: string }[] {
   const out: { f: number; text: string }[] = [];
   for (const x of s.sentences) {
@@ -328,57 +370,71 @@ function chunks(s: Sample): { f: number; text: string }[] {
 
 const cut = (t: string, max = 70) => (t.length > max ? t.slice(0, max).replace(/\s+\S*$/, '') + '…' : t);
 
+/** Đọc truyện → chọn nội dung từng ý → viết; dùng chung cho bài mẫu có `practice` và bài thực hành riêng */
+function planQuestions(o: Outline, idPrefix: string, title: string, passage: string, plan: Practice['plan'], sampleAnswer: string, source: string): Question[] {
+  const q: Question[] = plan.map((p, k) => ({
+    ...mc(`${idPrefix}-p${k + 1}`, `Đọc truyện rồi lập dàn ý.\n${partName(o, p.f)} (${o.parts[p.f].part}): ${p.prompt}`, p.options, p.answer, p.explain, source),
+    passage,
+  }));
+  q.push({
+    id: `${idPrefix}-pw`, topicId: TOPIC, type: 'self', points: 2, source, passage,
+    prompt: `Em hãy viết đoạn văn ${o.name.toLowerCase()} “${title}” theo dàn ý em vừa lập:\n${outlineLine(o)}.\nViết xong, bấm “Xem đáp án mẫu” để so sánh.`,
+    sampleAnswer,
+    explanation: `So bài của em theo từng ý:\n${checklist(o)}\nĐủ 5/5 ý → bấm "Đúng / đủ ý".`,
+  } as SelfQuestion);
+  return q;
+}
+
 function buildSampleQuestions(s: Sample): { questions: Question[]; levels: Record<number, string[]> } {
   const o = OUTLINES[s.outline];
-  const opts = o.fingers.map((_, i) => fingerLabel(o, i));
+  const opts = o.parts.map((p, i) => `${i + 1}. ${p.title}`);
   const q: Question[] = [];
   const levels: Record<number, string[]> = { 1: [], 2: [], 3: [], 4: [], 5: [], 6: [] };
 
-  // Bậc 1 – Nhận diện từng câu
+  // Bậc 1 – Nhận diện: câu này thuộc ý nào của dàn ý
   s.sentences.forEach((x, i) => {
-    const f = o.fingers[x.f];
+    const p = o.parts[x.f];
     const id = `vd-${s.id}-n${i + 1}`;
-    q.push(mc(id, `Bài mẫu “${s.title}” – câu ${i + 1}/${s.sentences.length}:\n“${x.t}”\n\nCâu này thuộc ngón nào trong bàn tay đoạn văn?`, opts, x.f,
-      `${f.emoji} ${f.finger} – ${f.key} (${f.part}): ${f.short}.\nCâu thần chú: ${o.chant}.`, s.source));
+    q.push(mc(id, `Bài mẫu “${s.title}” – câu ${i + 1}/${s.sentences.length}:\n“${x.t}”\n\nCâu này viết cho ý nào trong dàn ý?`, opts, x.f,
+      `${partName(o, x.f)} (${p.part}): ${p.points.join(' ')}\nDàn ý: ${outlineLine(o)}.`, s.source));
     levels[1].push(id);
   });
 
-  // Bậc 2 – Sắp xếp các khúc theo đúng thứ tự bài mẫu, rồi các sự việc của phần tóm tắt / dẫn chứng
+  // Bậc 2 – Sắp xếp các khúc theo đúng thứ tự bài mẫu (không gợi ý số ý), rồi các câu của phần kể / dẫn chứng
   const ck = chunks(s);
-  const items = ck.map((c) => `${o.fingers[c.f].emoji} ${cut(c.text)}`);
+  const items = ck.map((c) => cut(c.text));
   if (new Set(items).size === items.length) {
     const id = `vd-${s.id}-x1`;
-    q.push({ id, topicId: TOPIC, type: 'order', prompt: `Sắp xếp các phần của bài mẫu “${s.title}” theo đúng thứ tự.`, items,
-      explanation: `Thứ tự theo bàn tay: ${o.chant}.`, source: s.source, points: 1 } as OrderQuestion);
+    q.push({ id, topicId: TOPIC, type: 'order', prompt: `Sắp xếp các phần của bài mẫu “${s.title}” theo đúng thứ tự dàn ý.`, items,
+      explanation: `Thứ tự dàn ý: ${outlineLine(o)}.`, source: s.source, points: 1 } as OrderQuestion);
     levels[2].push(id);
   }
-  const body = s.sentences.filter((x) => x.f === (s.outline === 'cam-xuc' ? 1 : 2)).map((x) => cut(x.t, 90));
+  const bodyF = s.outline === 'cam-xuc' ? 1 : 2;
+  const body = s.sentences.filter((x) => x.f === bodyF).map((x) => cut(x.t, 90));
   if (body.length >= 3) {
     const id = `vd-${s.id}-x2`;
-    const part = o.fingers[s.outline === 'cam-xuc' ? 1 : 2];
-    q.push({ id, topicId: TOPIC, type: 'order', prompt: `Phần ${part.emoji} ${part.key} của bài mẫu “${s.title}”: sắp xếp các câu theo đúng thứ tự.`, items: body.slice(0, 8),
+    q.push({ id, topicId: TOPIC, type: 'order', prompt: `${partName(o, bodyF)} của bài mẫu “${s.title}”: sắp xếp các câu theo đúng thứ tự.`, items: body.slice(0, 8),
       explanation: 'Các sự việc kể theo thứ tự xảy ra trong câu chuyện: trước → sau.', source: s.source, points: 1 } as OrderQuestion);
     levels[2].push(id);
   }
 
-  // Bậc 3 – Điền khuyết cụm từ then chốt
+  // Bậc 3 – Điền từ ngữ hay (cụm từ then chốt của mẫu câu)
   s.cloze.forEach(([i, phrase, alts], k) => {
     const x = s.sentences[i];
-    const f = o.fingers[x.f];
     const id = `vd-${s.id}-c${k + 1}`;
-    q.push({ id, topicId: TOPIC, type: 'input', prompt: `${f.emoji} ${f.key} – Điền từ ngữ còn thiếu (bài mẫu “${s.title}”):\n“${x.t.replace(phrase, '……')}”`,
+    q.push({ id, topicId: TOPIC, type: 'input', prompt: `${partName(o, x.f)} – Điền từ ngữ còn thiếu (bài mẫu “${s.title}”):\n“${x.t.replace(phrase, '……')}”`,
       answers: [phrase, ...(alts ?? [])], explanation: `Câu đầy đủ: “${x.t}”`, source: s.source, points: 0.5 } as InputQuestion);
     levels[3].push(id);
   });
 
-  // Bậc 4 – Viết theo khung về truyện khác
+  // Bậc 4 – Bài thực hành: viết về truyện khác bằng mẫu câu của dàn ý
   {
     const id = `vd-${s.id}-k`;
-    const frames = o.fingers.map((f) => `${f.emoji} ${f.key}: ${f.frames[0]}`).join('\n');
+    const frames = o.parts.map((p, i) => `${i + 1}. ${p.title}: ${p.frames[0]}`).join('\n');
     q.push({ id, topicId: TOPIC, type: 'self', points: 2, source: s.source,
-      prompt: `Dựa vào cách viết của bài mẫu “${s.title}”, em hãy viết đoạn văn ${o.name.toLowerCase()} “${s.frameTask.story}”.\nDùng khung câu của 5 ngón:\n${frames}`,
-      sampleAnswer: s.frameTask.sample,
-      explanation: `Tự chấm – mỗi ngón 1 ý:\n${o.fingers.map((f) => `☐ ${f.emoji} ${f.key}: ${f.short}`).join('\n')}\nĐủ 5/5 ngón → bấm "Đúng / đủ ý".` } as SelfQuestion);
+      prompt: `Em hãy viết đoạn văn ${o.name.toLowerCase()} “${s.frameTask.story}”, dùng mẫu câu của từng ý:\n${frames}`,
+      sampleAnswer: labelLines(o, s.frameTask.sample),
+      explanation: `Tự chấm – mỗi ý một ô:\n${checklist(o)}\nĐủ 5/5 ý → bấm "Đúng / đủ ý".` } as SelfQuestion);
     levels[4].push(id);
   }
 
@@ -386,48 +442,53 @@ function buildSampleQuestions(s: Sample): { questions: Question[]; levels: Recor
   {
     const id = `vd-${s.id}-t`;
     q.push({ id, topicId: TOPIC, type: 'self', points: 2, source: s.source,
-      prompt: `Gấp sách lại! Em hãy viết lại đoạn văn mẫu “${s.title}” theo trí nhớ (không cần đúng từng chữ, nhưng phải đủ 5 ngón: ${o.chant}).`,
-      sampleAnswer: o.fingers.map((f, i) => `${f.emoji} ${s.sentences.filter((x) => x.f === i).map((x) => x.t).join(' ')}`).join('\n'),
-      explanation: `Tự chấm:\n${o.fingers.map((f) => `☐ ${f.emoji} ${f.key}: ${f.short}`).join('\n')}\n☐ Nhớ được các cụm từ hay: ${s.cloze.map((c) => `“${c[1]}”`).join(', ')}.\n${s.missing.length ? 'Lưu ý: ' + s.missing.join(' ') : ''}` } as SelfQuestion);
+      prompt: `Gấp sách lại! Em hãy viết lại đoạn văn mẫu “${s.title}” theo trí nhớ – không cần đúng từng chữ, nhưng phải đủ 5 ý theo thứ tự:\n${outlineLine(o)}.`,
+      sampleAnswer: sampleByPart(o, s),
+      explanation: `Tự chấm:\n${checklist(o)}\n☐ Nhớ được các cụm từ hay: ${s.cloze.map((c) => `“${c[1]}”`).join(', ')}.\n${s.missing.length ? 'Lưu ý: ' + s.missing.join(' ') : ''}` } as SelfQuestion);
     levels[5].push(id);
   }
 
-  // Bậc 6 – Thực hành: đọc truyện → lập dàn ý → viết → so với bài mẫu
+  // Bậc 6 – Bài thực hành: đọc truyện → lập dàn ý → viết → so với bài mẫu
   if (s.practice) {
-    const { passage, plan } = s.practice;
-    plan.forEach((p, k) => {
-      const f = o.fingers[p.f];
-      const id = `vd-${s.id}-p${k + 1}`;
-      q.push({ ...mc(id, `Đọc truyện rồi lập dàn ý bằng bàn tay.\n${f.emoji} ${f.key} (${f.part}) – ${p.prompt}`, p.options, p.answer, p.explain, s.source), passage });
-      levels[6].push(id);
-    });
-    const id = `vd-${s.id}-pw`;
-    q.push({ id, topicId: TOPIC, type: 'self', points: 2, source: s.source, passage,
-      prompt: `Em hãy viết đoạn văn ${o.name.toLowerCase()} “${s.title}” theo dàn ý em vừa lập (${o.chant}). Viết xong, bấm “Xem đáp án mẫu” để so với bài mẫu.`,
-      sampleAnswer: o.fingers.map((f, i) => `${f.emoji} ${s.sentences.filter((x) => x.f === i).map((x) => x.t).join(' ')}`).join('\n'),
-      explanation: `So bài của em với bài mẫu theo từng ngón:\n${o.fingers.map((f) => `☐ ${f.emoji} ${f.key}: ${f.short}`).join('\n')}\nĐủ 5/5 ngón → bấm "Đúng / đủ ý".` } as SelfQuestion);
-    levels[6].push(id);
+    const pq = planQuestions(o, `vd-${s.id}`, s.title, s.practice.passage, s.practice.plan, sampleByPart(o, s), s.source);
+    q.push(...pq);
+    levels[6].push(...pq.map((x) => x.id));
   }
   return { questions: q, levels };
 }
 
-const BUILT = SAMPLES.map((s) => ({ id: s.id, ...buildSampleQuestions(s) }));
+const BUILT = [
+  ...SAMPLES.map((s) => ({ id: s.id, ...buildSampleQuestions(s) })),
+  // Bài thực hành riêng: chỉ có bậc 6, khoá tiến độ `th-<id>`
+  ...PRACTICES.map((p) => {
+    const questions = planQuestions(OUTLINES[p.outline], `vd-th-${p.id}`, p.title, p.passage, p.plan, labelLines(OUTLINES[p.outline], p.sample), p.source);
+    return { id: `th-${p.id}`, questions, levels: { 6: questions.map((x) => x.id) } as Record<number, string[]> };
+  }),
+];
 
-/** Mã câu của từng bậc của từng bài mẫu */
+/** Mã câu của từng bậc, theo bài mẫu (`<id>`) hoặc bài thực hành riêng (`th-<id>`) */
 export const LEVEL_IDS: Record<string, Record<number, string[]>> = Object.fromEntries(BUILT.map((b) => [b.id, b.levels]));
+
+/** Tên hiển thị của bài mẫu / bài thực hành theo khoá tiến độ */
+export function writingTitle(key: string): string {
+  if (key.startsWith('th-')) return PRACTICES.find((p) => `th-${p.id}` === key)?.title ?? key;
+  return SAMPLE_MAP[key]?.title ?? key;
+}
 
 // ---------- Khởi động dàn ý (ôn nhắc giãn dần) ----------
 function warmupQuestions(): Question[] {
   const out: Question[] = [];
   for (const o of Object.values(OUTLINES)) {
     const code = o.id === 'cam-xuc' ? 'cx' : 'nv';
-    const shorts = o.fingers.map((f) => f.short);
-    const fingers = o.fingers.map((f) => `${f.emoji} ${f.finger}`);
-    o.fingers.forEach((f, i) => {
-      out.push(mc(`vd-k-${code}${i + 1}`, `Đoạn văn ${o.name.toLowerCase()}:\n${f.emoji} ${f.finger} (${f.key}) là ý gì?`, shorts, i,
-        `${f.emoji} ${f.key} – ${f.part}: ${f.points.join(' ')}\nCâu thần chú: ${o.chant}.`, SRC));
-      out.push(mc(`vd-k-${code}${i + 6}`, `Đoạn văn ${o.name.toLowerCase()}:\nÝ “${f.short}” là ngón nào?`, fingers, i,
-        `${f.emoji} ${f.finger} – ${f.key}. Câu thần chú: ${o.chant}.`, SRC));
+    const shorts = o.parts.map((p) => p.short);
+    const names = o.parts.map((p, i) => `${i + 1}. ${p.title}`);
+    o.parts.forEach((p, i) => {
+      // Nhớ nội dung từng ý theo thứ tự
+      out.push(mc(`vd-k-${code}${i + 1}`, `Đoạn văn ${o.name.toLowerCase()}:\nÝ thứ ${i + 1} (${p.part}) viết gì?`, shorts, i,
+        `${partName(o, i)}: ${p.points.join(' ')}\nDàn ý: ${outlineLine(o)}.`, SRC));
+      // Nhớ mẫu câu thuộc ý nào
+      out.push(mc(`vd-k-${code}${i + 6}`, `Đoạn văn ${o.name.toLowerCase()}:\nMẫu câu “${p.frames[0]}” dùng cho ý nào?`, names, i,
+        `${partName(o, i)} – ${p.short}.\nMẫu câu: ${p.frames.join(' / ')}`, SRC));
     });
   }
   return out;
