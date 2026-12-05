@@ -26,12 +26,21 @@ export function parseVnNumber(raw: string): number | null {
   return Number(s);
 }
 
-function normalizeText(s: string): string {
+/**
+ * Chuẩn hoá chữ để so sánh: NFC (bàn phím Telex/VNI có thể sinh dấu tổ hợp khác nhau),
+ * không phân biệt hoa/thường, gộp khoảng trắng, bỏ dấu câu cuối, thống nhất ngoặc kép.
+ * GIỮ NGUYÊN dấu tiếng Việt vì sai dấu là sai chính tả.
+ */
+export function normalizeText(s: string): string {
   return s
+    .normalize('NFC')
     .trim()
     .toLowerCase()
-    .replace(/\s*([/;:])\s*/g, '$1')
-    .replace(/\s+/g, ' ');
+    .replace(/[“”"]/g, '"')
+    .replace(/[‘’]/g, "'")
+    .replace(/\s*([/;:,])\s*/g, '$1')
+    .replace(/\s+/g, ' ')
+    .replace(/[.!?…]+$/, '');
 }
 
 export function answersEqual(expected: string, given: string): boolean {
@@ -41,24 +50,89 @@ export function answersEqual(expected: string, given: string): boolean {
   return normalizeText(expected) === normalizeText(given);
 }
 
+/** Ngăn cách các phần tử trong đáp án của câu sắp xếp / nối cột (ký tự không gõ được) */
+export const SEP = '\u0001';
+
+export const splitValue = (value: string) => value.split(SEP);
+
+/** Bé đã trả lời xong câu này chưa (sắp xếp: chọn đủ thẻ; nối cột: nối đủ dòng) */
+export function isAnswered(q: Question, value: string | undefined): boolean {
+  if (!value || value.trim() === '') return false;
+  if (q.type === 'order') return splitValue(value).length === q.items.length;
+  if (q.type === 'match') return splitValue(value).length === q.pairs.length && splitValue(value).every((v) => v !== '');
+  return true;
+}
+
 export function isCorrect(q: Question, value: string | undefined): boolean {
-  if (value == null || value.trim() === '') return false;
-  if (q.type === 'mc') return Number(value) === q.answer;
-  return q.answers.some((ans) => answersEqual(ans, value));
+  if (!isAnswered(q, value)) return false;
+  const v = value as string;
+  switch (q.type) {
+    case 'mc':
+      return Number(v) === q.answer;
+    case 'input':
+      return q.answers.some((ans) => answersEqual(ans, v));
+    case 'order':
+      return splitValue(v).every((item, i) => item === q.items[i]);
+    case 'match':
+      return splitValue(v).every((right, i) => right === q.pairs[i][1]);
+    case 'self':
+      return v === 'yes';
+  }
 }
 
 export function correctAnswerText(q: Question): string {
-  if (q.type === 'mc') return `${OPTION_LETTERS[q.answer]}. ${q.options[q.answer]}`;
-  return q.unit ? `${q.answers[0]} ${q.unit}` : q.answers[0];
+  switch (q.type) {
+    case 'mc':
+      return `${OPTION_LETTERS[q.answer]}. ${q.options[q.answer]}`;
+    case 'input':
+      return q.unit ? `${q.answers[0]} ${q.unit}` : q.answers[0];
+    case 'order':
+      return q.items.join(' → ');
+    case 'match':
+      return q.pairs.map(([l, r]) => `${l} – ${r}`).join('; ');
+    case 'self':
+      return 'Xem đáp án mẫu';
+  }
 }
 
 export function userAnswerText(q: Question, value: string | undefined): string {
-  if (value == null || value.trim() === '') return '(bỏ trống)';
-  if (q.type === 'mc') {
-    const idx = Number(value);
-    return `${OPTION_LETTERS[idx]}. ${q.options[idx]}`;
+  if (!isAnswered(q, value)) return value?.trim() ? '(chưa làm xong)' : '(bỏ trống)';
+  const v = value as string;
+  switch (q.type) {
+    case 'mc': {
+      const idx = Number(v);
+      return `${OPTION_LETTERS[idx]}. ${q.options[idx]}`;
+    }
+    case 'input':
+      return q.unit ? `${v} ${q.unit}` : v;
+    case 'order':
+      return splitValue(v).join(' → ');
+    case 'match':
+      return splitValue(v)
+        .map((r, i) => `${q.pairs[i][0]} – ${r}`)
+        .join('; ');
+    case 'self':
+      return v === 'yes' ? 'Em tự đánh giá: đúng' : 'Em tự đánh giá: chưa đúng';
   }
-  return q.unit ? `${value} ${q.unit}` : value;
+}
+
+/** Xáo trộn cố định theo mã câu – để thứ tự không đổi khi giao diện vẽ lại */
+export function seededShuffle<T>(list: readonly T[], seed: string): T[] {
+  let h = 2166136261;
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const rand = () => {
+    h = Math.imul(h ^ (h >>> 15), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return ((h ^= h >>> 16) >>> 0) / 4294967296;
+  };
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  // Tránh trường hợp xáo xong vẫn trùng thứ tự đúng
+  if (a.length > 1 && a.every((x, i) => x === list[i])) a.push(a.shift() as T);
+  return a;
 }
 
 export function buildAttempt(

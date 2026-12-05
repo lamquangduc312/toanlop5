@@ -22,7 +22,18 @@ export type TopicId =
   | 'hinh-thang'
   | 'hinh-tron'
   | 'hinh-ghep'
-  | 'hinh-khoi';
+  | 'hinh-khoi'
+  // ===== Tiếng Việt =====
+  | 'tv-doc-hieu'
+  | 'tv-diep-tu'
+  | 'tv-gach-ngang'
+  | 'tv-dong-nghia'
+  | 'tv-tu-loai'
+  | 'tv-da-nghia'
+  | 'tv-doan-van';
+
+/** Môn học: mỗi chủ đề thuộc một môn (không ghi = Toán) */
+export type Subject = 'toan' | 'tv';
 
 export interface Topic {
   id: TopicId;
@@ -43,6 +54,8 @@ export interface Topic {
   btn: string;
   /** Chủ đề cha: luyện chủ đề cha sẽ trộn câu của mọi chủ đề con */
   parent?: TopicId;
+  /** Môn học (không ghi = Toán) */
+  subject?: Subject;
 }
 
 interface BaseQuestion {
@@ -62,6 +75,8 @@ interface BaseQuestion {
    * hoặc giá trị bé nhập (điền số). Ngoài nhãn tay, lỗi còn được nhận dạng tự động (src/lib/mistakes.ts).
    */
   mistakes?: Record<string, MistakeId>;
+  /** Mã bài đọc (PASSAGES) – hiện trong khung thu gọn được phía trên đề bài */
+  passage?: string;
 }
 
 /** Các loại lỗi hay gặp */
@@ -81,7 +96,25 @@ export interface InputQuestion extends BaseQuestion {
   unit?: string;
 }
 
-export type Question = MCQuestion | InputQuestion;
+/** Sắp xếp thứ tự – `items` là THỨ TỰ ĐÚNG, web tự xáo trộn khi hiển thị */
+export interface OrderQuestion extends BaseQuestion {
+  type: 'order';
+  items: string[];
+}
+
+/** Nối cột – mỗi cặp [vế trái, vế phải đúng]; cột phải được xáo trộn khi hiển thị */
+export interface MatchQuestion extends BaseQuestion {
+  type: 'match';
+  pairs: [string, string][];
+}
+
+/** Tự luận (viết câu trả lời, đoạn văn): bé tự đối chiếu đáp án mẫu. Chỉ dùng khi luyện, không đưa vào đề có giờ. */
+export interface SelfQuestion extends BaseQuestion {
+  type: 'self';
+  sampleAnswer: string;
+}
+
+export type Question = MCQuestion | InputQuestion | OrderQuestion | MatchQuestion | SelfQuestion;
 
 export interface Exam {
   id: string;
@@ -89,6 +122,8 @@ export interface Exam {
   source: string;
   durationMin: number;
   questionIds: string[];
+  /** Môn học (không ghi = Toán) */
+  subject?: Subject;
 }
 
 export type QuizMode = 'topic' | 'exam' | 'review';

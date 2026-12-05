@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FIGURES } from '../figures';
 import { TOPICS } from '../mockData';
-import { OPTION_LETTERS, correctAnswerText, isCorrect, questionPoints, userAnswerText } from '../lib/grading';
-import type { Question } from '../types';
+import { OPTION_LETTERS, SEP, correctAnswerText, isCorrect, questionPoints, seededShuffle, splitValue, userAnswerText } from '../lib/grading';
+import { PASSAGES } from '../tiengViet';
+import type { MatchQuestion, OrderQuestion, Question, SelfQuestion } from '../types';
 
 interface Props {
   question: Question;
@@ -44,6 +46,181 @@ export function Figure({ svg, className = '' }: { svg: string; className?: strin
   );
 }
 
+/** Bài đã thu gọn – giữ nguyên khi bé chuyển sang câu khác cùng bài đọc */
+const collapsedPassages = new Set<string>();
+
+/** Bài đọc của câu đọc hiểu – thu gọn / mở rộng được */
+export function PassageBox({ id }: { id: string }) {
+  const p = PASSAGES[id];
+  const [open, setOpenState] = useState(() => !collapsedPassages.has(id));
+  const setOpen = (f: (o: boolean) => boolean) =>
+    setOpenState((o) => {
+      const next = f(o);
+      if (next) collapsedPassages.delete(id);
+      else collapsedPassages.add(id);
+      return next;
+    });
+  if (!p) return null;
+  return (
+    <div className="mb-4 rounded-2xl border-2 border-sky-200 bg-sky-50/70">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="flex w-full items-center gap-2 px-4 py-2.5 text-left font-display text-lg font-bold text-sky-700"
+        aria-expanded={open}
+      >
+        <span aria-hidden>📜</span>
+        <span className="min-w-0 flex-1">Bài đọc: {p.title}</span>
+        <span className="hidden text-sm font-semibold text-sky-500 sm:inline">{open ? 'Thu gọn' : 'Mở bài đọc'}</span>
+        <ChevronDown className={`h-5 w-5 shrink-0 transition ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="max-h-[50vh] overflow-y-auto border-t-2 border-sky-100 px-4 pb-4 pt-3">
+          <div className="space-y-2 text-[17px] leading-relaxed text-slate-700">
+            {p.text.split('\n').map((para, i) => (
+              <p key={i} className="whitespace-pre-line indent-6">
+                {para}
+              </p>
+            ))}
+          </div>
+          {p.author && <p className="mt-2 text-right text-sm italic text-slate-500">{p.author}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function OrderInput({ q, value, onChange, locked }: { q: OrderQuestion; value: string; onChange?: (v: string) => void; locked?: boolean }) {
+  const pool = useMemo(() => seededShuffle(q.items, q.id), [q.items, q.id]);
+  const chosen = value ? splitValue(value) : [];
+  const remaining = pool.filter((item) => !chosen.includes(item));
+  const set = (list: string[]) => onChange?.(list.join(SEP));
+
+  return (
+    <div className="mt-5 space-y-3">
+      <div className="min-h-[64px] rounded-2xl border-2 border-dashed border-indigo-200 bg-indigo-50/60 p-3">
+        {chosen.length === 0 ? (
+          <p className="py-2 text-center text-slate-400">👇 Bấm lần lượt các thẻ bên dưới theo đúng thứ tự</p>
+        ) : (
+          <ol className="space-y-2">
+            {chosen.map((item, i) => (
+              <li key={item}>
+                <button
+                  type="button"
+                  disabled={locked}
+                  onClick={() => set(chosen.filter((x) => x !== item))}
+                  className="flex w-full items-start gap-2 rounded-xl border-2 border-b-4 border-indigo-300 bg-white px-3 py-2 text-left text-lg text-slate-800 disabled:cursor-default"
+                  title="Bấm để bỏ ra"
+                >
+                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-indigo-500 font-display text-sm font-bold text-white">{i + 1}</span>
+                  <span>{item}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+      {!locked && remaining.length > 0 && (
+        <div className="space-y-2">
+          {remaining.map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => set([...chosen, item])}
+              className="block w-full rounded-xl border-2 border-b-4 border-slate-200 bg-white px-3 py-2 text-left text-lg text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 active:translate-y-0.5"
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MatchInput({ q, value, onChange, locked }: { q: MatchQuestion; value: string; onChange?: (v: string) => void; locked?: boolean }) {
+  // Vế phải có thể trùng nhau (vd nhiều câu cùng "Nghĩa gốc") → chỉ hiện mỗi lựa chọn một lần
+  const rights = useMemo(() => seededShuffle([...new Set(q.pairs.map((p) => p[1]))], q.id), [q.pairs, q.id]);
+  const chosen = value ? splitValue(value) : q.pairs.map(() => '');
+  const setAt = (i: number, right: string) => {
+    const next = q.pairs.map((_, k) => chosen[k] ?? '');
+    next[i] = right;
+    onChange?.(next.join(SEP));
+  };
+
+  return (
+    <div className="mt-5 space-y-2.5">
+      {q.pairs.map(([left], i) => (
+        <div key={left} className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-slate-100 bg-slate-50/70 p-2.5">
+          <span className="min-w-[8rem] flex-1 rounded-xl bg-white px-3 py-2 text-lg font-medium text-slate-800">{left}</span>
+          <span className="font-display text-xl text-slate-400" aria-hidden>
+            ➜
+          </span>
+          <select
+            value={chosen[i] ?? ''}
+            disabled={locked}
+            onChange={(e) => setAt(i, e.target.value)}
+            aria-label={`Nối với ${left}`}
+            className="min-w-[8rem] max-w-full flex-1 rounded-xl border-2 border-b-4 border-slate-200 bg-white px-3 py-2 text-lg text-slate-800 outline-none focus:border-pink-400 disabled:opacity-90"
+          >
+            <option value="">— chọn —</option>
+            {rights.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+          </select>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SelfInput({ q, value, onChange, locked }: { q: SelfQuestion; value: string; onChange?: (v: string) => void; locked?: boolean }) {
+  const [draft, setDraft] = useState('');
+  const [reveal, setReveal] = useState(false);
+  const showSample = reveal || locked;
+
+  return (
+    <div className="mt-5 space-y-3">
+      {!locked && (
+        <textarea
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          rows={4}
+          placeholder="Em viết câu trả lời vào đây (hoặc viết ra vở), rồi bấm “Xem đáp án mẫu” để tự chấm…"
+          className="w-full rounded-2xl border-2 border-b-4 border-slate-200 bg-white p-4 text-lg outline-none focus:border-pink-400 focus:ring-4 focus:ring-pink-100"
+        />
+      )}
+      {!showSample ? (
+        <button type="button" onClick={() => setReveal(true)} className="btn btn-white">
+          👀 Xem đáp án mẫu
+        </button>
+      ) : (
+        <div className="rounded-2xl border-2 border-sky-200 bg-sky-50 p-4 animate-pop">
+          <p className="font-display text-lg font-bold text-sky-700">📝 Đáp án mẫu</p>
+          <p className="mt-1 whitespace-pre-line leading-relaxed text-slate-700">{q.sampleAnswer}</p>
+          {!locked && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="text-slate-600">So với đáp án mẫu, bài của em:</span>
+              <button
+                type="button"
+                onClick={() => onChange?.('yes')}
+                className={`btn px-3 py-1.5 text-base ${value === 'yes' ? 'border-emerald-700 bg-emerald-500 text-white' : 'btn-white'}`}
+              >
+                ✅ Đúng / đủ ý
+              </button>
+              <button type="button" onClick={() => onChange?.('no')} className={`btn px-3 py-1.5 text-base ${value === 'no' ? 'btn-orange' : 'btn-white'}`}>
+                🤔 Chưa đúng / thiếu ý
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function QuestionCard({ question: q, index, value, onChange, locked, showFeedback, onEnter, autoFocus }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const topic = TOPICS.find((t) => t.id === q.topicId);
@@ -65,12 +242,14 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
         <span className="chip bg-amber-50 text-amber-700">⭐ {questionPoints(q).toLocaleString('vi-VN')} điểm</span>
       </div>
 
+      {q.passage && <PassageBox id={q.passage} />}
+
       <p className="whitespace-pre-line text-xl font-medium leading-relaxed text-slate-800">{q.prompt}</p>
 
       {q.figure && FIGURES[q.figure] && <Figure svg={FIGURES[q.figure]} />}
 
-      {q.type === 'mc' ? (
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+      {q.type === 'mc' && (
+        <div className={`mt-5 grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : 'sm:grid-cols-2'}`}>
           {q.options.map((opt, i) => {
             const selected = value === String(i);
             let cls = 'border-slate-200 bg-white hover:border-pink-300 hover:bg-pink-50';
@@ -95,7 +274,9 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
             );
           })}
         </div>
-      ) : (
+      )}
+
+      {q.type === 'input' && (
         <div className="mt-5">
           <div className="flex items-center gap-3">
             <input
@@ -116,16 +297,30 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
             />
             {q.unit && <span className="font-display text-xl font-bold text-slate-600">{q.unit}</span>}
           </div>
-          {!locked && <p className="mt-2 text-sm text-slate-400">✍️ Số thập phân dùng dấu phẩy, ví dụ 0,75. Phân số viết dạng 3/4.</p>}
+          {!locked && (
+            <p className="mt-2 text-sm text-slate-400">
+              {q.topicId.startsWith('tv-') ? '✍️ Gõ đúng dấu thanh, ví dụ: chăm chỉ.' : '✍️ Số thập phân dùng dấu phẩy, ví dụ 0,75. Phân số viết dạng 3/4.'}
+            </p>
+          )}
         </div>
       )}
+
+      {q.type === 'order' && <OrderInput q={q} value={value} onChange={onChange} locked={locked} />}
+      {q.type === 'match' && <MatchInput q={q} value={value} onChange={onChange} locked={locked} />}
+      {q.type === 'self' && <SelfInput q={q} value={value} onChange={onChange} locked={locked} />}
 
       {showFeedback && (
         <div className={`mt-5 rounded-2xl border-2 p-4 animate-pop ${correct ? 'border-emerald-200 bg-emerald-50' : 'border-red-200 bg-red-50'}`}>
           <p className={`font-display text-2xl font-extrabold ${correct ? 'text-emerald-600' : 'text-red-600'}`}>
-            {correct ? praiseFor(q.id) : '🤔 Chưa đúng rồi, xem cách giải nhé!'}
+            {q.type === 'self'
+              ? correct
+                ? '👍 Em tự đánh giá: làm đúng. Tốt lắm!'
+                : '💪 Em tự đánh giá: chưa đúng – đọc kĩ gợi ý nhé!'
+              : correct
+                ? praiseFor(q.id)
+                : '🤔 Chưa đúng rồi, xem cách giải nhé!'}
           </p>
-          {!correct && (
+          {!correct && q.type !== 'self' && (
             <p className="mt-1 text-slate-700">
               Em trả lời: <b>{userAnswerText(q, value)}</b> · Đáp án đúng: <b className="text-emerald-700">{correctAnswerText(q)}</b>
             </p>

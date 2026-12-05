@@ -3,25 +3,29 @@ import { useState } from 'react';
 import { useLearner } from '../lib/account';
 import { isMuted, playTest, setMuted } from '../lib/sound';
 import type { DataSource } from '../lib/storage';
+import { SUBJECT_LIST } from '../subjects';
+import type { Subject } from '../types';
 
 export type Tab = 'topics' | 'formulas' | 'exams' | 'stats' | 'rank';
 
 interface Props {
   tab: Tab;
   onTab: (t: Tab) => void;
+  subject: Subject;
+  onSubject: (s: Subject) => void;
   showNav: boolean;
   dataSource: DataSource;
 }
 
 const TABS: { id: Tab; label: string; short: string; emoji: string; active: string }[] = [
-  { id: 'exams', label: 'Làm đề 40 phút', short: 'Làm đề', emoji: '⏱️', active: 'bg-indigo-500 border-indigo-700 text-white' },
+  { id: 'exams', label: 'Làm cả đề có giờ', short: 'Làm đề', emoji: '⏱️', active: 'bg-indigo-500 border-indigo-700 text-white' },
   { id: 'topics', label: 'Học theo chủ đề', short: 'Chủ đề', emoji: '📚', active: 'bg-pink-500 border-pink-700 text-white' },
   { id: 'formulas', label: 'Sổ tay công thức', short: 'Công thức', emoji: '📐', active: 'bg-lime-500 border-lime-700 text-white' },
   { id: 'stats', label: 'Thống kê', short: 'Tiến bộ', emoji: '📊', active: 'bg-emerald-500 border-emerald-700 text-white' },
   { id: 'rank', label: 'Xếp hạng', short: 'Xếp hạng', emoji: '🏆', active: 'bg-amber-400 border-amber-600 text-white' },
 ];
 
-export default function Header({ tab, onTab, showNav, dataSource }: Props) {
+export default function Header({ tab, onTab, subject, onSubject, showNav, dataSource }: Props) {
   const { child, stars, loggedIn, openAccount } = useLearner();
   const [muted, setMutedState] = useState(isMuted);
   const toggleSound = () => {
@@ -41,7 +45,7 @@ export default function Header({ tab, onTab, showNav, dataSource }: Props) {
           </span>
           <div className="min-w-0 leading-tight">
             <p className="whitespace-nowrap font-display text-lg font-extrabold leading-none text-slate-800 sm:text-2xl">
-              Chuyên Toán <span className="text-pink-500">lớp 5</span>
+              {subject === 'toan' ? 'Chuyên Toán' : 'Tiếng Việt'} <span className={subject === 'toan' ? 'text-pink-500' : 'text-sky-500'}>lớp 5</span>
             </p>
             <p className="mt-1 truncate text-xs text-slate-500">
               {child ? `Đang học: ${child.nickname} · Lớp ${child.className}` : 'Học ngay – không cần đăng nhập'}
@@ -86,8 +90,26 @@ export default function Header({ tab, onTab, showNav, dataSource }: Props) {
         </div>
 
         {showNav && (
+          <div className="flex w-full items-center gap-1.5 rounded-2xl bg-slate-100 p-1 sm:w-auto" role="tablist" aria-label="Chọn môn học">
+            {SUBJECT_LIST.map((s) => (
+              <button
+                key={s.id}
+                role="tab"
+                aria-selected={subject === s.id}
+                onClick={() => onSubject(s.id)}
+                className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl border-b-4 px-3 py-1.5 font-display text-base font-bold transition sm:flex-none ${
+                  subject === s.id ? s.active : 'border-transparent text-slate-500 hover:bg-white'
+                }`}
+              >
+                <span aria-hidden>{s.emoji}</span> {s.name}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {showNav && (
           <nav className="flex w-full gap-1.5 sm:gap-2 lg:ml-auto lg:w-auto">
-            {TABS.map(({ id, label, short, emoji, active }) => (
+            {TABS.filter((t) => subject === 'toan' || t.id !== 'formulas').map(({ id, label, short, emoji, active }) => (
               <button
                 key={id}
                 onClick={() => onTab(id)}

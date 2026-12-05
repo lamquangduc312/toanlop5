@@ -1,6 +1,8 @@
 import { ChevronLeft, ChevronRight, Send, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { buildAttempt } from '../lib/grading';
+import { buildAttempt, isAnswered } from '../lib/grading';
+import { subjectOfTopic } from '../mockData';
+import { SUBJECTS } from '../subjects';
 import type { Attempt, QuizSession } from '../types';
 import QuestionCard from './QuestionCard';
 import Timer from './Timer';
@@ -58,7 +60,8 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
   }, []);
 
   const q = session.questions[index];
-  const answeredCount = session.questions.filter((x) => (answers[x.id] ?? '').trim() !== '').length;
+  const answeredCount = session.questions.filter((x) => isAnswered(x, answers[x.id])).length;
+  const submitHint = SUBJECTS[subjectOfTopic(session.questions[0]?.topicId ?? 'tinh-toan')].submitHint;
   const unanswered = session.questions.length - answeredCount;
 
   return (
@@ -81,7 +84,7 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
 
       <div className="flex flex-wrap gap-2">
         {session.questions.map((x, i) => {
-          const done = (answers[x.id] ?? '').trim() !== '';
+          const done = isAnswered(x, answers[x.id]);
           return (
             <button
               key={x.id}
@@ -134,8 +137,8 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
             <p className="mt-2 text-slate-600">
               {confirm === 'submit'
                 ? unanswered > 0
-                  ? `Em còn ${unanswered} câu chưa làm. Em đã dò lại đơn vị và dấu phẩy chưa?`
-                  : 'Em đã làm hết các câu. Dò lại đơn vị và dấu phẩy rồi nộp nhé!'
+                  ? `Em còn ${unanswered} câu chưa làm. ${submitHint}`
+                  : `Em đã làm hết các câu. ${submitHint}`
                 : 'Bài làm sẽ không được chấm và không được lưu.'}
             </p>
             <div className="mt-5 flex justify-center gap-3">

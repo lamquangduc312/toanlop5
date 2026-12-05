@@ -1,14 +1,15 @@
 import { BookOpen, ChevronDown, Play, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
-import { LEARNING_PATH, TOPICS } from '../mockData';
+import { pathOf, TOPICS, type LearningPart } from '../mockData';
 import { practiceSize, questionsOfTopic } from '../lib/session';
 import { DAILY_ROUND_GOAL } from '../lib/stars';
 import { MIN_SAMPLE } from '../lib/stats';
-import type { Stats, Topic, TopicId, TopicLevel, TopicStat } from '../types';
+import type { Stats, Subject, Topic, TopicId, TopicLevel, TopicStat } from '../types';
 import { useLearner } from '../lib/account';
 import ProgressBar from './ProgressBar';
 
 interface Props {
+  subject: Subject;
   stats: Stats;
   /** Số lượt luyện đã làm hôm nay */
   roundsDone: number;
@@ -37,8 +38,8 @@ const SUGGEST_REASON: Record<TopicLevel, string> = {
 };
 
 /** Gợi ý tối đa 3 chủ đề: chủ đề yếu → đang luyện dở (chưa đủ câu) → chưa học (theo thứ tự lộ trình) → chủ đề khá */
-function suggestTopics(stats: Stats): { topic: Topic; level: TopicLevel }[] {
-  const leaves = LEARNING_PATH.flatMap((s) => s.topics).filter((id) => !PARENT_IDS.has(id));
+function suggestTopics(stats: Stats, parts: LearningPart[]): { topic: Topic; level: TopicLevel }[] {
+  const leaves = parts.flatMap((s) => s.topics).filter((id) => !PARENT_IDS.has(id));
   const levelOf = (id: TopicId) => stats.topicStats.find((s) => s.topicId === id)?.level ?? 'none';
   const pick = (level: TopicLevel) => leaves.filter((id) => levelOf(id) === level);
   return [...pick('weak'), ...pick('few'), ...pick('none'), ...pick('ok')]
@@ -120,12 +121,13 @@ function TopicCard({ topic, label, stat, onStart }: { topic: Topic; label: strin
   );
 }
 
-export default function TopicList({ stats, roundsDone, onStart, onReview, onOpenFormulas }: Props) {
+export default function TopicList({ subject, stats, roundsDone, onStart, onReview, onOpenFormulas }: Props) {
   // Chỉ đếm các dạng thật (không tính thẻ "tổng hợp")
   const leafStats = stats.topicStats.filter((s) => !PARENT_IDS.has(s.topicId));
   const goodCount = leafStats.filter((s) => s.level === 'good').length;
   const statOf = (id: TopicId) => stats.topicStats.find((s) => s.topicId === id);
-  const suggestions = suggestTopics(stats);
+  const parts = pathOf(subject);
+  const suggestions = suggestTopics(stats, parts);
   const [collapsed, setCollapsed] = useState<string[]>(loadCollapsed);
   const toggle = (id: string) => {
     const next = collapsed.includes(id) ? collapsed.filter((x) => x !== id) : [...collapsed, id];
@@ -146,7 +148,9 @@ export default function TopicList({ stats, roundsDone, onStart, onReview, onOpen
         </span>
         <h1 className="pr-20 text-3xl font-extrabold text-slate-800 sm:text-4xl">Chào {name}! 👋</h1>
         <p className="mt-1 max-w-xl pr-16 text-slate-600">
-          Học lần lượt từ Phần 1 đến Phần 5. Mỗi lượt ngắn 5 câu (Lời văn 3 câu), làm câu nào chấm câu đó. Cố gắng làm đủ {DAILY_ROUND_GOAL} lượt mỗi
+          {subject === 'toan'
+            ? `Học lần lượt từ Phần 1 đến Phần ${parts.length}. Mỗi lượt ngắn 5 câu (Lời văn 3 câu), làm câu nào chấm câu đó.`
+            : `Tiếng Việt: Đọc hiểu → Luyện từ và câu → Viết. Mỗi lượt 5 câu (Viết đoạn văn 3 câu), làm câu nào chấm câu đó.`} Cố gắng làm đủ {DAILY_ROUND_GOAL} lượt mỗi
           ngày nhé!
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -205,7 +209,7 @@ export default function TopicList({ stats, roundsDone, onStart, onReview, onOpen
         </div>
       </div>
 
-      {LEARNING_PATH.map((part, pi) => {
+      {parts.map((part, pi) => {
         const topics = part.topics.map((id) => TOPICS.find((t) => t.id === id)!);
         const leaves = topics.filter((t) => !PARENT_IDS.has(t.id));
         const good = leaves.filter((t) => statOf(t.id)?.level === 'good').length;

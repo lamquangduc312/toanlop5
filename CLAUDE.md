@@ -27,6 +27,15 @@ Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:
 6. `npm.cmd run sync -- "Thêm đề <tên>"` → đợi ~60 s, xác nhận link live có đề mới.
 7. Báo cáo ngắn bằng tiếng Việt: số câu thêm theo chủ đề, câu bị bỏ + lý do, lỗi đáp án gốc đã sửa, mã commit.
 
+## Nhiều môn: Toán + Tiếng Việt
+- Nút chọn môn ở Header (`src/subjects.ts`: tên, thời gian đề – Toán 40 phút, Tiếng Việt 30 phút, mẹo). Môn đang chọn lưu localStorage.
+- Mỗi chủ đề / đề có `subject` (không ghi = Toán). `TOPICS`, `QUESTIONS`, `EXAMS`, `LEARNING_PATH` trong `mockData.ts` gộp cả hai môn; lọc bằng `topicsOf(subject)`, `pathOf(subject)`, `examSubject(exam)`.
+- Thống kê tách theo môn: `computeStats(attempts, subject)` – môn của bài làm suy ra từ câu đầu tiên (`attemptSubject`). Sao, xếp hạng, lượt trong ngày tính CHUNG mọi môn. Tab "Công thức" chỉ có ở Toán.
+- **Tiếng Việt**: `src/tiengViet.ts` (7 chủ đề, lộ trình 3 phần) + dữ liệu `src/tv/*.ts` (mỗi file một nhóm đề: `passages` bài đọc, `questions`, `exams`). Factory trong `src/tv/bank.ts`: `DH` đọc hiểu (dh), `DNG` đồng nghĩa (dng), `DAN` đa nghĩa (dan), `TL` từ loại & đại từ (tl), `GN` gạch ngang (gn), `DP` điệp từ (dp), `VD` viết đoạn văn (vd); dạng `mc / tf / input / order / match / self`; `pas('<mã bài đọc>', câu)` gắn bài đọc.
+- TV `mc` ≥ 3 phương án được XÁO cố định theo mã câu (`mixOptions`) → trong hướng dẫn giải KHÔNG nhắc chữ cái A/B/C/D, nhắc theo nội dung.
+- Câu `self` (tự viết, tự chấm) chỉ dùng khi luyện; trong đề có giờ thay bằng câu `mc` tương đương (`npm run check` chặn `self` trong đề).
+- Thêm đề TV mới: tạo `src/tv/<nhóm>.ts` theo mẫu `de14-17.ts`, thêm vào `SETS` trong `tiengViet.ts`; mã đề `dai-kim-tv-<n>` hoặc tên khác không dấu. Đề gốc không có đáp án → tự giải, ghi "(Đã sửa đề: …)" khi đề in lỗi.
+
 ## Đăng nhập, hồ sơ bé, sao, xếp hạng
 - Không bắt buộc đăng nhập: khách học bình thường, bài lưu localStorage (không có `ownerUid`); khi đăng nhập có banner chuyển bài vào hồ sơ bé.
 - Phụ huynh đăng nhập Google (Firebase Auth, popup → fallback redirect; Zalo/Facebook bị Google chặn → hướng dẫn mở Chrome/Safari).

@@ -1,17 +1,19 @@
 import { Loader2, RefreshCw, RotateCcw } from 'lucide-react';
 import { useMemo } from 'react';
-import { LEARNING_PATH, TOPICS } from '../mockData';
+import { pathOf, TOPICS } from '../mockData';
+import { SUBJECTS } from '../subjects';
 import { formatDuration, formatScore } from '../lib/grading';
-import type { Attempt, Stats, TopicId } from '../types';
+import type { Attempt, Stats, Subject, TopicId } from '../types';
 import { useLearner } from '../lib/account';
 import { weeklyProgress } from '../lib/progress';
-import { MIN_SAMPLE } from '../lib/stats';
+import { attemptSubject, MIN_SAMPLE } from '../lib/stats';
 import MistakeStats from './MistakeStats';
 import WeeklyProgress from './WeeklyProgress';
 import ProgressBar from './ProgressBar';
 import { LEVEL_BADGE } from './TopicList';
 
 interface Props {
+  subject: Subject;
   stats: Stats;
   attempts: Attempt[];
   loading: boolean;
@@ -21,7 +23,7 @@ interface Props {
   onPracticeQuestions: (questionIds: string[], title: string) => void;
 }
 
-const MODE_LABEL: Record<Attempt['mode'], string> = { topic: '📚 Chủ đề', exam: '⏱️ Đề 40 phút', review: '🔁 Ôn câu sai' };
+const MODE_LABEL: Record<Attempt['mode'], string> = { topic: '📚 Chủ đề', exam: '⏱️ Làm đề', review: '🔁 Ôn câu sai' };
 
 function StatCard({ emoji, label, value, cls }: { emoji: string; label: string; value: string; cls: string }) {
   return (
@@ -35,16 +37,20 @@ function StatCard({ emoji, label, value, cls }: { emoji: string; label: string; 
   );
 }
 
-export default function StatsDashboard({ stats, attempts, loading, onRefresh, onPracticeTopic, onReview, onPracticeQuestions }: Props) {
+export default function StatsDashboard({ subject, stats, attempts: allAttempts, loading, onRefresh, onPracticeTopic, onReview, onPracticeQuestions }: Props) {
   const { name } = useLearner();
-  const weeks = useMemo(() => weeklyProgress(attempts), [attempts]);
+  // Chỉ xét bài làm của môn đang chọn
+  const attempts = useMemo(() => allAttempts.filter((a) => attemptSubject(a) === subject), [allAttempts, subject]);
+  const weeks = useMemo(() => weeklyProgress(attempts, subject), [attempts, subject]);
+  const parts = pathOf(subject);
+  const info = SUBJECTS[subject];
   return (
     <section className="space-y-6">
       <div className="card relative overflow-hidden bg-gradient-to-br from-emerald-100 via-teal-50 to-sky-100 p-6">
         <span className="pointer-events-none absolute right-4 top-4 text-6xl leading-none animate-floaty sm:right-6 sm:top-5 sm:text-7xl" aria-hidden>
           📈
         </span>
-        <h1 className="pr-20 text-3xl font-extrabold text-slate-800 sm:text-4xl">{name === 'bạn' ? 'Bạn' : name} tiến bộ thế nào?</h1>
+        <h1 className="pr-20 text-3xl font-extrabold text-slate-800 sm:text-4xl">{name === 'bạn' ? 'Bạn' : name} tiến bộ thế nào? <span className="whitespace-nowrap">{info.emoji} {info.name}</span></h1>
         <p className="mt-1 max-w-xl pr-16 text-slate-600">Tỉ lệ đúng tính trên 30 câu gần nhất của mỗi chủ đề, nên khi em tiến bộ thì con số sẽ tăng theo.</p>
         <button onClick={onRefresh} disabled={loading} className="btn btn-white mt-3 px-3 py-1.5 text-base">
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Tải lại
@@ -53,7 +59,7 @@ export default function StatsDashboard({ stats, attempts, loading, onRefresh, on
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard emoji="🔥" label="Lượt làm bài" value={String(stats.totalAttempts)} cls="border-orange-200 bg-orange-50" />
-        <StatCard emoji="📝" label="Đề 40 phút đã làm" value={String(stats.examAttempts)} cls="border-indigo-200 bg-indigo-50" />
+        <StatCard emoji="📝" label={`Đề ${info.examMin} phút đã làm`} value={String(stats.examAttempts)} cls="border-indigo-200 bg-indigo-50" />
         <StatCard emoji="📊" label="Điểm TB các đề" value={stats.avgExamScore != null ? formatScore(stats.avgExamScore) : '–'} cls="border-sky-200 bg-sky-50" />
         <StatCard emoji="🏆" label="Điểm đề cao nhất" value={stats.bestExamScore != null ? formatScore(stats.bestExamScore) : '–'} cls="border-amber-200 bg-amber-50" />
       </div>
@@ -86,15 +92,15 @@ export default function StatsDashboard({ stats, attempts, loading, onRefresh, on
         </div>
       )}
 
-      <MistakeStats stats={stats} onPractice={onPracticeQuestions} />
+      {subject === 'toan' && <MistakeStats stats={stats} onPractice={onPracticeQuestions} />}
 
-      <WeeklyProgress weeks={weeks} />
+      <WeeklyProgress weeks={weeks} parts={parts} examMin={info.examMin} />
 
       <div className="card p-5">
         <h2 className="text-2xl font-bold text-slate-800">🧭 Mức độ thành thạo theo chủ đề</h2>
         <p className="mb-4 text-sm text-slate-500">Mỗi chủ đề cần làm ít nhất {MIN_SAMPLE} câu mới được xếp mức (trước đó ghi “Đang luyện”).</p>
         <div className="space-y-6">
-          {LEARNING_PATH.map((part, pi) => (
+          {parts.map((part, pi) => (
             <div key={part.id} className="space-y-4">
               <h3 className="font-display text-lg font-bold text-orange-600">
                 Phần {pi + 1} · {part.emoji} {part.title}

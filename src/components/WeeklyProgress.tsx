@@ -1,4 +1,4 @@
-import { LEARNING_PATH } from '../mockData';
+import type { LearningPart } from '../mockData';
 import { formatScore } from '../lib/grading';
 import type { WeekRow } from '../lib/progress';
 
@@ -12,7 +12,7 @@ function cellClass(acc: number) {
 /** Ô ít câu (< 5) – con số chưa chắc chắn, làm mờ */
 const FEW = 5;
 
-export default function WeeklyProgress({ weeks }: { weeks: WeekRow[] }) {
+export default function WeeklyProgress({ weeks, parts, examMin }: { weeks: WeekRow[]; parts: LearningPart[]; examMin: number }) {
   const examWeeks = weeks.filter((w) => w.examAvg !== null);
 
   return (
@@ -22,9 +22,9 @@ export default function WeeklyProgress({ weeks }: { weeks: WeekRow[] }) {
         <p className="py-6 text-center text-slate-500">Làm bài vài tuần là biểu đồ sẽ hiện ra ở đây nhé! 🌱</p>
       ) : (
         <>
-          <h3 className="mt-4 font-display text-lg font-bold text-slate-700">Điểm trung bình đề 40 phút</h3>
+          <h3 className="mt-4 font-display text-lg font-bold text-slate-700">Điểm trung bình đề {examMin} phút</h3>
           {examWeeks.length === 0 ? (
-            <p className="mt-1 text-sm text-slate-500">Chưa làm đề 40 phút nào – sang tab Làm đề để có điểm theo tuần.</p>
+            <p className="mt-1 text-sm text-slate-500">Chưa làm đề {examMin} phút nào – sang tab Làm đề để có điểm theo tuần.</p>
           ) : (
             <div className="mt-2 overflow-x-auto">
               <div className="relative flex h-48 min-w-max items-end gap-3 border-b border-slate-200 px-1 pt-6" role="img" aria-label="Biểu đồ điểm đề trung bình theo tuần">
@@ -76,7 +76,7 @@ export default function WeeklyProgress({ weeks }: { weeks: WeekRow[] }) {
                 </tr>
               </thead>
               <tbody>
-                {LEARNING_PATH.map((part, pi) => (
+                {parts.map((part, pi) => (
                   <tr key={part.id}>
                     <td className="whitespace-nowrap px-2 py-1 font-medium text-slate-700">
                       {part.emoji} {pi + 1}. {part.title}

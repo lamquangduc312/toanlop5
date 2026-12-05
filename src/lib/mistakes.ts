@@ -56,7 +56,8 @@ function optionNumber(opt: string): number | null {
 }
 
 function expectedNumber(q: Question): number | null {
-  return q.type === 'mc' ? optionNumber(q.options[q.answer] ?? '') : parseVnNumber(q.answers[0] ?? '');
+  if (q.type === 'mc') return optionNumber(q.options[q.answer] ?? '');
+  return q.type === 'input' ? parseVnNumber(q.answers[0] ?? '') : null;
 }
 
 function givenNumber(q: Question, userAnswer: string): number | null {
@@ -83,6 +84,8 @@ function oneDigitOff(a: number, b: number): boolean {
 
 export function detectMistake(q: Question, userAnswer: string): MistakeId | null {
   if (!userAnswer?.trim()) return null;
+  // Chỉ nhận dạng lỗi cho câu trắc nghiệm / điền số (các dạng sắp xếp, nối cột, tự luận bỏ qua)
+  if (q.type !== 'mc' && q.type !== 'input') return null;
 
   // 1. Nhãn gắn tay
   if (q.mistakes) {

@@ -1,5 +1,5 @@
-import { QUESTION_MAP, TOPICS } from '../mockData';
-import type { Attempt, MistakeId, Stats, TopicLevel, TopicStat } from '../types';
+import { QUESTION_MAP, subjectOfTopic, TOPICS, topicsOf } from '../mockData';
+import type { Attempt, MistakeId, Stats, Subject, TopicLevel, TopicStat } from '../types';
 import { detectMistake } from './mistakes';
 
 /** Chủ đề con → chủ đề cha; chủ đề cũ 'loi-van' cũng là cha của chính nó */
@@ -21,7 +21,16 @@ function levelOf(accuracy: number | null, count: number): TopicLevel {
   return 'good';
 }
 
-export function computeStats(attempts: Attempt[]): Stats {
+/** Môn của một bài làm: theo chủ đề của câu đầu tiên (bài cũ không có câu → Toán) */
+export function attemptSubject(at: Attempt): Subject {
+  const r = at.results?.[0];
+  if (!r) return 'toan';
+  return subjectOfTopic(QUESTION_MAP[r.questionId]?.topicId ?? r.topicId);
+}
+
+/** Thống kê của một môn: chỉ xét các bài làm và chủ đề của môn đó */
+export function computeStats(allAttempts: Attempt[], subject: Subject = 'toan'): Stats {
+  const attempts = allAttempts.filter((a) => attemptSubject(a) === subject);
   const chronological = [...attempts].sort((a, b) => a.createdAt - b.createdAt);
 
   const latestByQuestion = new Map<string, boolean>();
@@ -54,7 +63,7 @@ export function computeStats(attempts: Attempt[]): Stats {
     }
   }
 
-  const topicStats: TopicStat[] = TOPICS.map((t) => {
+  const topicStats: TopicStat[] = topicsOf(subject).map((t) => {
     const recent = (topicHistory[t.id] ?? []).slice(-RECENT_WINDOW);
     const correct = recent.filter(Boolean).length;
     const accuracy = recent.length ? correct / recent.length : null;

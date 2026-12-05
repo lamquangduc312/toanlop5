@@ -24,6 +24,8 @@ Loại: đề trường   (hoặc: đề luyện sách)
 Làm theo kịch bản docs/THEM-DE-MOI.md
 ```
 
+**Đề Tiếng Việt**: chép vào `E:\HA NGAN\Toan_Lop5\Tieng_Viet\` và ghi thêm dòng `Môn: Tiếng Việt`. Đề sẽ hiện khi bấm nút **📖 Tiếng Việt** ở đầu trang.
+
 Muốn thêm câu vào ngân hàng **mà không tạo đề riêng** (ví dụ đề cương cô giao), viết:
 `Chỉ thêm câu hỏi vào các chủ đề, không tạo đề mới.`
 

@@ -25,7 +25,8 @@ import {
 import { computeStars, DAILY_ROUND_GOAL } from './lib/stars';
 import { computeStats } from './lib/stats';
 import { countGuestAttempts, importGuestAttempts, loadAttempts, saveAttempt, type DataSource, type Owner } from './lib/storage';
-import type { Attempt, QuizSession, SaveState, TopicId } from './types';
+import { loadSubject, saveSubject, SUBJECTS } from './subjects';
+import type { Attempt, QuizSession, SaveState, Subject, TopicId } from './types';
 
 type Screen =
   | { kind: 'home' }
@@ -43,6 +44,7 @@ export default function App() {
   const account = useAccount();
   const { user, child, ready, replaceChild } = account;
   const [tab, setTab] = useState<Tab>('exams');
+  const [subject, setSubjectState] = useState<Subject>(loadSubject);
   const [screen, setScreen] = useState<Screen>({ kind: 'home' });
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [dataSource, setDataSource] = useState<DataSource>('guest');
@@ -101,7 +103,7 @@ export default function App() {
     if (ready && user && account.children.length === 0) setPanelOpen(true);
   }, [ready, user, account.children.length]);
 
-  const stats = useMemo(() => computeStats(attempts), [attempts]);
+  const stats = useMemo(() => computeStats(attempts, subject), [attempts, subject]);
   const stars = useMemo(() => computeStars(attempts), [attempts]);
 
   const learner: LearnerInfo = useMemo(
@@ -124,6 +126,14 @@ export default function App() {
   const startTopic = (topicId: TopicId) => start(buildTopicSession(topicId, stats.needReviewIds, recentQuestionIds(attemptsRef.current)));
   const startReview = () => start(buildReviewSession(stats.needReviewIds));
   const startDaiKimReview = () => start(buildDaiKimReviewSession(stats.needReviewIds));
+
+  const changeSubject = (s: Subject) => {
+    setSubjectState(s);
+    saveSubject(s);
+    // Sổ tay công thức chỉ có ở môn Toán
+    if (s !== 'toan' && tab === 'formulas') setTab('topics');
+    setScreen({ kind: 'home' });
+  };
 
   const goHome = (nextTab?: Tab) => {
     if (nextTab) setTab(nextTab);
@@ -173,14 +183,22 @@ export default function App() {
     if (session.mode === 'topic') return startTopic(session.refId as TopicId);
     if (session.refId === DAI_KIM_REVIEW_ID) return startDaiKimReview();
     if (session.mode === 'review') return startReview();
-    if (session.refId === 'random') return start(buildRandomExamSession());
+    if (session.refId === 'random') return start(buildRandomExamSession('toan'));
+    if (session.refId.startsWith('random-')) return start(buildRandomExamSession(session.refId.slice(7) as Subject));
     start(buildExamSession(session.refId));
   };
 
   return (
     <LearnerContext.Provider value={learner}>
       <div className="min-h-screen">
-        <Header tab={tab} onTab={(t) => goHome(t)} showNav={screen.kind === 'home'} dataSource={dataSource} />
+        <Header
+          tab={tab}
+          onTab={(t) => goHome(t)}
+          subject={subject}
+          onSubject={changeSubject}
+          showNav={screen.kind === 'home'}
+          dataSource={dataSource}
+        />
 
         <main className="mx-auto max-w-5xl px-4 py-6">
           {screen.kind === 'home' && owner && guestCount > 0 && !importHidden && (
@@ -201,24 +219,27 @@ export default function App() {
           )}
 
           {screen.kind === 'home' && tab === 'topics' && <TopicList
+              subject={subject}
               stats={stats}
               roundsDone={roundsToday(attempts)}
               onStart={startTopic}
               onReview={startReview}
               onOpenFormulas={() => goHome('formulas')}
             />}
-          {screen.kind === 'home' && tab === 'formulas' && <FormulaBook onPractice={startTopic} />}
+          {screen.kind === 'home' && tab === 'formulas' && subject === 'toan' && <FormulaBook onPractice={startTopic} />}
           {screen.kind === 'home' && tab === 'exams' && (
             <ExamList
+              subject={subject}
               stats={stats}
               onStart={(id) => start(buildExamSession(id))}
-              onStartRandom={() => start(buildRandomExamSession())}
+              onStartRandom={() => start(buildRandomExamSession(subject))}
               onStartTopic={startTopic}
               onReviewDaiKim={startDaiKimReview}
             />
           )}
           {screen.kind === 'home' && tab === 'stats' && (
             <StatsDashboard
+              subject={subject}
               stats={stats}
               attempts={attempts}
               loading={loading}
@@ -261,7 +282,7 @@ export default function App() {
         </main>
 
         <footer className="pb-8 text-center text-sm text-slate-400">
-          📚 Câu hỏi tổng hợp từ các đề kiểm tra Toán 5 và bài ôn tập theo buổi · Chúc các bạn học thật vui và thi thật tốt! 💖
+          📚 Câu hỏi tổng hợp từ các đề kiểm tra {SUBJECTS[subject].name} lớp 5 và bài ôn tập theo buổi · Chúc các bạn học thật vui và thi thật tốt! 💖
         </footer>
 
         {panelOpen && <AccountPanel account={account} onClose={() => setPanelOpen(false)} />}

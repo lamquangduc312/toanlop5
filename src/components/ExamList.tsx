@@ -1,10 +1,12 @@
 import { Play, RotateCcw } from 'lucide-react';
-import { EXAM_DURATION_MIN, EXAMS, QUESTION_MAP, TOPICS } from '../mockData';
+import { examSubject, EXAMS, QUESTION_MAP, TOPICS } from '../mockData';
+import { SUBJECTS } from '../subjects';
 import { formatScore } from '../lib/grading';
-import { daiKimWrongIds, isDaiKimExam, RANDOM_EXAM_SIZE, RANDOM_EXAM_TOPICS } from '../lib/session';
-import type { Exam, Stats, TopicId } from '../types';
+import { daiKimExamsOf, daiKimWrongIds, isDaiKimExam, RANDOM_EXAM_PER_TOPIC_COUNT, randomExamSize } from '../lib/session';
+import type { Exam, Stats, Subject, TopicId } from '../types';
 
 interface Props {
+  subject: Subject;
   stats: Stats;
   onStart: (examId: string) => void;
   onStartRandom: () => void;
@@ -77,9 +79,9 @@ function ExamCard({ exam, index, summary, onStart }: { exam: Exam; index: number
 }
 
 /** Câu sai trong đề Đại Kim, gom theo chuyên đề → nút luyện đúng chuyên đề đó */
-function DaiKimMistakes({ stats, onStartTopic, onReviewDaiKim }: Pick<Props, 'stats' | 'onStartTopic' | 'onReviewDaiKim'>) {
+function DaiKimMistakes({ subject, stats, onStartTopic, onReviewDaiKim }: Pick<Props, 'subject' | 'stats' | 'onStartTopic' | 'onReviewDaiKim'>) {
   const wrong = daiKimWrongIds(stats.needReviewIds);
-  const done = EXAMS.filter(isDaiKimExam).filter((e) => stats.examSummary[e.id]).length;
+  const done = daiKimExamsOf(subject).filter((e) => stats.examSummary[e.id]).length;
   if (done === 0 && wrong.length === 0) {
     return (
       <p className="rounded-2xl border-2 border-dashed border-amber-300 bg-white/70 p-3 text-sm text-slate-600">
@@ -155,11 +157,14 @@ function ExamGroupBlock({
   );
 }
 
-export default function ExamList({ stats, onStart, onStartRandom, onStartTopic, onReviewDaiKim }: Props) {
-  const daiKimExams = EXAMS.filter((e) => examGroup(e) === 'daikim');
-  const bookExams = EXAMS.filter((e) => examGroup(e) === 'book');
-  const reviewExams = EXAMS.filter((e) => examGroup(e) === 'review');
-  const schoolExams = EXAMS.filter((e) => examGroup(e) === 'school');
+export default function ExamList({ subject, stats, onStart, onStartRandom, onStartTopic, onReviewDaiKim }: Props) {
+  const info = SUBJECTS[subject];
+  const exams = EXAMS.filter((e) => examSubject(e) === subject);
+  const daiKimExams = exams.filter((e) => examGroup(e) === 'daikim');
+  const bookExams = exams.filter((e) => examGroup(e) === 'book');
+  const reviewExams = exams.filter((e) => examGroup(e) === 'review');
+  const schoolExams = exams.filter((e) => examGroup(e) === 'school');
+  const randomSize = randomExamSize(subject);
 
   return (
     <section className="space-y-6">
@@ -167,12 +172,14 @@ export default function ExamList({ stats, onStart, onStartRandom, onStartTopic, 
         <span className="pointer-events-none absolute right-4 top-4 text-6xl leading-none animate-floaty sm:right-6 sm:top-5 sm:text-7xl" aria-hidden>
           ⏰
         </span>
-        <h1 className="pr-20 text-3xl font-extrabold text-slate-800 sm:text-4xl">Làm cả đề – {EXAM_DURATION_MIN} phút</h1>
+        <h1 className="pr-20 text-3xl font-extrabold text-slate-800 sm:text-4xl">Làm cả đề {info.name} – {info.examMin} phút</h1>
         <p className="mt-1 max-w-xl pr-16 text-slate-600">Như thi thật nhé! Đồng hồ đếm ngược, hết giờ tự nộp bài, điểm chấm theo thang 10.</p>
         <div className="mt-3 flex flex-wrap gap-2 text-sm">
-          <span className="chip bg-white px-3 py-1 text-sm text-indigo-600">🧘 Đọc kĩ đề</span>
-          <span className="chip bg-white px-3 py-1 text-sm text-indigo-600">🔁 Đổi cùng đơn vị</span>
-          <span className="chip bg-white px-3 py-1 text-sm text-indigo-600">🔍 Dò lại dấu phẩy</span>
+          {info.examTips.map((tip) => (
+            <span key={tip} className="chip bg-white px-3 py-1 text-sm text-indigo-600">
+              {tip}
+            </span>
+          ))}
         </div>
       </div>
 
@@ -180,10 +187,10 @@ export default function ExamList({ stats, onStart, onStartRandom, onStartTopic, 
         <div className="space-y-3 rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-50 to-orange-50 p-4 sm:p-5">
           <div>
             <p className="font-display text-sm font-bold uppercase tracking-wider text-amber-700">⭐ Ưu tiên ôn thi cuối kì I</p>
-            <h2 className="text-2xl font-bold text-slate-800">Đề luyện cuối học kì I – TH Đại Kim</h2>
-            <p className="text-sm text-slate-600">Đề cô giao trên lớp – mỗi đề {EXAM_DURATION_MIN} phút như thi thật. Câu sai được lưu lại để luyện tiếp theo chuyên đề.</p>
+            <h2 className="text-2xl font-bold text-slate-800">Đề luyện cuối học kì I {info.name} – TH Đại Kim</h2>
+            <p className="text-sm text-slate-600">Đề cô giao trên lớp – mỗi đề {info.examMin} phút như thi thật. Câu sai được lưu lại để luyện tiếp theo chuyên đề.</p>
           </div>
-          <DaiKimMistakes stats={stats} onStartTopic={onStartTopic} onReviewDaiKim={onReviewDaiKim} />
+          <DaiKimMistakes subject={subject} stats={stats} onStartTopic={onStartTopic} onReviewDaiKim={onReviewDaiKim} />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {daiKimExams.map((exam) => (
               <ExamCard key={exam.id} exam={exam} index={4} summary={stats.examSummary[exam.id]} onStart={() => onStart(exam.id)} />
@@ -192,6 +199,7 @@ export default function ExamList({ stats, onStart, onStartRandom, onStartTopic, 
         </div>
       )}
 
+      {randomSize > 0 && (
       <button
         onClick={onStartRandom}
         className="flex w-full items-center gap-4 rounded-3xl border-b-[6px] border-pink-700 bg-gradient-to-r from-pink-500 via-fuchsia-500 to-orange-400 p-5 text-left text-white shadow-lg transition hover:brightness-105 active:translate-y-1 active:border-b-2"
@@ -200,13 +208,14 @@ export default function ExamList({ stats, onStart, onStartRandom, onStartTopic, 
           🎲
         </span>
         <div className="flex-1">
-          <p className="font-display text-2xl font-extrabold leading-tight">Đề ngẫu nhiên tổng hợp</p>
+          <p className="font-display text-2xl font-extrabold leading-tight">Đề ngẫu nhiên {subject === 'toan' ? 'tổng hợp' : info.name}</p>
           <p className="text-sm text-white/90">
-            {RANDOM_EXAM_SIZE} câu – mỗi chủ đề {RANDOM_EXAM_SIZE / RANDOM_EXAM_TOPICS.length} câu. Mỗi lần bấm là một đề mới!
+            {randomSize} câu – mỗi chủ đề {RANDOM_EXAM_PER_TOPIC_COUNT} câu. Mỗi lần bấm là một đề mới!
           </p>
         </div>
         <Play className="h-8 w-8 shrink-0 fill-current" />
       </button>
+      )}
 
       <ExamGroupBlock
         step={1}

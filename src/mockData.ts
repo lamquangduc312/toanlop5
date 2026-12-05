@@ -9,7 +9,8 @@
  *  - Các lỗi in sai trong đáp án gốc đã được sửa (đánh dấu "đã sửa đáp án").
  *  - Số thập phân dùng dấu phẩy theo cách viết của Việt Nam.
  */
-import type { Exam, InputQuestion, MCQuestion, MistakeId, Question, Topic, TopicId } from './types';
+import { TV_EXAMS, TV_LEARNING_PATH, TV_QUESTIONS, TV_TOPICS } from './tiengViet';
+import type { Exam, InputQuestion, MCQuestion, MistakeId, Question, Subject, Topic, TopicId } from './types';
 
 export const STUDENT = {
   id: 'lam-ha-ngan-5a7',
@@ -20,7 +21,7 @@ export const STUDENT = {
 
 export const EXAM_DURATION_MIN = 40;
 
-export const TOPICS: Topic[] = [
+const TOAN_TOPICS: Topic[] = [
   {
     id: 'doc-viet-stp',
     name: 'Đọc, viết & cấu tạo số thập phân',
@@ -436,7 +437,20 @@ export const TOPICS: Topic[] = [
  * Lộ trình học: các phần theo thứ tự kiến thức, mỗi phần học từng dạng trước rồi mới "tổng hợp".
  * Mỗi chủ đề phải nằm đúng một lần (npm run check kiểm tra).
  */
-export const LEARNING_PATH: { id: string; title: string; emoji: string; description: string; topics: TopicId[] }[] = [
+export interface LearningPart {
+  id: string;
+  title: string;
+  emoji: string;
+  description: string;
+  topics: TopicId[];
+  /** Môn học (không ghi = Toán) */
+  subject?: Subject;
+}
+
+/** Mọi chủ đề của mọi môn (Toán trước, Tiếng Việt sau) */
+export const TOPICS: Topic[] = [...TOAN_TOPICS, ...TV_TOPICS];
+
+const TOAN_LEARNING_PATH: LearningPart[] = [
   {
     id: 'so-thap-phan',
     title: 'Số thập phân',
@@ -473,6 +487,28 @@ export const LEARNING_PATH: { id: string; title: string; emoji: string; descript
     topics: ['tam-giac', 'ti-so-dien-tich', 'hinh-thang', 'hinh-tron', 'hinh-ghep', 'hinh-khoi', 'hinh-hoc'],
   },
 ];
+
+/** Lộ trình học của mọi môn – lọc theo môn bằng pathOf(subject) */
+export const LEARNING_PATH: LearningPart[] = [...TOAN_LEARNING_PATH, ...TV_LEARNING_PATH];
+
+// ---------- Môn học ----------
+const TOPIC_SUBJECT = new Map<TopicId, Subject>(TOPICS.map((t) => [t.id, t.subject ?? 'toan']));
+
+export function subjectOfTopic(id: TopicId): Subject {
+  return TOPIC_SUBJECT.get(id) ?? 'toan';
+}
+
+export function topicsOf(subject: Subject): Topic[] {
+  return TOPICS.filter((t) => (t.subject ?? 'toan') === subject);
+}
+
+export function pathOf(subject: Subject): LearningPart[] {
+  return LEARNING_PATH.filter((p) => (p.subject ?? 'toan') === subject);
+}
+
+export function examSubject(exam: Exam): Subject {
+  return exam.subject ?? 'toan';
+}
 
 /** Chủ đề gốc (chủ đề con trả về chủ đề cha) */
 export function rootTopic(id: TopicId): TopicId {
@@ -547,7 +583,7 @@ const fig = <T extends Question>(figure: string, q: T): T => ({ ...q, figure });
 
 const CMP = ['>', '<', '='];
 
-export const QUESTIONS: Question[] = [
+const TOAN_QUESTIONS: Question[] = [
   // ======================= ĐỌC, VIẾT & CẤU TẠO SỐ THẬP PHÂN =======================
   DV.mc('dv1', 'Số thập phân 5,009 đọc là:', ['Năm phẩy chín', 'Năm phẩy không không chín', 'Năm phẩy không chín', 'Năm phẩy không không không chín'], 1,
     'Phần thập phân là 009 → đọc “không không chín”.\nVậy 5,009 đọc là: năm phẩy không không chín.', 'Đề 1 – KNTT'),
@@ -1659,6 +1695,9 @@ export const QUESTIONS: Question[] = [
  * Khoá ngoài: mã câu; khoá trong: chỉ số phương án (trắc nghiệm) hoặc giá trị bé nhập (điền số).
  * Lỗi "quên chia 2", "sai dấu phẩy", "nhầm bán kính", "sai một chữ số" được nhận dạng tự động – không cần ghi ở đây.
  */
+/** Ngân hàng câu hỏi của mọi môn */
+export const QUESTIONS: Question[] = [...TOAN_QUESTIONS, ...TV_QUESTIONS];
+
 export const MISTAKE_TAGS: Record<string, Record<string, MistakeId>> = {
   dt35: { '1': 'cong-thuc' }, // 21 = 15 + 6 (cộng thay vì nhân)
   lv35: { '0': 'chia-2', '1': 'cong-thuc', '3': 'cong-thuc' },
@@ -1693,7 +1732,7 @@ const exam = (id: string, title: string, source: string, questionIds: string[]):
   questionIds,
 });
 
-export const EXAMS: Exam[] = [
+const TOAN_EXAMS: Exam[] = [
   // ===== Đề luyện cuối kì I – TH Đại Kim (ưu tiên ôn tập, 40 phút) =====
   exam('dai-kim-1', 'Đại Kim – Đề luyện CK1 số 1', 'Đề luyện cuối kì I – TH Đại Kim',
     ['ps18', 'lt21', 'dv22', 'hh59', 'hh60', 'dd25', 'hh61', 'hh62', 'dv23', 'dt39', 'tt76', 'tt77', 'tt78', 'tt79', 'tt80', 'dt40', 'tt81', 'dd26', 'lv77', 'lv78', 'tt82', 'hh63']),
@@ -1756,3 +1795,6 @@ export const EXAMS: Exam[] = [
   exam('chuyen-de-hinh-hoc', 'Chuyên đề: Hình học (tam giác, hình thang, hình tròn)', 'Chuyên đề ôn tập (Hình học)',
     ['hh19', 'hh23', 'hh24', 'hh26', 'hh29', 'hh32', 'hh33', 'hh39', 'hh41', 'hh47', 'hh48', 'hh51', 'hh53', 'hh55', 'hh56', 'hh58']),
 ];
+
+/** Đề của mọi môn – lọc theo môn bằng examSubject(exam) */
+export const EXAMS: Exam[] = [...TOAN_EXAMS, ...TV_EXAMS];

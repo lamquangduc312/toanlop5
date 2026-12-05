@@ -1,11 +1,10 @@
 /**
  * Tiến bộ theo tuần (tuần bắt đầu thứ Hai): điểm đề trung bình và tỉ lệ đúng của từng phần trong lộ trình.
  */
-import { LEARNING_PATH, QUESTION_MAP } from '../mockData';
-import type { Attempt, TopicId } from '../types';
+import { pathOf, QUESTION_MAP } from '../mockData';
+import type { Attempt, Subject, TopicId } from '../types';
 import { weekKey } from './stars';
 
-const PART_OF = new Map<TopicId, number>(LEARNING_PATH.flatMap((part, i) => part.topics.map((t) => [t, i] as const)));
 
 export interface WeekRow {
   key: string;
@@ -25,15 +24,17 @@ function mondayLabel(ts: number): string {
 }
 
 /** Các tuần có làm bài gần nhất (tối đa `weeks` tuần), xếp từ cũ đến mới */
-export function weeklyProgress(attempts: Attempt[], weeks = 8): WeekRow[] {
+export function weeklyProgress(attempts: Attempt[], subject: Subject = 'toan', weeks = 8): WeekRow[] {
+  const path = pathOf(subject);
+  const PART_OF = new Map<TopicId, number>(path.flatMap((part, i) => part.topics.map((t) => [t, i] as const)));
   const map = new Map<string, { label: string; exams: number[]; correct: number[]; total: number[] }>();
   for (const at of attempts) {
     const key = weekKey(at.createdAt);
     const w = map.get(key) ?? {
       label: mondayLabel(at.createdAt),
       exams: [] as number[],
-      correct: Array<number>(LEARNING_PATH.length).fill(0),
-      total: Array<number>(LEARNING_PATH.length).fill(0),
+      correct: Array<number>(path.length).fill(0),
+      total: Array<number>(path.length).fill(0),
     };
     if (at.mode === 'exam') w.exams.push(at.score10);
     for (const r of at.results ?? []) {

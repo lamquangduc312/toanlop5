@@ -3,7 +3,8 @@
  * Chạy bằng:  npm run check   (tự động chạy trong npm run sync)
  */
 import { FIGURES } from '../figures';
-import { EXAMS, LEARNING_PATH, MISTAKE_TAGS, QUESTIONS, TOPICS } from '../mockData';
+import { EXAMS, LEARNING_PATH, MISTAKE_TAGS, QUESTION_MAP, QUESTIONS, TOPICS } from '../mockData';
+import { PASSAGES } from '../tiengViet';
 import { MISTAKES, mistakeCoverage } from './mistakes';
 import type { TopicId } from '../types';
 import { isCorrect } from './grading';
@@ -32,6 +33,14 @@ export const ID_PREFIX: Record<TopicId, string> = {
   'hinh-tron': 'hh',
   'hinh-ghep': 'hh',
   'hinh-khoi': 'hk',
+  // Tiếng Việt
+  'tv-doc-hieu': 'dh',
+  'tv-dong-nghia': 'dng',
+  'tv-da-nghia': 'dan',
+  'tv-tu-loai': 'tl',
+  'tv-gach-ngang': 'gn',
+  'tv-diep-tu': 'dp',
+  'tv-doan-van': 'vd',
 };
 
 export interface ValidationReport {
@@ -64,12 +73,21 @@ export function validateData(): ValidationReport {
     if (!q.source.trim()) warnings.push(`${where}: thiếu nguồn đề.`);
     if (q.points != null && !(q.points > 0)) errors.push(`${where}: điểm phải lớn hơn 0.`);
     if (q.figure != null && !FIGURES[q.figure]) errors.push(`${where}: không có hình "${q.figure}" trong src/figures.ts.`);
+    if (q.passage != null && !PASSAGES[q.passage]) errors.push(`${where}: không có bài đọc "${q.passage}".`);
 
     if (q.type === 'mc') {
       if (q.options.length < 2) errors.push(`${where}: trắc nghiệm cần ít nhất 2 phương án.`);
       if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length)
         errors.push(`${where}: đáp án đúng phải là 0 (A) đến ${q.options.length - 1} (${String.fromCharCode(64 + q.options.length)}).`);
       if (new Set(q.options.map((o) => o.trim())).size !== q.options.length) warnings.push(`${where}: có 2 phương án giống hệt nhau.`);
+    } else if (q.type === 'order') {
+      if (q.items.length < 2) errors.push(`${where}: câu sắp xếp cần ít nhất 2 thẻ.`);
+      if (new Set(q.items).size !== q.items.length) errors.push(`${where}: các thẻ sắp xếp phải khác nhau.`);
+    } else if (q.type === 'match') {
+      if (q.pairs.length < 2) errors.push(`${where}: câu nối cột cần ít nhất 2 cặp.`);
+      if (new Set(q.pairs.map((p) => p[0])).size !== q.pairs.length) errors.push(`${where}: vế trái của câu nối cột phải khác nhau.`);
+    } else if (q.type === 'self') {
+      if (!q.sampleAnswer.trim()) errors.push(`${where}: thiếu đáp án mẫu.`);
     } else {
       if (q.answers.length === 0 || q.answers.some((a) => !a.trim())) errors.push(`${where}: thiếu đáp án.`);
       else if (!isCorrect(q, q.answers[0])) errors.push(`${where}: đáp án "${q.answers[0]}" không tự chấm đúng được – kiểm tra cách viết.`);
@@ -112,6 +130,8 @@ export function validateData(): ValidationReport {
     if (missing.length) errors.push(`${where}: không tìm thấy câu ${missing.join(', ')}.`);
     const dup = e.questionIds.filter((id, i) => e.questionIds.indexOf(id) !== i);
     if (dup.length) errors.push(`${where}: câu bị lặp trong đề: ${[...new Set(dup)].join(', ')}.`);
+    const selfIds = e.questionIds.filter((id) => QUESTION_MAP[id]?.type === 'self');
+    if (selfIds.length) errors.push(`${where}: câu tự luận tự chấm không được đưa vào đề có giờ: ${selfIds.join(', ')}.`);
     if (e.questionIds.length < 6 || e.questionIds.length > 25)
       warnings.push(`${where}: có ${e.questionIds.length} câu (đề 40 phút thường 10 – 18 câu).`);
   }

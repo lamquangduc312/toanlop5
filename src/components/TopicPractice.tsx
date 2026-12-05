@@ -1,7 +1,7 @@
 import { ArrowRight, CheckCheck, ChevronLeft, Flag } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { TOPICS } from '../mockData';
-import { buildAttempt, isCorrect } from '../lib/grading';
+import { buildAttempt, isAnswered, isCorrect } from '../lib/grading';
 import type { Attempt, QuizSession } from '../types';
 import ProgressBar from './ProgressBar';
 import QuestionCard from './QuestionCard';
@@ -35,7 +35,7 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
   };
 
   const check = () => {
-    if (!value.trim()) return;
+    if (!isAnswered(q, value)) return;
     setChecked((c) => ({ ...c, [q.id]: true }));
   };
 
@@ -86,7 +86,7 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
 
       <div className="flex justify-end">
         {!isChecked ? (
-          <button onClick={check} disabled={!value.trim()} className="btn btn-pink px-8 py-3 text-xl">
+          <button onClick={check} disabled={!isAnswered(q, value)} className="btn btn-pink px-8 py-3 text-xl">
             <CheckCheck className="h-6 w-6" /> Kiểm tra
           </button>
         ) : (

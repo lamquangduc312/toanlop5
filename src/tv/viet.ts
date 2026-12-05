@@ -1,0 +1,74 @@
+/**
+ * Viết đoạn văn – từ tài liệu "Buổi 22: Ôn tập cuối kì 1 (Đoạn văn)".
+ * Dàn ý lấy theo tài liệu; đoạn văn mẫu do người soạn viết lại để bé tham khảo.
+ */
+import { DH, pas, VD, type TvSet } from './bank';
+
+const SRC = 'Buổi 22 – Ôn tập HK I (Đoạn văn)';
+
+export const VIET: TvSet = {
+  passages: {
+    'hoa-cuc-trang': {
+      title: 'Sự tích hoa cúc trắng',
+      author: 'Phỏng theo Truyện cổ tích Nhật Bản',
+      text: `Ngày xưa, có một gia đình nghèo gồm hai mẹ con sống nương tựa vào nhau, cuộc sống của họ bình yên trong một ngôi nhà nhỏ. Người mẹ hằng ngày tần tảo làm lụng nuôi con. Người con thì cũng hiếu thảo, biết vâng lời mẹ và chăm chỉ học hành. Một ngày kia, người mẹ bỗng lâm bệnh nặng, mặc dù người con rất thương mẹ, chạy chữa biết bao thầy lang giỏi trong vùng cũng không chữa khỏi cho mẹ. Em buồn lắm, ngày ngày đều cầu phúc cho mẹ. Thương mẹ, người con quyết tâm đi tìm thầy nơi khác về chữa bệnh. Người con đi mãi, qua bao nhiêu làng mạc, núi sông, ăn đói mặc rách vẫn không nản lòng.
+Đến một hôm, khi đi ngang qua một ngôi chùa, em xin nhà sư trụ trì được vào thắp hương cầu phúc cho mẹ. Lời cầu xin của em khiến trời nghe cũng phải nhỏ lệ, đất nghe cũng cúi mình. Lời cầu xin đó đến tai Đức Phật từ bi, Người cảm thương tấm lòng hiếu thảo đó của em nên đã tự mình hóa thân thành một nhà sư. Nhà sư đi ngang qua chùa và tặng em một bông hoa trắng rồi nói:
+– Bông hoa này là biểu tượng của sự sống, là bông hoa chứa đựng niềm hi vọng, là ước mơ của loài người, là thần dược để chữa bệnh cho mẹ con, con hãy mang nó về chăm sóc. Nhưng phải nhớ rằng, cứ mỗi năm sẽ có một cánh hoa rụng đi và bông hoa có bao nhiêu cánh thì mẹ con chỉ sống được bấy nhiêu năm. Nói rồi nhà sư biến mất.
+Em nhận bông hoa, cảm tạ Đức Phật, lòng em rất đỗi vui mừng. Nhưng khi đếm những cánh hoa, lòng em bỗng buồn trở lại khi biết rằng bông hoa chỉ có năm cánh, nghĩa là mẹ em chỉ sống được thêm với em có năm năm nữa. Thương mẹ quá, em nghĩ ra một cách, em liền liều xé nhỏ những cánh hoa ra thành nhiều cánh nhỏ, nhiều đến khi không còn đếm được bông hoa có bao nhiêu cánh nữa. Nhờ đó mà mẹ em đã khỏi bệnh và sống rất lâu bên người con hiếu thảo của mình. Bông hoa trắng với vô số cánh nhỏ đó đã trở thành biểu tượng của sự sống, là ước mơ trường tồn, là sự hiếu thảo của người con đối với mẹ, là khát vọng chữa lành mọi bệnh tật cho mẹ của người con. Ngày nay, bông hoa đó được người đời gọi là hoa cúc trắng.`,
+    },
+  },
+
+  questions: [
+    // ----- Dàn ý đoạn văn nêu tình cảm, cảm xúc về một câu chuyện -----
+    VD.order('vd1', 'Sắp xếp các ý sau thành dàn ý đúng của ĐOẠN VĂN NÊU TÌNH CẢM, CẢM XÚC VỀ MỘT CÂU CHUYỆN.',
+      ['Giới thiệu tên câu chuyện, tên tác giả và ấn tượng chung của em.', 'Kể tóm tắt những sự việc chính của câu chuyện.', 'Nêu những điều em thích ở câu chuyện (nhân vật, cách xây dựng tình huống…).', 'Thể hiện tình cảm, cảm xúc, suy nghĩ của em về nhân vật và câu chuyện.', 'Khẳng định giá trị của câu chuyện, nhấn mạnh cảm xúc của em.'],
+      'Mở đoạn: giới thiệu + ấn tượng chung.\nThân đoạn: tóm tắt → điều em thích → cảm xúc, suy nghĩ (bài học).\nKết đoạn: khẳng định giá trị, nhấn mạnh cảm xúc.', SRC, 1),
+    VD.mc('vd2', 'Khi viết đoạn văn nêu cảm xúc về một câu chuyện, phần MỞ ĐOẠN cần có những gì?',
+      ['Tên câu chuyện, tên tác giả và ấn tượng chung của em về câu chuyện.', 'Kể lại toàn bộ câu chuyện thật chi tiết.', 'Bài học em rút ra và lời hứa của em.', 'Tả ngoại hình của tất cả các nhân vật.'],
+      0, 'Mở đoạn ngắn gọn: giới thiệu câu chuyện (tên, tác giả) và ấn tượng chung (rất thích, nhớ mãi, ấn tượng sâu sắc…).', SRC),
+    VD.mc('vd3', 'Ở phần thân đoạn của đoạn văn nêu cảm xúc về câu chuyện, khi kể tóm tắt em nên làm thế nào?',
+      ['Chỉ kể những sự việc chính.', 'Chép lại nguyên văn câu chuyện.', 'Kể thật nhiều chi tiết phụ.', 'Không cần nhắc đến nội dung câu chuyện.'],
+      0, 'Đoạn văn cảm xúc chủ yếu nói CẢM NGHĨ của em, nên phần kể chỉ cần tóm tắt các sự việc chính.', SRC),
+
+    // ----- Dàn ý đoạn văn giới thiệu nhân vật -----
+    VD.match('vd4', 'Nối mỗi phần của ĐOẠN VĂN GIỚI THIỆU NHÂN VẬT với nội dung phù hợp.',
+      [['Mở đoạn', 'Giới thiệu nhân vật, tên tác phẩm và nhận xét chung về nhân vật'], ['Thân đoạn', 'Hoàn cảnh, ngoại hình và 2 phẩm chất của nhân vật, kèm dẫn chứng'], ['Kết đoạn', 'Cảm xúc của em về nhân vật và liên hệ bản thân']],
+      'Mở: nhân vật + tác phẩm + nhận xét chung.\nThân: hoàn cảnh, ngoại hình; phẩm chất 1, phẩm chất 2 (kèm hành động làm dẫn chứng); ý nghĩa nhân vật.\nKết: cảm xúc + liên hệ bản thân (noi gương…).', SRC, 1),
+    VD.mc('vd5', 'Câu nào phù hợp làm câu MỞ ĐOẠN cho đoạn văn giới thiệu nhân vật?',
+      ['Tôi đã đọc câu chuyện “Thánh Gióng” có nhân vật Thánh Gióng là nhân vật tôi rất ngưỡng mộ.', 'Thánh Gióng cưỡi ngựa sắt bay về trời.', 'Em sẽ noi gương nhân vật để hoàn thiện bản thân mỗi ngày.', 'Giặc Ân đại bại, đất nước sạch bóng quân thù.'],
+      0, 'Câu mở đoạn giới thiệu NHÂN VẬT + TÁC PHẨM + nhận xét chung (rất ngưỡng mộ). Các câu kể việc Gióng làm là chi tiết của thân đoạn; câu “noi gương” là câu kết đoạn.', SRC),
+    VD.mc('vd6', 'Khi nêu một phẩm chất của nhân vật trong đoạn văn giới thiệu nhân vật, em cần kèm theo điều gì?',
+      ['Dẫn chứng là hành động, lời nói của nhân vật trong truyện.', 'Tên của người viết truyện.', 'Số trang của câu chuyện trong sách.', 'Cảm xúc của các nhân vật khác.'],
+      0, 'Mẫu câu: "Thông qua hành động …, em thấy nhân vật là người có phẩm chất …". Phẩm chất phải có dẫn chứng thì người đọc mới tin.', SRC),
+    VD.mc('vd7', 'Câu nào là câu KẾT ĐOẠN có liên hệ bản thân trong đoạn văn giới thiệu nhân vật?',
+      ['Em sẽ noi gương nhân vật để có thể hoàn thiện bản thân mình mỗi ngày.', 'Nhân vật chính trong câu chuyện là Thánh Gióng.', 'Lên ba tuổi mà cậu vẫn chưa biết nói, biết cười.', 'Gióng nhổ bụi tre ven đường đánh tiếp.'],
+      0, 'Kết đoạn: nêu cảm xúc và LIÊN HỆ BẢN THÂN (em mong có người bạn như…, em sẽ noi gương…).', SRC),
+    VD.mc('vd8', 'Đọc câu: “Điều khiến tôi càng kính phục hơn là sau chiến thắng, Gióng không nhận thưởng, không cầu danh lợi.”\nCâu này cho thấy phẩm chất nào của Thánh Gióng?',
+      ['Không màng danh lợi.', 'Ham chơi, lười biếng.', 'Sợ hãi trước kẻ thù.', 'Thích được khen thưởng.'],
+      0, 'Hành động "không nhận thưởng, không cầu danh lợi" là dẫn chứng cho phẩm chất cao đẹp: không màng danh lợi.', SRC),
+
+    // ----- Thực hành với "Sự tích hoa cúc trắng" -----
+    pas('hoa-cuc-trang', DH.mc('dh113', 'Vì sao người con lại xé nhỏ những cánh hoa ra thành nhiều cánh?',
+      ['Vì mỗi cánh hoa là một năm mẹ được sống, em muốn mẹ sống thật lâu.', 'Vì em muốn bông hoa đẹp hơn.', 'Vì nhà sư dặn em phải xé cánh hoa.', 'Vì em muốn chia cánh hoa cho mọi người.'],
+      0, 'Nhà sư dặn: bông hoa có bao nhiêu cánh thì mẹ sống được bấy nhiêu năm. Bông hoa chỉ có 5 cánh, nên em xé nhỏ cánh hoa để mẹ sống lâu hơn.', SRC)),
+    pas('hoa-cuc-trang', DH.mc('dh114', 'Câu chuyện “Sự tích hoa cúc trắng” ca ngợi điều gì?',
+      ['Lòng hiếu thảo, tình yêu thương mẹ sâu sắc của người con.', 'Tài chữa bệnh của các thầy lang.', 'Vẻ đẹp của ngôi chùa.', 'Sự giàu có của gia đình hai mẹ con.'],
+      0, 'Hoa cúc trắng là "sự hiếu thảo của người con đối với mẹ". Người con vượt bao gian khổ, nghĩ ra cách xé cánh hoa để cứu mẹ.', SRC)),
+    pas('hoa-cuc-trang', VD.order('vd9', 'Sắp xếp các câu sau thành đoạn văn nêu cảm xúc về câu chuyện “Sự tích hoa cúc trắng”.',
+      ['Em rất yêu thích câu chuyện cổ tích “Sự tích hoa cúc trắng”.', 'Câu chuyện kể về một người con hiếu thảo đã vượt bao gian khổ đi tìm thuốc chữa bệnh cho mẹ.', 'Em xúc động nhất ở chi tiết người con xé nhỏ những cánh hoa để mẹ được sống lâu hơn.', 'Câu chuyện giúp em hiểu lòng hiếu thảo là tình cảm vô cùng đáng quý.', 'Em tự nhủ sẽ luôn ngoan ngoãn, chăm học để bố mẹ vui lòng.'],
+      'Thứ tự theo dàn ý: giới thiệu + ấn tượng → tóm tắt → chi tiết em thích, cảm xúc → bài học → liên hệ bản thân.', SRC, 1)),
+    pas('hoa-cuc-trang', VD.self('vd10', 'Viết đoạn văn (khoảng 8 – 10 câu) nêu tình cảm, cảm xúc của em về câu chuyện “Sự tích hoa cúc trắng”.',
+      'Trong những câu chuyện cổ tích em đã đọc, em nhớ mãi “Sự tích hoa cúc trắng”. Truyện kể về hai mẹ con nghèo sống nương tựa vào nhau. Khi mẹ ốm nặng, người con đã đi khắp nơi tìm thầy thuốc, dù đói rét vẫn không nản lòng. Cảm động trước tấm lòng ấy, Đức Phật hoá thành nhà sư, tặng em bông hoa trắng năm cánh và dặn mỗi cánh là một năm mẹ được sống. Em thích nhất chi tiết người con xé nhỏ từng cánh hoa đến khi không đếm được nữa. Chi tiết ấy cho thấy em bé vừa thương mẹ vô cùng, vừa thông minh, nhanh trí. Đọc đến đây, em thấy thật xúc động và cảm phục bạn nhỏ trong truyện. Câu chuyện giúp em hiểu rằng lòng hiếu thảo là điều quý giá nhất. Em tự nhủ sẽ luôn yêu thương, vâng lời và chăm sóc bố mẹ khi bố mẹ mệt.',
+      'Tự chấm theo dàn ý:\n☐ Mở đoạn: tên truyện + ấn tượng chung.\n☐ Tóm tắt sự việc chính (ngắn gọn).\n☐ Chi tiết em thích nhất + vì sao.\n☐ Cảm xúc (xúc động, cảm phục…) + bài học.\n☐ Kết đoạn: liên hệ bản thân.\n☐ Viết hoa đầu câu, dùng đúng dấu câu.\nĐủ 5/6 ý trở lên → bấm "Đúng / đủ ý".', SRC, 2)),
+
+    // ----- Luyện viết -----
+    VD.self('vd11', 'Viết đoạn văn (khoảng 8 – 10 câu) giới thiệu một nhân vật trong một câu chuyện em đã đọc (ví dụ: Thánh Gióng, Mạc Đĩnh Chi, cậu bé Bét-tô-ven…).',
+      'Tôi rất thích đọc truyện về các danh nhân. Câu chuyện “Bông sen trong giếng ngọc” đã khiến tôi vô cùng ấn tượng với nhân vật Mạc Đĩnh Chi. Đó là một cậu bé có ngoại hình đen đủi, xấu xí và nhà rất nghèo. Thông qua việc cậu đứng ngoài lớp nghe thầy giảng, bắt đom đóm bỏ vào vỏ trứng để lấy ánh sáng học bài, tôi thấy cậu là người rất ham học và vượt khó. Hơn thế nữa, ông còn là người có ý chí, không nản lòng: khi vua chê ông xấu xí, ông đã làm bài phú “Bông sen trong giếng ngọc” để tỏ rõ tài năng của mình. Nhờ tài giỏi, ông đỗ Trạng nguyên và được vua Nguyên phong là “Lưỡng quốc Trạng nguyên”. Nhân vật Mạc Đĩnh Chi đại diện cho những người tài giỏi, có ý chí vươn lên. Tôi thực sự khâm phục ông. Tôi sẽ noi gương ông, chăm chỉ học tập để hoàn thiện bản thân mỗi ngày.',
+      'Tự chấm theo dàn ý:\n☐ Mở đoạn: tên nhân vật + tác phẩm + nhận xét chung.\n☐ Hoàn cảnh, ngoại hình.\n☐ Phẩm chất 1 + dẫn chứng (hành động).\n☐ Phẩm chất 2 + dẫn chứng.\n☐ Ý nghĩa nhân vật.\n☐ Kết đoạn: cảm xúc + liên hệ bản thân.\nĐủ 5/6 ý trở lên → bấm "Đúng / đủ ý".', SRC, 2),
+    VD.self('vd12', 'Viết đoạn văn (khoảng 8 – 10 câu) nêu tình cảm, cảm xúc của em về một câu chuyện em đã đọc trong các đề ôn tập (ví dụ: “Vết sẹo”, “Cho và nhận”, “Hãy giữ vững ước mơ”…).',
+      '“Vết sẹo” là câu chuyện để lại trong em nhiều xúc động nhất. Truyện kể về một cậu bé ngượng ngùng vì vết sẹo lớn trên má mẹ, không muốn cô giáo và các bạn gặp mẹ. Đến khi nghe mẹ kể với cô giáo, cậu mới biết vết sẹo ấy có từ lần mẹ liều mình xông vào đám cháy cứu cậu. Em thích nhất chi tiết cậu bé ùa tới ôm chầm lấy mẹ, nước mắt lưng tròng. Chi tiết ấy cho thấy cậu đã hiểu và vô cùng biết ơn mẹ. Em rất cảm động trước đức hi sinh thầm lặng của người mẹ. Câu chuyện giúp em hiểu không nên đánh giá ai qua vẻ bề ngoài. Em càng thêm yêu mẹ của mình. Em sẽ luôn ngoan ngoãn, biết ơn và yêu thương mẹ nhiều hơn.',
+      'Tự chấm theo dàn ý "nêu cảm xúc về câu chuyện":\n☐ Tên truyện + ấn tượng chung.\n☐ Tóm tắt sự việc chính.\n☐ Chi tiết / nhân vật em thích + vì sao.\n☐ Cảm xúc + bài học.\n☐ Liên hệ bản thân.\nĐủ 4/5 ý trở lên → bấm "Đúng / đủ ý".', SRC, 2),
+  ],
+
+  exams: [],
+};
