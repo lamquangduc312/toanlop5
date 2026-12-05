@@ -40,12 +40,17 @@ const SUGGEST_REASON: Record<TopicLevel, string> = {
   good: '🌟 Giỏi',
 };
 
-/** Gợi ý tối đa 3 chủ đề: chủ đề yếu → đang luyện dở (chưa đủ câu) → chưa học (theo thứ tự lộ trình) → chủ đề khá */
+/**
+ * Gợi ý tối đa 3 chủ đề: chủ đề yếu → đang luyện dở (chưa đủ câu) → chưa học (theo thứ tự lộ trình) → chủ đề khá.
+ * Chủ đề ngoài phạm vi kiểm tra cuối kì I (`outOfScope`) xếp sau tất cả chủ đề trong phạm vi.
+ */
 function suggestTopics(stats: Stats, parts: LearningPart[]): { topic: Topic; level: TopicLevel }[] {
   const leaves = parts.flatMap((s) => s.topics).filter((id) => !PARENT_IDS.has(id));
   const levelOf = (id: TopicId) => stats.topicStats.find((s) => s.topicId === id)?.level ?? 'none';
-  const pick = (level: TopicLevel) => leaves.filter((id) => levelOf(id) === level);
-  return [...pick('weak'), ...pick('few'), ...pick('none'), ...pick('ok')]
+  const outOf = (id: TopicId) => Boolean(TOPICS.find((t) => t.id === id)?.outOfScope);
+  const pick = (level: TopicLevel, out: boolean) => leaves.filter((id) => levelOf(id) === level && outOf(id) === out);
+  const order = (out: boolean) => [...pick('weak', out), ...pick('few', out), ...pick('none', out), ...pick('ok', out)];
+  return [...order(false), ...order(true)]
     .slice(0, 3)
     .map((id) => ({ topic: TOPICS.find((t) => t.id === id)!, level: levelOf(id) }));
 }
@@ -89,6 +94,7 @@ function TopicCard({
         </span>
         <div className="min-w-0 flex-1">
           <p className={`font-display text-sm font-bold uppercase tracking-wider ${topic.text}`}>{label}</p>
+          {topic.outOfScope && <span className="chip mt-1 bg-slate-200 text-slate-600">📌 Ngoài phạm vi KT cuối kì I</span>}
           <h2 className="text-xl font-bold leading-snug text-slate-800">{topic.name.replace(/^(Hình học|Lời văn): /, '')}</h2>
         </div>
         <span className={`chip shrink-0 ${badge.cls}`}>{badge.label}</span>

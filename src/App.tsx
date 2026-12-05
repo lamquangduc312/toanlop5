@@ -17,6 +17,8 @@ import {
   buildDaiKimReviewSession,
   buildExamSession,
   buildFixSession,
+  buildMockCk1Session,
+  MOCK_CK1_ID,
   examWrongIds,
   FIX_PREFIX,
   DAI_KIM_REVIEW_ID,
@@ -213,6 +215,7 @@ export default function App() {
     if (session.refId === WARMUP_ID) return start(buildWarmupSession());
     if (session.mode === 'review') return startReview();
     if (session.refId === 'random') return start(buildRandomExamSession('toan'));
+    if (session.refId === MOCK_CK1_ID) return start(buildMockCk1Session());
     if (session.refId.startsWith('random-')) return start(buildRandomExamSession(session.refId.slice(7) as Subject));
     start(buildExamSession(session.refId));
   };
@@ -263,6 +266,7 @@ export default function App() {
               stats={stats}
               onStart={(id) => start(buildExamSession(id))}
               onStartRandom={() => start(buildRandomExamSession(subject))}
+              onStartMock={() => start(buildMockCk1Session())}
               onStartTopic={startTopic}
               onReviewDaiKim={startDaiKimReview}
               onFixExam={startExamFix}

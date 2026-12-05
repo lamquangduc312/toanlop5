@@ -5,6 +5,7 @@ import { formatDuration, formatScore } from '../lib/grading';
 import { useLearner } from '../lib/account';
 import { playDailyGoal, playResultSound } from '../lib/sound';
 import { isQualifiedRound } from '../lib/stars';
+import { attemptSubject } from '../lib/stats';
 import type { RoundInfo } from '../App';
 import type { Attempt, SaveState, TopicId } from '../types';
 import ProgressBar from './ProgressBar';
@@ -38,6 +39,8 @@ let playedFor: number | undefined;
 
 export default function ResultView({ attempt, saveState, starsGained, round, onRetry, onFixWrong, isFix, onHome, onPracticeTopic }: Props) {
   const wrongCount = attempt.total - attempt.correctCount;
+  // Bài kiểm tra Toán ở trường ghi điểm số nguyên (không ghi điểm thập phân) → hiện thêm điểm làm tròn
+  const schoolScore = attempt.mode === 'exam' && attemptSubject(attempt) === 'toan' && !Number.isInteger(attempt.score10) ? Math.round(attempt.score10) : null;
   const { name, loggedIn, child, openAccount } = useLearner();
   const [filter, setFilter] = useState<'all' | 'wrong'>('wrong');
   const c = cheer(attempt.score10, name === 'bạn' ? 'Bạn' : name);
@@ -75,6 +78,9 @@ export default function ResultView({ attempt, saveState, starsGained, round, onR
             {formatScore(attempt.score10)}
             <span className="text-3xl opacity-80">/10</span>
           </p>
+          {schoolScore != null && (
+            <span className="mb-1 rounded-2xl bg-white/25 px-3 py-1.5 font-display text-xl font-bold">≈ {schoolScore} điểm (làm tròn như ở trường)</span>
+          )}
           <div className="pb-1 text-sm font-medium">
             <p>
               ✅ Đúng {attempt.correctCount}/{attempt.total} câu · {formatScore(attempt.earned)}/{formatScore(attempt.maxPoints)} điểm

@@ -14,10 +14,11 @@ Người dùng là phụ huynh, giao tiếp bằng **tiếng Việt**.
 Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:
 
 1. **Đọc file đề** (thường trong `E:\HA NGAN\Toan_Lop5\De_moi\`). `.docx`: giải nén `word/document.xml` (phân số/công thức thường là ảnh hoặc OMML → suy ra từ lời giải, ghi "Theo dạng…" nếu phải tự dựng số liệu). `.doc`: chuyển bằng Word COM. Đọc TOÀN BỘ, kể cả đáp án.
-2. **Xếp chủ đề** cho từng câu (22 chủ đề trong `TOPICS`: 1–7 kiến thức; 8 "Lời văn – tổng hợp" + 9–15 dạng lời văn `parent: 'loi-van'`; 16 "Hình học – tổng hợp" + 17–22 dạng hình học `parent: 'hinh-hoc'` (tam giác, tỉ số diện tích, hình thang, hình tròn, hình ghép, hình hộp – lập phương). Chủ đề cha không có câu riêng). Chạy `npm.cmd run check` để lấy **mã câu tiếp theo** của mỗi chủ đề.
-3. **Viết câu hỏi** vào `QUESTIONS` trong `src/mockData.ts`, đặt trong đúng khu vực chủ đề, dùng factory `DV/SS/LT/PS/DD/DT/TT` hoặc theo dạng lời văn `LV_TH` (tổng – hiệu), `LV_TB` (trung bình cộng), `LV_TI` (tổng/hiệu – tỉ, phân số), `LV_RV` (rút về đơn vị), `LV_DS` (diện tích & thu hoạch), `LV_MB` (mua bán, còn lại), `LV_KT` (tăng – giảm kích thước); hình học `HH_TG` (tam giác), `HH_TS` (tỉ số diện tích), `HH_HT` (hình thang), `HH_TR` (hình tròn), `HH_GH` (hình ghép) – chung tiền tố `hh`; `HK` (hình hộp – lập phương, tiền tố `hk`) `.mc(...)` / `.input(...)` – mọi dạng lời văn dùng chung tiền tố `lv`:
+2. **Xếp chủ đề** cho từng câu (23 chủ đề trong `TOPICS`: 1–8 kiến thức (có "Phép tính với phân số" `phep-tinh-ps`, tiền tố `pt`, factory `PT`); 8 "Lời văn – tổng hợp" + 9–15 dạng lời văn `parent: 'loi-van'`; 16 "Hình học – tổng hợp" + 17–22 dạng hình học `parent: 'hinh-hoc'` (tam giác, tỉ số diện tích, hình thang, hình tròn, hình ghép, hình hộp – lập phương). Chủ đề cha không có câu riêng). Chạy `npm.cmd run check` để lấy **mã câu tiếp theo** của mỗi chủ đề.
+3. **Viết câu hỏi** vào `QUESTIONS` trong `src/mockData.ts`, đặt trong đúng khu vực chủ đề, dùng factory `DV/SS/LT/PS/DD/DT/TT` hoặc theo dạng lời văn `LV_TH` (tổng – hiệu), `LV_TB` (trung bình cộng), `LV_TI` (tổng/hiệu – tỉ, phân số), `LV_RV` (rút về đơn vị), `LV_DS` (diện tích & thu hoạch), `LV_MB` (mua bán, còn lại), `LV_KT` (tăng – giảm kích thước); hình học `HH_TG` (tam giác), `HH_TS` (tỉ số diện tích), `HH_HT` (hình thang), `HH_TR` (hình tròn), `HH_GH` (hình ghép) – chung tiền tố `hh`; `HK` (hình hộp – lập phương, tiền tố `hk`) `.mc(...)` / `.input(...)` / `.tf(...)` – mọi dạng lời văn dùng chung tiền tố `lv`:
    - `mc(id, prompt, options, answerIndex, explanation, source, points?)`
-   - `input(id, prompt, answers, explanation, source, unit?, points?)` – số thập phân dùng dấu phẩy.
+   - `input(id, prompt, answers, explanation, source, unit?, points?)` – số thập phân dùng dấu phẩy. Đáp án phân số so khớp CHUỖI → ghi phân số tối giản, prompt ghi "(viết phân số tối giản)", hỗn số cho thêm cách viết `1 7/12`.
+   - `tf(id, statement, isTrue, explanation, source)` – câu Đúng/Sai (đề cuối kì của Sở có dạng này), hiện 2 nút Đúng / Sai.
    - Điểm mặc định: mc 0,5 · input 1 · loi-van 2; chỉnh `points` cho khớp đề gốc nếu cần.
    - **Tự tính lại mọi đáp án**; nếu đáp án gốc sai → dùng đáp án đúng và ghi "(Đã sửa đáp án: …)" trong explanation.
    - Câu có hình vẽ: vẽ lại bằng SVG trong `src/figures.ts` (dùng các hàm `svg/poly/line/text/right/tick/cells`), rồi bọc câu `fig('<mã hình>', HH_xx.input(...))`. Chỉ bỏ câu khi hình quá phức tạp, liệt kê trong báo cáo. Kiểm tra hình: xuất SVG ra PNG (esbuild + PyMuPDF) hoặc xem trong preview.
@@ -58,6 +59,13 @@ Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:
 - Hồ sơ cũ `lam-ha-ngan-5a7` thuộc `lamquangduc312@gmail.com`: `claimLegacy()` tự tạo hồ sơ "Ngân 🐼" và gắn `ownerUid` cho bài cũ khi tài khoản này đăng nhập.
 - Sao tính lại từ toàn bộ lịch sử (`src/lib/stars.ts`), ghi `totalStars` + `weeks.wYYYY_WW` lên hồ sơ. Bảng xếp hạng dùng chỉ mục một trường tự động – không cần tạo index.
 - Quy tắc bảo mật: `firestore.rules` (dán vào Console → Firestore → Rules → Publish khi sửa).
+
+## Kiểm tra cuối kì I – Toán (hướng dẫn Sở GD&ĐT Hà Nội, CV 6950 ngày 04/12/2026)
+- Đề thật: 40 phút; trắc nghiệm 8 câu = 4 điểm (chọn đáp án, điền khuyết, Đúng/Sai); tự luận 3–4 bài = 6 điểm; điểm ghi số nguyên.
+- Phạm vi: phân số, hỗn số, số thập phân; đơn vị đo diện tích (ha, km², m²); tam giác, hình thang, đường tròn (chu vi, diện tích).
+- Chủ đề ngoài phạm vi gắn `outOfScope: true` (hiện: `doi-don-vi`, `hinh-khoi`): vẫn luyện được, có nhãn "📌 Ngoài phạm vi KT cuối kì I", xếp cuối "Gợi ý học hôm nay", không vào đề mô phỏng.
+- **Đề mô phỏng cuối kì I** (`buildMockCk1Session`, refId `mock-ck1`, nút đầu tab Làm đề – chỉ Toán): 8 trắc nghiệm × 0,5 (STP, làm tròn, phép tính phân số, phân số/hỗn số, diện tích, tính toán, hình, 1 câu Đúng/Sai) + 4 tự luận × 1,5 (tính, lời văn, hình, lời văn/diện tích); mỗi lần bấm một đề mới; sao tính như đề ngẫu nhiên.
+- Trang kết quả đề Toán có điểm lẻ → hiện thêm "≈ N điểm (làm tròn như ở trường)".
 
 ## Cấu trúc nhanh
 - `src/mockData.ts` – TOPICS, QUESTIONS, EXAMS, FOCUS_QUESTION_IDS (dạng bé hay sai → ưu tiên 3 câu/lượt luyện, 1 câu/đề ngẫu nhiên).

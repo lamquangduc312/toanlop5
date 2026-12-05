@@ -15,6 +15,7 @@ export const ID_PREFIX: Record<TopicId, string> = {
   'so-sanh-stp': 'ss',
   'lam-tron': 'lt',
   'phan-so-tp': 'ps',
+  'phep-tinh-ps': 'pt',
   'doi-don-vi': 'dd',
   'dien-tich': 'dt',
   'tinh-toan': 'tt',

@@ -130,10 +130,12 @@ export function computeStars(attempts: Attempt[], now = Date.now()): StarSummary
       if (qualified) {
         earned += 1 + at.correctCount;
         const tier = examTier(at.score10);
-        const key = at.refId === 'random' ? `random-${at.createdAt}` : at.refId;
+        // Đề ngẫu nhiên / đề mô phỏng: mỗi lần là một đề mới
+        const fresh = at.refId === 'random' || at.refId === 'mock-ck1';
+        const key = fresh ? `${at.refId}-${at.createdAt}` : at.refId;
         earned += Math.max(0, tier - (bestTier[key] ?? 0));
         bestTier[key] = Math.max(bestTier[key] ?? 0, tier);
-        if (at.refId !== 'random') examsDone.add(at.refId);
+        if (!fresh) examsDone.add(at.refId);
         if (at.score10 >= 10) perfect = true;
       }
     } else {

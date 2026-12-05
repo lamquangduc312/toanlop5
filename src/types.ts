@@ -3,6 +3,7 @@ export type TopicId =
   | 'so-sanh-stp'
   | 'lam-tron'
   | 'phan-so-tp'
+  | 'phep-tinh-ps'
   | 'doi-don-vi'
   | 'dien-tich'
   | 'tinh-toan'
@@ -56,6 +57,8 @@ export interface Topic {
   parent?: TopicId;
   /** Môn học (không ghi = Toán) */
   subject?: Subject;
+  /** Không có trong phạm vi kiểm tra cuối kì I của Sở (vẫn luyện được, xếp cuối gợi ý, không vào đề mô phỏng) */
+  outOfScope?: boolean;
 }
 
 interface BaseQuestion {

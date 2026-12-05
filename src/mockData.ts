@@ -75,6 +75,25 @@ const TOAN_TOPICS: Topic[] = [
     btn: 'bg-amber-400 border-amber-600 text-amber-950 hover:bg-amber-300',
   },
   {
+    id: 'phep-tinh-ps',
+    name: 'Phép tính với phân số',
+    description: 'Rút gọn, quy đồng, so sánh phân số; cộng, trừ, nhân, chia phân số; tìm thành phần chưa biết.',
+    tips: [
+      'Rút gọn: chia cả tử và mẫu cho cùng một số đến khi không chia được nữa (phân số tối giản): 18/24 = 3/4.',
+      'Cộng, trừ khác mẫu: QUY ĐỒNG mẫu số trước rồi cộng/trừ tử số, giữ nguyên mẫu: 1/2 + 1/3 = 3/6 + 2/6 = 5/6.',
+      'Nhân: tử × tử, mẫu × mẫu. Chia: nhân với phân số đảo ngược: 4/7 : 2/3 = 4/7 × 3/2.',
+      'Cùng tử số: phân số nào có mẫu bé hơn thì lớn hơn: 3/7 > 3/8.',
+      'Tìm phân số của một số: lấy số đó nhân với phân số: 3/5 của 35 = 35 × 3/5 = 21.',
+    ],
+    emoji: '🥧',
+    accent: 'bg-cyan-100 text-cyan-700',
+    bar: 'bg-cyan-500',
+    soft: 'bg-cyan-50',
+    border: 'border-cyan-200',
+    text: 'text-cyan-600',
+    btn: 'bg-cyan-500 border-cyan-700 text-white hover:bg-cyan-400',
+  },
+  {
     id: 'phan-so-tp',
     name: 'Phân số thập phân & hỗn số',
     description: 'Nhận biết phân số thập phân, chuyển phân số / hỗn số sang số thập phân, tỉ số.',
@@ -94,6 +113,7 @@ const TOAN_TOPICS: Topic[] = [
   {
     id: 'doi-don-vi',
     name: 'Đổi đơn vị: khối lượng, độ dài, thời gian',
+    outOfScope: true,
     description: 'Viết số đo dưới dạng số thập phân, so sánh các số đo khác đơn vị.',
     tips: [
       'Khối lượng: tấn – tạ – yến – kg gấp nhau 10 lần; 1 kg = 1 000 g; 1 tấn = 1 000 kg.',
@@ -415,6 +435,7 @@ const TOAN_TOPICS: Topic[] = [
   {
     id: 'hinh-khoi',
     parent: 'hinh-hoc',
+    outOfScope: true,
     name: 'Hình học: Hình hộp chữ nhật & hình lập phương',
     description: 'Diện tích xung quanh, toàn phần, thể tích; tổng độ dài các cạnh; hình khai triển của hình lập phương.',
     tips: [
@@ -453,10 +474,10 @@ export const TOPICS: Topic[] = [...TOAN_TOPICS, ...TV_TOPICS];
 const TOAN_LEARNING_PATH: LearningPart[] = [
   {
     id: 'so-thap-phan',
-    title: 'Số thập phân',
+    title: 'Phân số & số thập phân',
     emoji: '🔢',
-    description: 'Nền tảng: đọc – viết, so sánh, làm tròn số thập phân; phân số thập phân, hỗn số.',
-    topics: ['doc-viet-stp', 'so-sanh-stp', 'lam-tron', 'phan-so-tp'],
+    description: 'Nền tảng: phép tính với phân số; đọc – viết, so sánh, làm tròn số thập phân; phân số thập phân, hỗn số.',
+    topics: ['phep-tinh-ps', 'doc-viet-stp', 'so-sanh-stp', 'lam-tron', 'phan-so-tp'],
   },
   {
     id: 'do-luong',
@@ -532,6 +553,10 @@ function bank(topicId: TopicId) {
       source: string,
       points?: number,
     ): MCQuestion => ({ id, topicId, type: 'mc', prompt, options, answer, explanation, source, points }),
+    /** Đúng / Sai (dạng có trong đề kiểm tra cuối kì của Sở): 2 nút "Đúng" "Sai" */
+    tf: (id: string, statement: string, isTrue: boolean, explanation: string, source: string, points?: number): MCQuestion => ({
+      id, topicId, type: 'mc', prompt: `Đúng hay sai?\n${statement}`, options: ['Đúng', 'Sai'], answer: isTrue ? 0 : 1, explanation, source, points,
+    }),
     input: (
       id: string,
       prompt: string,
@@ -558,6 +583,7 @@ const DV = bank('doc-viet-stp');
 const SS = bank('so-sanh-stp');
 const LT = bank('lam-tron');
 const PS = bank('phan-so-tp');
+const PT = bank('phep-tinh-ps');
 const DD = bank('doi-don-vi');
 const DT = bank('dien-tich');
 const TT = bank('tinh-toan');
@@ -582,6 +608,9 @@ const HK = bank('hinh-khoi');
 const fig = <T extends Question>(figure: string, q: T): T => ({ ...q, figure });
 
 const CMP = ['>', '<', '='];
+
+const PT_SRC = 'Theo dạng KNTT Toán 5 – Ôn tập phân số (phạm vi KT cuối kì I, Sở GD&ĐT Hà Nội)';
+const TF_SRC = 'Dạng Đúng/Sai – cấu trúc đề KT cuối kì I (Sở GD&ĐT Hà Nội, 2026–2027)';
 
 const TOAN_QUESTIONS: Question[] = [
   // ======================= ĐỌC, VIẾT & CẤU TẠO SỐ THẬP PHÂN =======================
@@ -1688,6 +1717,98 @@ const TOAN_QUESTIONS: Question[] = [
     'Cách ghi “rộng x dài”: trang vở hình chữ nhật rộng 170 mm, dài 240 mm.', 'Đại Kim – Đề luyện CK1 số 10'),
   DT.input('dt54', 'Diện tích một trang giấy vở khổ 170x240 mm lớn hơn diện tích một trang giấy vở khổ 156x205 mm bao nhiêu mi-li-mét vuông?', '8820',
     'Khổ lớn: 170 × 240 = 40 800 (mm²)\nKhổ nhỏ: 156 × 205 = 31 980 (mm²)\nHơn: 40 800 – 31 980 = 8 820 (mm²).\n(Đề in “70x240”, đúng ra là 170x240 như đoạn văn.)', 'Đại Kim – Đề luyện CK1 số 10', 'mm²', 1),
+
+  // ======================= PHÉP TÍNH VỚI PHÂN SỐ (phạm vi kiểm tra cuối kì I – Sở GD&ĐT Hà Nội) =======================
+  PT.mc('pt1', 'Rút gọn phân số 18/24 được phân số tối giản là:', ['9/12', '3/4', '6/8', '2/3'], 1,
+    '18 và 24 cùng chia hết cho 6: 18 : 6 = 3; 24 : 6 = 4 → 18/24 = 3/4.\n9/12 và 6/8 cũng bằng 18/24 nhưng CHƯA tối giản (còn rút gọn được).', PT_SRC),
+  PT.input('pt2', 'Rút gọn phân số 45/60 thành phân số tối giản.', '3/4',
+    '45 và 60 cùng chia hết cho 15: 45 : 15 = 3; 60 : 15 = 4 → 45/60 = 3/4.\n(Có thể rút gọn dần: 45/60 = 9/12 = 3/4.)', PT_SRC),
+  PT.mc('pt3', 'Phân số nào bằng phân số 2/5?', ['4/15', '6/15', '5/2', '8/25'], 1,
+    'Nhân cả tử và mẫu của 2/5 với 3: 2/5 = (2 × 3)/(5 × 3) = 6/15.', PT_SRC),
+  PT.mc('pt4', 'Phân số nào là phân số tối giản?', ['12/16', '15/25', '7/9', '14/21'], 2,
+    '7 và 9 không cùng chia hết cho số nào lớn hơn 1 → 7/9 tối giản.\n12/16 = 3/4; 15/25 = 3/5; 14/21 = 2/3 → còn rút gọn được.', PT_SRC),
+  PT.mc('pt5', 'Quy đồng mẫu số hai phân số 2/3 và 3/4 được:', ['8/12 và 9/12', '2/12 và 3/12', '6/12 và 8/12', '8/12 và 6/12'], 0,
+    'Mẫu số chung 12.\n2/3 = (2 × 4)/(3 × 4) = 8/12; 3/4 = (3 × 3)/(4 × 3) = 9/12.', PT_SRC),
+  PT.mc('pt6', 'Điền dấu thích hợp: 5/6 … 7/9', CMP, 0,
+    'Quy đồng mẫu số 18: 5/6 = 15/18; 7/9 = 14/18.\n15/18 > 14/18 → 5/6 > 7/9.', PT_SRC),
+  PT.mc('pt7', 'Điền dấu thích hợp: 3/7 … 3/8', CMP, 0,
+    'Hai phân số cùng tử số 3: phân số nào có mẫu số BÉ hơn thì LỚN hơn.\n7 < 8 → 3/7 > 3/8.', PT_SRC),
+  PT.mc('pt8', 'Phân số lớn nhất trong các phân số 5/8; 2/3; 3/4; 7/12 là:', ['5/8', '2/3', '3/4', '7/12'], 2,
+    'Quy đồng mẫu số 24: 5/8 = 15/24; 2/3 = 16/24; 3/4 = 18/24; 7/12 = 14/24.\nLớn nhất là 18/24 = 3/4.', PT_SRC),
+  PT.mc('pt9', 'Các phân số 1/2; 2/5; 3/4 xếp theo thứ tự từ bé đến lớn là:', ['1/2; 2/5; 3/4', '2/5; 1/2; 3/4', '3/4; 1/2; 2/5', '2/5; 3/4; 1/2'], 1,
+    'Quy đồng mẫu số 20: 1/2 = 10/20; 2/5 = 8/20; 3/4 = 15/20.\n8/20 < 10/20 < 15/20 → 2/5; 1/2; 3/4.', PT_SRC),
+  PT.input('pt10', 'Tính: 2/5 + 1/5 = ? (viết phân số tối giản)', '3/5',
+    'Cùng mẫu số: cộng hai tử số, giữ nguyên mẫu số.\n2/5 + 1/5 = (2 + 1)/5 = 3/5.', PT_SRC),
+  PT.input('pt11', 'Tính: 1/2 + 1/3 = ? (viết phân số tối giản)', '5/6',
+    'Quy đồng mẫu số 6: 1/2 = 3/6; 1/3 = 2/6.\n3/6 + 2/6 = 5/6.', PT_SRC),
+  PT.input('pt12', 'Tính: 3/4 + 5/6 = ? (viết phân số tối giản)', ['19/12', '1 7/12'],
+    'Quy đồng mẫu số 12: 3/4 = 9/12; 5/6 = 10/12.\n9/12 + 10/12 = 19/12 (= 1 7/12).', PT_SRC),
+  PT.input('pt13', 'Tính: 7/8 − 1/4 = ? (viết phân số tối giản)', '5/8',
+    'Quy đồng: 1/4 = 2/8.\n7/8 − 2/8 = 5/8.', PT_SRC),
+  PT.input('pt14', 'Tính: 2 − 3/5 = ? (viết phân số tối giản)', ['7/5', '1 2/5'],
+    'Viết 2 thành phân số có mẫu 5: 2 = 10/5.\n10/5 − 3/5 = 7/5 (= 1 2/5).', PT_SRC),
+  PT.input('pt15', 'Tính: 2/3 × 4/5 = ? (viết phân số tối giản)', '8/15',
+    'Nhân tử với tử, mẫu với mẫu: (2 × 4)/(3 × 5) = 8/15.', PT_SRC),
+  PT.input('pt16', 'Tính: 3/4 × 8 = ?', '6',
+    '3/4 × 8 = (3 × 8)/4 = 24/4 = 6.', PT_SRC),
+  PT.input('pt17', 'Tính: 5/6 × 3/10 = ? (viết phân số tối giản)', '1/4',
+    '(5 × 3)/(6 × 10) = 15/60.\nRút gọn: 15/60 = 1/4 (chia cả tử và mẫu cho 15).', PT_SRC),
+  PT.input('pt18', 'Tính: 4/7 : 2/3 = ? (viết phân số tối giản)', '6/7',
+    'Chia cho một phân số = nhân với phân số đảo ngược: 4/7 : 2/3 = 4/7 × 3/2 = 12/14 = 6/7.', PT_SRC),
+  PT.input('pt19', 'Tính: 3/5 : 3 = ? (viết phân số tối giản)', '1/5',
+    '3/5 : 3 = 3/5 × 1/3 = 3/15 = 1/5.', PT_SRC),
+  PT.input('pt20', 'Tính: 6 : 3/4 = ?', '8',
+    '6 : 3/4 = 6 × 4/3 = 24/3 = 8.', PT_SRC),
+  PT.input('pt21', 'Tính giá trị biểu thức: 1/2 + 1/3 × 3/4 = ? (viết phân số tối giản)', '3/4',
+    'Nhân trước, cộng sau.\n1/3 × 3/4 = 3/12 = 1/4.\n1/2 + 1/4 = 2/4 + 1/4 = 3/4.', PT_SRC),
+  PT.input('pt22', 'Tính giá trị biểu thức: (3/4 − 1/2) : 1/4 = ?', '1',
+    'Trong ngoặc trước: 3/4 − 1/2 = 3/4 − 2/4 = 1/4.\n1/4 : 1/4 = 1.', PT_SRC),
+  PT.input('pt23', 'Tính bằng cách thuận tiện: 2/7 × 5/9 + 2/7 × 4/9 = ? (viết phân số tối giản)', '2/7',
+    'Nhân một số với một tổng: 2/7 × 5/9 + 2/7 × 4/9 = 2/7 × (5/9 + 4/9) = 2/7 × 1 = 2/7.', PT_SRC),
+  PT.input('pt24', 'Tìm x: x + 2/5 = 9/10 (viết phân số tối giản)', '1/2',
+    'Muốn tìm số hạng chưa biết, lấy tổng trừ số hạng đã biết.\nx = 9/10 − 2/5 = 9/10 − 4/10 = 5/10 = 1/2.\nThử lại: 1/2 + 2/5 = 5/10 + 4/10 = 9/10 ✓', PT_SRC),
+  PT.input('pt25', 'Tìm x: x × 2/3 = 4/9 (viết phân số tối giản)', '2/3',
+    'Muốn tìm thừa số chưa biết, lấy tích chia cho thừa số đã biết.\nx = 4/9 : 2/3 = 4/9 × 3/2 = 12/18 = 2/3.\nThử lại: 2/3 × 2/3 = 4/9 ✓', PT_SRC),
+  PT.input('pt26', 'Buổi sáng bơm được 2/5 bể nước, buổi chiều bơm thêm được 1/3 bể. Hỏi cả hai buổi bơm được mấy phần bể? (viết phân số tối giản)', '11/15',
+    'Cả hai buổi: 2/5 + 1/3 = 6/15 + 5/15 = 11/15 (bể).\nĐáp số: 11/15 bể.', PT_SRC, 'bể'),
+  PT.input('pt27', 'Lớp 5A có 35 học sinh, số học sinh nữ bằng 3/5 số học sinh cả lớp. Hỏi lớp 5A có bao nhiêu học sinh nữ?', '21',
+    'Tìm phân số của một số: lấy số đó nhân với phân số.\nSố học sinh nữ: 35 × 3/5 = 21 (học sinh).\nĐáp số: 21 học sinh nữ.', PT_SRC, 'học sinh'),
+  PT.input('pt28', 'Một tấm vải dài 3/4 m được cắt thành 3 mảnh dài bằng nhau. Hỏi mỗi mảnh dài bao nhiêu mét? (viết phân số tối giản)', '1/4',
+    'Mỗi mảnh: 3/4 : 3 = 3/4 × 1/3 = 3/12 = 1/4 (m).\nĐáp số: 1/4 m.', PT_SRC, 'm'),
+  PT.input('pt29', 'Một hình chữ nhật có chiều dài 4/5 m, chiều rộng 1/2 m. Tính diện tích hình chữ nhật đó. (viết phân số tối giản)', '2/5',
+    'Diện tích = chiều dài × chiều rộng = 4/5 × 1/2 = 4/10 = 2/5 (m²).\nĐáp số: 2/5 m².', PT_SRC, 'm²'),
+  PT.mc('pt30', 'Một người đi bộ, giờ thứ nhất đi được 2/7 quãng đường, giờ thứ hai đi được 3/7 quãng đường. Hỏi người đó còn phải đi mấy phần quãng đường nữa?', ['5/7', '1/7', '2/7', '3/7'], 2,
+    'Hai giờ đi được: 2/7 + 3/7 = 5/7 (quãng đường).\nCả quãng đường là 1 = 7/7 → còn lại: 7/7 − 5/7 = 2/7 (quãng đường).', PT_SRC),
+  PT.tf('pt31', '3/4 + 1/4 = 4/8', false,
+    'SAI. Cùng mẫu số: cộng tử số, GIỮ NGUYÊN mẫu số (không cộng mẫu).\n3/4 + 1/4 = 4/4 = 1.', PT_SRC),
+  PT.tf('pt32', '2/3 × 3/2 = 1', true,
+    'ĐÚNG. 2/3 × 3/2 = 6/6 = 1 (một phân số nhân với phân số đảo ngược của nó luôn bằng 1).', PT_SRC),
+
+  // ======================= ĐÚNG / SAI (dạng trắc nghiệm có trong đề cuối kì I của Sở) =======================
+  DV.tf('dv34', 'Số thập phân 7,05 đọc là: bảy phẩy năm.', false,
+    'SAI. Phần thập phân là 05 → đọc “không năm”: 7,05 đọc là bảy phẩy không năm. (Bảy phẩy năm là 7,5.)', TF_SRC),
+  DV.tf('dv35', 'Trong số 12,345, chữ số 4 thuộc hàng phần trăm.', true,
+    'ĐÚNG. Sau dấu phẩy: 3 ở hàng phần mười, 4 ở hàng phần trăm, 5 ở hàng phần nghìn.', TF_SRC),
+  SS.tf('ss27', '0,5 > 0,49', true,
+    'ĐÚNG. Viết thêm chữ số 0: 0,5 = 0,50. So sánh 0,50 và 0,49: hàng phần mười 5 > 4 → 0,5 > 0,49.', TF_SRC),
+  LT.tf('lt30', 'Làm tròn số 8,46 đến hàng phần mười được 8,4.', false,
+    'SAI. Xét chữ số hàng phần trăm là 6 ≥ 5 → cộng thêm 1 vào hàng phần mười: 8,46 ≈ 8,5.', TF_SRC),
+  DT.tf('dt57', '3 ha = 3 000 m²', false,
+    'SAI. 1 ha = 10 000 m² → 3 ha = 30 000 m².', TF_SRC),
+  DT.tf('dt58', '1 km² = 100 ha', true,
+    'ĐÚNG. 1 km² = 1 000 000 m²; 1 ha = 10 000 m² → 1 km² = 100 ha.', TF_SRC),
+  DT.tf('dt59', '5 m² 7 dm² = 5,7 m²', false,
+    'SAI. 1 m² = 100 dm² nên mỗi đơn vị diện tích chiếm 2 chữ số: 7 dm² = 0,07 m² → 5 m² 7 dm² = 5,07 m².', TF_SRC),
+  TT.tf('tt129', '4,5 × 0,1 = 45', false,
+    'SAI. Nhân với 0,1 → dời dấu phẩy sang TRÁI 1 chữ số: 4,5 × 0,1 = 0,45. (Nhân với 10 mới được 45.)', TF_SRC),
+  HH_TG.tf('hh98', 'Hình tam giác có độ dài đáy 6 cm, chiều cao 4 cm thì diện tích là 24 cm².', false,
+    'SAI. Diện tích tam giác = đáy × chiều cao : 2 = 6 × 4 : 2 = 12 (cm²). Quên chia 2 mới ra 24.', TF_SRC),
+  HH_HT.tf('hh99', 'Diện tích hình thang bằng tổng độ dài hai đáy nhân với chiều cao (cùng đơn vị đo) rồi chia cho 2.', true,
+    'ĐÚNG. S = (a + b) × h : 2.', TF_SRC),
+  HH_TR.tf('hh100', 'Hình tròn có bán kính 2 cm thì chu vi là 12,56 cm.', true,
+    'ĐÚNG. C = r × 2 × 3,14 = 2 × 2 × 3,14 = 12,56 (cm).', TF_SRC),
+  HH_TR.tf('hh101', 'Muốn tính diện tích hình tròn, ta lấy đường kính nhân với đường kính rồi nhân với 3,14.', false,
+    'SAI. Diện tích hình tròn = BÁN KÍNH × BÁN KÍNH × 3,14 (S = r × r × 3,14). Dùng đường kính sẽ ra gấp 4 lần.', TF_SRC),
 ];
 
 /**

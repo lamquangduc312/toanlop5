@@ -3,7 +3,7 @@ import { examSubject, EXAMS, QUESTION_MAP, TOPICS } from '../mockData';
 import { SUBJECTS } from '../subjects';
 import { formatScore } from '../lib/grading';
 import { scoreLevel, ScoreLegend, TONES } from './ScoreLevel';
-import { daiKimExamsOf, daiKimWrongIds, examWrongIds, isDaiKimExam, RANDOM_EXAM_PER_TOPIC_COUNT, randomExamSize } from '../lib/session';
+import { daiKimExamsOf, daiKimWrongIds, examWrongIds, isDaiKimExam, MOCK_CK1_ID, RANDOM_EXAM_PER_TOPIC_COUNT, randomExamSize } from '../lib/session';
 import type { Exam, Stats, Subject, TopicId } from '../types';
 
 interface Props {
@@ -11,6 +11,8 @@ interface Props {
   stats: Stats;
   onStart: (examId: string) => void;
   onStartRandom: () => void;
+  /** Đề mô phỏng cuối kì I (chỉ Toán) */
+  onStartMock: () => void;
   onStartTopic: (topicId: TopicId) => void;
   onReviewDaiKim: () => void;
   /** Chỉ làm lại các câu còn sai của một đề */
@@ -180,7 +182,8 @@ function ExamGroupBlock({
   );
 }
 
-export default function ExamList({ subject, stats, onStart, onStartRandom, onStartTopic, onReviewDaiKim, onFixExam }: Props) {
+export default function ExamList({ subject, stats, onStart, onStartRandom, onStartMock, onStartTopic, onReviewDaiKim, onFixExam }: Props) {
+  const mock = stats.examSummary[MOCK_CK1_ID];
   const info = SUBJECTS[subject];
   const exams = EXAMS.filter((e) => examSubject(e) === subject);
   const daiKimExams = exams.filter((e) => examGroup(e) === 'daikim');
@@ -207,6 +210,31 @@ export default function ExamList({ subject, stats, onStart, onStartRandom, onSta
           <ScoreLegend />
         </div>
       </div>
+
+      {subject === 'toan' && (
+        <button
+          onClick={onStartMock}
+          className="flex w-full items-center gap-4 rounded-3xl border-b-[6px] border-indigo-800 bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 p-5 text-left text-white shadow-lg transition hover:brightness-105 active:translate-y-1 active:border-b-2"
+        >
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/25 text-4xl" aria-hidden>
+            🏫
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-2xl font-extrabold leading-tight">Đề mô phỏng cuối kì I</p>
+            <div className="mt-1 flex flex-wrap gap-1.5 text-sm">
+              <span className="chip bg-white/20 text-white">⏰ 40 phút</span>
+              <span className="chip bg-white/20 text-white">Trắc nghiệm 8 câu · 4 điểm</span>
+              <span className="chip bg-white/20 text-white">Tự luận 4 bài · 6 điểm</span>
+              {mock && (
+                <span className="chip bg-white text-indigo-700">
+                  Cao nhất {formatScore(mock.best)} · {mock.count} lần
+                </span>
+              )}
+            </div>
+          </div>
+          <Play className="h-8 w-8 shrink-0 fill-current" />
+        </button>
+      )}
 
       {daiKimExams.length > 0 && (
         <div className="space-y-3 rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-50 to-orange-50 p-4 sm:p-5">

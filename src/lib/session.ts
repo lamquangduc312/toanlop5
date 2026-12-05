@@ -116,6 +116,64 @@ export function buildRandomExamSession(subject: Subject = 'toan'): QuizSession {
   };
 }
 
+// ---------- Đề mô phỏng cuối kì I – Toán (cấu trúc theo hướng dẫn của Sở GD&ĐT Hà Nội, 2026–2027) ----------
+export const MOCK_CK1_ID = 'mock-ck1';
+const MOCK_MC_POINTS = 0.5; // 8 câu × 0,5 = 4 điểm
+const MOCK_ESSAY_POINTS = 1.5; // 4 bài × 1,5 = 6 điểm
+
+/** Chủ đề Toán trong phạm vi kiểm tra cuối kì I (không tính chủ đề gắn `outOfScope`) */
+export function inScopeCk1(topicId: TopicId): boolean {
+  const t = TOPICS.find((x) => x.id === topicId);
+  return Boolean(t) && (t!.subject ?? 'toan') === 'toan' && !t!.outOfScope;
+}
+
+const isTrueFalse = (q: Question) => q.type === 'mc' && q.options.length === 2 && q.options[0] === 'Đúng';
+const HINH = ['tam-giac', 'ti-so-dien-tich', 'hinh-thang', 'hinh-tron', 'hinh-ghep'] as TopicId[];
+const LOI_VAN = topicFamily('loi-van').filter((t) => t !== 'loi-van');
+
+/**
+ * 40 phút: Phần I – 8 câu trắc nghiệm (chọn đáp án, điền khuyết, Đúng/Sai) = 4 điểm;
+ * Phần II – 4 bài tự luận (tính, lời văn, hình học, lời văn/diện tích) = 6 điểm. Chỉ lấy câu trong phạm vi thi.
+ */
+export function buildMockCk1Session(): QuizSession {
+  const used = new Set<string>();
+  const pick = (topics: TopicId[], ok: (q: Question) => boolean): Question | undefined => {
+    const pool = shuffle(QUESTIONS.filter((q) => topics.includes(q.topicId) && inScopeCk1(q.topicId) && !used.has(q.id) && q.type !== 'self' && ok(q)));
+    const q = pool[0];
+    if (q) used.add(q.id);
+    return q;
+  };
+  const choice = (q: Question) => (q.type === 'mc' && !isTrueFalse(q)) || q.type === 'input';
+  const essay = (q: Question) => q.type === 'input';
+
+  const part1 = [
+    pick(['doc-viet-stp', 'so-sanh-stp'], choice),
+    pick(['lam-tron'], choice),
+    pick(['phep-tinh-ps'], choice),
+    pick(['phan-so-tp', 'phep-tinh-ps'], choice),
+    pick(['dien-tich'], choice),
+    pick(['tinh-toan'], (q) => q.type === 'mc' && !isTrueFalse(q)),
+    pick(HINH, (q) => q.type === 'mc' && !isTrueFalse(q)),
+    // Câu Đúng/Sai: lấy ở mọi chủ đề trong phạm vi
+    pick(TOPICS.map((t) => t.id), isTrueFalse),
+  ];
+  const part2 = [
+    pick(['tinh-toan', 'phep-tinh-ps'], essay),
+    pick(LOI_VAN, essay),
+    pick(HINH, essay),
+    pick([...LOI_VAN, 'dien-tich'], essay),
+  ];
+  const withPoints = (list: (Question | undefined)[], points: number) =>
+    list.filter((q): q is Question => Boolean(q)).map((q) => ({ ...q, points }));
+  return {
+    mode: 'exam',
+    refId: MOCK_CK1_ID,
+    title: 'Đề mô phỏng cuối kì I – Toán',
+    questions: [...withPoints(part1, MOCK_MC_POINTS), ...withPoints(part2, MOCK_ESSAY_POINTS)],
+    timeLimitSec: SUBJECTS.toan.examMin * 60,
+  };
+}
+
 export function buildReviewSession(
   needReviewIds: string[],
   title = 'Ôn lại các câu còn sai',
