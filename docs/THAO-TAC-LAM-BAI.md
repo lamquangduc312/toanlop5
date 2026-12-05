@@ -57,6 +57,13 @@ Theo tỉ lệ đúng 30 câu gần nhất của chủ đề (cần làm ít nh�
 
 Tab **Tiến bộ** dùng cùng màu cho thanh thành thạo; tab **Viết văn** tô màu nút từng bậc theo điểm (✅ xanh lá khi đạt ≥ 8).
 
+## Ôn thi cuối kì I – Toán (theo hướng dẫn của Sở)
+
+- **🏫 Đề mô phỏng cuối kì I** (đầu tab Làm đề): 40 phút, 8 câu trắc nghiệm × 0,5 điểm (có 1 câu Đúng/Sai) + 4 bài tự luận × 1,5 điểm, chỉ lấy câu trong phạm vi thi; mỗi lần bấm là một đề mới.
+- Chủ đề có nhãn **📌 Ngoài phạm vi KT cuối kì I** (Đổi đơn vị khối lượng – độ dài – thời gian; Hình hộp – lập phương): vẫn luyện được, xếp cuối gợi ý, không có trong đề mô phỏng.
+- Kết quả đề Toán có điểm lẻ hiện thêm điểm làm tròn như ở trường (vd 5,8 → ≈ 6 điểm).
+- Luyện chủ đề **Phép tính với phân số**: kết quả phải là phân số tối giản; gõ 10/12 thay vì 5/6 bị tính sai và được ghi vào "Mình hay sai vì đâu?" mục **Chưa rút gọn phân số**.
+
 ## Chỉ làm lại câu sai (đỡ làm lại cả đề)
 
 - Thẻ đề còn câu sai có 2 nút: **🎯 Làm N câu sai** (chỉ các câu sai, chấm ngay từng câu, có hướng dẫn giải, không tính giờ, câu cùng chuyên đề đứng liền nhau) và **Cả đề** (làm lại cả đề có giờ như thi thật).

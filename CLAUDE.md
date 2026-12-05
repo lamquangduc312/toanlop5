@@ -66,6 +66,9 @@ Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:
 - Chủ đề ngoài phạm vi gắn `outOfScope: true` (hiện: `doi-don-vi`, `hinh-khoi`): vẫn luyện được, có nhãn "📌 Ngoài phạm vi KT cuối kì I", xếp cuối "Gợi ý học hôm nay", không vào đề mô phỏng.
 - **Đề mô phỏng cuối kì I** (`buildMockCk1Session`, refId `mock-ck1`, nút đầu tab Làm đề – chỉ Toán): 8 trắc nghiệm × 0,5 (STP, làm tròn, phép tính phân số, phân số/hỗn số, diện tích, tính toán, hình, 1 câu Đúng/Sai) + 4 tự luận × 1,5 (tính, lời văn, hình, lời văn/diện tích); mỗi lần bấm một đề mới; sao tính như đề ngẫu nhiên.
 - Trang kết quả đề Toán có điểm lẻ → hiện thêm "≈ N điểm (làm tròn như ở trường)".
+- Sổ tay công thức (`FormulaBook.tsx`) gồm phần **Phép tính với phân số** + hình học; phần thuộc chủ đề `outOfScope` có nhãn 📌. Thêm chủ đề mới vào phạm vi → cân nhắc thêm phần công thức tương ứng (nút 📐 khi luyện đưa phần của chủ đề đang luyện lên đầu).
+- "Mình hay sai vì đâu?" (`lib/mistakes.ts`) có lỗi `rut-gon`: bé gõ phân số đúng giá trị nhưng chưa tối giản (10/12 thay 5/6).
+- Đề ngẫu nhiên tổng hợp lấy mọi chủ đề gốc (kể cả ngoài phạm vi) – số câu tự tính theo số chủ đề (hiện 20 câu); đề sát cấu trúc thi là Đề mô phỏng.
 
 ## Cấu trúc nhanh
 - `src/mockData.ts` – TOPICS, QUESTIONS, EXAMS, FOCUS_QUESTION_IDS (dạng bé hay sai → ưu tiên 3 câu/lượt luyện, 1 câu/đề ngẫu nhiên).

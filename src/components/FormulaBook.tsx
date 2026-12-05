@@ -28,8 +28,8 @@ const SUMMARY: { shape: string; perimeter: string; area: string; volume: string 
   { shape: '📐 Tam giác vuông', perimeter: 'P = a + b + c', area: 'S = b × c : 2 (b, c: hai cạnh góc vuông)', volume: '—' },
   { shape: '🔷 Hình thang', perimeter: 'P = a + b + c + d', area: 'S = (a + b) × h : 2', volume: '—' },
   { shape: '⭕ Hình tròn', perimeter: 'C = d × 3,14 = r × 2 × 3,14', area: 'S = r × r × 3,14', volume: '—' },
-  { shape: '📦 Hình hộp chữ nhật', perimeter: '—', area: 'Sxq = (a + b) × 2 × c\nStp = Sxq + a × b × 2', volume: 'V = a × b × c' },
-  { shape: '🧊 Hình lập phương', perimeter: '—', area: 'Sxq = a × a × 4\nStp = a × a × 6', volume: 'V = a × a × a' },
+  { shape: '📦 Hình hộp chữ nhật 📌', perimeter: '—', area: 'Sxq = (a + b) × 2 × c\nStp = Sxq + a × b × 2', volume: 'V = a × b × c' },
+  { shape: '🧊 Hình lập phương 📌', perimeter: '—', area: 'Sxq = a × a × 4\nStp = a × a × 6', volume: 'V = a × a × a' },
 ];
 
 const MISTAKES = [
@@ -38,9 +38,34 @@ const MISTAKES = [
   ['Dùng đường kính d thay cho bán kính r', 'trong công thức diện tích hình tròn.'],
   ['Lập tỉ số diện tích', 'mà chưa chỉ ra hai tam giác chung đáy (hoặc chung chiều cao).'],
   ['Quên đổi đơn vị', 'trước khi tính. Diện tích: cm², dm², m²; thể tích: cm³, dm³, m³.'],
+  ['Chưa rút gọn phân số', '– kết quả phải là phân số tối giản: 10/12 phải viết 5/6.'],
+  ['Cộng cả mẫu số', '– cộng hai phân số cùng mẫu chỉ cộng tử, GIỮ NGUYÊN mẫu: 3/4 + 1/4 = 4/4 = 1 (không phải 4/8).'],
 ];
 
 const SECTIONS: Section[] = [
+  {
+    id: 'phan-so',
+    title: 'Phép tính với phân số',
+    topicId: 'phep-tinh-ps',
+    figure: '',
+    formulas: [
+      ['Rút gọn', 'a/b = (a : k)/(b : k) – chia đến khi tối giản'],
+      ['Cộng, trừ cùng mẫu', 'a/m + b/m = (a + b)/m'],
+      ['Cộng, trừ khác mẫu', 'Quy đồng mẫu số trước rồi cộng, trừ tử số'],
+      ['Nhân', 'a/b × c/d = (a × c)/(b × d)'],
+      ['Chia', 'a/b : c/d = a/b × d/c'],
+      ['Phân số của một số', 'Số đó × a/b'],
+    ],
+    notes: [
+      'Kết quả luôn rút gọn đến phân số tối giản.',
+      'So sánh khác mẫu: quy đồng rồi so tử số. Cùng tử số: mẫu bé hơn thì phân số lớn hơn.',
+      'Biểu thức: trong ngoặc trước; nhân, chia trước – cộng, trừ sau.',
+    ],
+    example: {
+      question: '3/4 + 5/6 = ?',
+      steps: ['Quy đồng mẫu số 12: 3/4 = 9/12; 5/6 = 10/12', '9/12 + 10/12 = 19/12 (= 1 7/12)'],
+    },
+  },
   {
     id: 'tam-giac',
     title: 'Tam giác',
@@ -199,6 +224,7 @@ function SectionCard({ section, onPractice }: { section: Section; onPractice?: (
       <h3 className="text-2xl font-extrabold text-slate-800">
         {topic.emoji} {section.title}
       </h3>
+      {topic.outOfScope && <span className="chip mt-1 self-start bg-slate-200 text-slate-600">📌 Ngoài phạm vi KT cuối kì I</span>}
       {FIGURES[section.figure] && <Figure svg={FIGURES[section.figure]} className="max-w-[260px]" />}
 
       <dl className="mt-4 space-y-2">
@@ -246,7 +272,7 @@ export default function FormulaBook({ onPractice, focusTopicId }: Props) {
         <span className="pointer-events-none absolute right-4 top-4 text-6xl leading-none animate-floaty sm:right-6 sm:top-5 sm:text-7xl" aria-hidden>
           📐
         </span>
-        <h1 className="pr-20 text-3xl font-extrabold text-slate-800 sm:text-4xl">Sổ tay công thức Hình học</h1>
+        <h1 className="pr-20 text-3xl font-extrabold text-slate-800 sm:text-4xl">Sổ tay công thức</h1>
         <div className="mt-3 flex flex-wrap gap-2">
           {SECTIONS.map((s) => (
             <a key={s.id} href={`#ct-${s.id}`} className="chip bg-white px-3 py-1 text-sm text-slate-600 hover:text-pink-600">
@@ -284,7 +310,7 @@ export default function FormulaBook({ onPractice, focusTopicId }: Props) {
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs text-slate-500">a, b: đáy · h: chiều cao · r: bán kính · d: đường kính · lấy π ≈ 3,14.</p>
+        <p className="mt-2 text-xs text-slate-500">a, b: đáy · h: chiều cao · r: bán kính · d: đường kính · lấy π ≈ 3,14. · 📌 ngoài phạm vi KT cuối kì I</p>
       </div>
 
       <div className="card border-2 border-amber-200 bg-amber-50 p-5">

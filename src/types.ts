@@ -83,7 +83,7 @@ interface BaseQuestion {
 }
 
 /** Các loại lỗi hay gặp */
-export type MistakeId = 'chia-2' | 'ban-kinh' | 'dau-phay' | 'mot-chu-so' | 'chieu-cao' | 'ti-so' | 'cong-thuc';
+export type MistakeId = 'chia-2' | 'ban-kinh' | 'dau-phay' | 'mot-chu-so' | 'chieu-cao' | 'ti-so' | 'cong-thuc' | 'rut-gon';
 
 export interface MCQuestion extends BaseQuestion {
   type: 'mc';

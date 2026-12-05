@@ -39,6 +39,11 @@ export const MISTAKES: Record<MistakeId, { emoji: string; label: string; tip: st
     label: 'Lập sai tỉ số',
     tip: 'Đọc kĩ: so phần với CẢ hay phần với phần? Viết rõ hai tam giác chung đáy hay chung chiều cao.',
   },
+  'rut-gon': {
+    emoji: '🥧',
+    label: 'Chưa rút gọn phân số',
+    tip: 'Kết quả đúng giá trị nhưng chưa tối giản: chia cả tử và mẫu cho cùng một số đến khi không chia được nữa (10/12 = 5/6).',
+  },
   'cong-thuc': {
     emoji: '📘',
     label: 'Nhầm công thức',
@@ -66,6 +71,13 @@ function givenNumber(q: Question, userAnswer: string): number | null {
     return Number.isInteger(idx) ? optionNumber(q.options[idx] ?? '') : null;
   }
   return parseVnNumber(userAnswer);
+}
+
+/** Giá trị của phân số / hỗn số bé gõ: "10/12", "1 7/12" (null nếu không phải phân số) */
+function fractionValue(raw: string): number | null {
+  const m = raw.trim().match(/^(?:(\d+)\s+)?(\d+)\s*\/\s*(\d+)$/);
+  if (!m || Number(m[3]) === 0) return null;
+  return Number(m[1] ?? 0) + Number(m[2]) / Number(m[3]);
 }
 
 const near = (a: number, b: number) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
@@ -98,6 +110,12 @@ export function detectMistake(q: Question, userAnswer: string): MistakeId | null
   }
 
   // 2. Tự động
+  // Phân số: đúng giá trị nhưng chưa tối giản (đáp án chuẩn luôn tối giản)
+  if (q.type === 'input') {
+    const want = fractionValue(q.answers[0] ?? '') ?? parseVnNumber(q.answers[0] ?? '');
+    const gave = fractionValue(userAnswer);
+    if (want !== null && gave !== null && near(want, gave)) return 'rut-gon';
+  }
   const exp = expectedNumber(q);
   const got = givenNumber(q, userAnswer);
   if (exp === null || got === null || exp === 0 || got === 0 || near(exp, got)) return null;

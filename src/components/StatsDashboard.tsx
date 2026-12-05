@@ -84,7 +84,10 @@ export default function StatsDashboard({ subject, stats, attempts: allAttempts, 
                   <span className="text-2xl" aria-hidden>
                     {topic.emoji}
                   </span>
-                  <span className="flex-1 font-medium text-slate-700">{topic.name}</span>
+                  <span className="flex-1 font-medium text-slate-700">
+                    {topic.name}
+                    {topic.outOfScope && <span className="chip ml-2 bg-slate-200 text-slate-600">📌 Ngoài phạm vi KT cuối kì I</span>}
+                  </span>
                   <span className="font-display text-lg font-bold text-rose-600">Đúng {Math.round((s.accuracy ?? 0) * 100)}%</span>
                   {wrongOf(s.topicId) > 0 && (
                     <button onClick={() => onFixTopic(s.topicId)} className="btn border-rose-700 bg-rose-500 px-3 py-1.5 text-sm text-white hover:bg-rose-400">
