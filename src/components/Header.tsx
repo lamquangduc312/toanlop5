@@ -39,7 +39,7 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
     <header className="sticky top-0 z-20 border-b-2 border-orange-100 bg-white/90 backdrop-blur">
       <div className="h-1.5 bg-[linear-gradient(90deg,#f472b6,#fb923c,#facc15,#34d399,#38bdf8,#a78bfa)]" />
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 px-4 py-3 sm:gap-3">
-        <div className="flex min-w-0 flex-1 basis-0 items-center gap-2 sm:gap-3 lg:flex-none lg:basis-auto">
+        <div className="order-1 flex min-w-0 flex-1 basis-0 items-center gap-2 sm:flex-none sm:basis-auto sm:gap-3">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border-b-4 border-pink-700 bg-gradient-to-br from-orange-400 to-pink-500 font-display text-2xl sm:text-3xl font-extrabold text-white shadow-sm sm:h-12 sm:w-12">
             5
           </span>
@@ -53,7 +53,7 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
           </div>
         </div>
 
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2 lg:order-last lg:ml-0">
+        <div className="order-2 ml-auto flex items-center gap-1.5 sm:order-3 sm:gap-2">
           {/* Chỉ báo khi KHÔNG lưu được online (để phụ huynh biết mà kiểm tra) */}
           {dataSource === 'local' && (
             <span className="chip bg-amber-100 text-amber-800" title="Không kết nối được mạng – kết quả lưu tạm trên trình duyệt này">
@@ -90,7 +90,7 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
         </div>
 
         {showNav && (
-          <div className="flex w-full items-center gap-1.5 rounded-2xl bg-slate-100 p-1 sm:w-auto" role="tablist" aria-label="Chọn môn học">
+          <div className="order-3 flex w-full items-center gap-1.5 rounded-2xl bg-slate-100 p-1 sm:order-2 sm:w-auto" role="tablist" aria-label="Chọn môn học">
             {SUBJECT_LIST.map((s) => (
               <button
                 key={s.id}
@@ -108,13 +108,13 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
         )}
 
         {showNav && (
-          <nav className="flex w-full gap-1.5 sm:gap-2 lg:ml-auto lg:w-auto">
+          <nav className="order-4 flex w-full gap-1.5 sm:gap-2">
             {TABS.filter((t) => subject === 'toan' || t.id !== 'formulas').map(({ id, label, short, emoji, active }) => (
               <button
                 key={id}
                 onClick={() => onTab(id)}
                 aria-current={tab === id ? 'page' : undefined}
-                className={`btn flex-1 flex-col gap-0 px-1 py-1.5 text-xs sm:flex-row sm:gap-2 sm:px-3 sm:py-2 sm:text-base lg:flex-none ${tab === id ? active : 'btn-white'}`}
+                className={`btn flex-1 flex-col gap-0 px-1 py-1.5 text-xs sm:flex-row sm:gap-2 sm:px-3 sm:py-2 sm:text-base ${tab === id ? active : 'btn-white'}`}
               >
                 <span aria-hidden className="text-lg sm:text-base">
                   {emoji}
