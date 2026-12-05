@@ -49,6 +49,8 @@ src/
 
 👉 Xem kịch bản chi tiết: **[docs/THEM-DE-MOI.md](docs/THEM-DE-MOI.md)**
 
+👉 Thao tác khi bé làm bài (nút, phím tắt, rời bài giữa chừng): **[docs/THAO-TAC-LAM-BAI.md](docs/THAO-TAC-LAM-BAI.md)**
+
 Tóm tắt:
 - `npm.cmd run check`: kiểm tra dữ liệu và cho biết mã câu mới tiếp theo của từng chủ đề.
 - `npm.cmd run sync -- "lời nhắn"`: kiểm tra, build rồi đẩy lên GitHub. Vercel tự cập nhật web.
