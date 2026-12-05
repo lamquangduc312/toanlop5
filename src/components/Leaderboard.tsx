@@ -61,7 +61,7 @@ export default function Leaderboard() {
           🏆
         </span>
         <h1 className="pr-20 text-3xl font-extrabold text-slate-800 sm:text-4xl">Bảng xếp hạng</h1>
-        <p className="mt-1 max-w-xl pr-16 text-slate-600">Học đều mỗi ngày để tích thật nhiều sao nhé! Bảng tuần bắt đầu lại vào sáng thứ Hai.</p>
+        <p className="mt-1 pr-16 text-sm text-slate-500">Bảng tuần làm mới mỗi sáng thứ Hai.</p>
         {loggedIn && child ? (
           <div className="mt-4 flex flex-wrap gap-2">
             <span className="chip bg-white px-3 py-1 text-sm text-amber-600">

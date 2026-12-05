@@ -118,8 +118,7 @@ export default function ResultView({ attempt, saveState, starsGained, round, onR
             {round.done >= round.goal ? '🏅 Đạt mục tiêu hôm nay rồi!' : `🔁 Lượt thứ ${round.done} hôm nay`}
           </p>
           <p className="mt-1 text-slate-600">
-            Mục tiêu: {round.goal} lượt luyện mỗi ngày (chủ đề nào cũng được), về đích được thưởng +5 ⭐.{' '}
-            {round.done < round.goal ? `Còn ${round.goal - round.done} lượt nữa thôi!` : 'Làm thêm lượt nữa để tích thêm sao!'}
+            {round.done < round.goal ? `Còn ${round.goal - round.done} lượt nữa – về đích +5 ⭐` : 'Làm thêm để tích thêm sao!'}
           </p>
           <div className="mt-3 flex gap-1.5" aria-label={`${Math.min(round.done, round.goal)}/${round.goal} lượt`}>
             {Array.from({ length: round.goal }, (_, i) => (

@@ -240,7 +240,6 @@ export default function FormulaBook({ onPractice }: Props) {
           📐
         </span>
         <h1 className="pr-20 text-3xl font-extrabold text-slate-800 sm:text-4xl">Sổ tay công thức Hình học</h1>
-        <p className="mt-1 max-w-xl pr-16 text-slate-600">Xem lại công thức, mẹo và ví dụ – rồi bấm “Luyện dạng này” để làm bài ngay.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           {SECTIONS.map((s) => (
             <a key={s.id} href={`#ct-${s.id}`} className="chip bg-white px-3 py-1 text-sm text-slate-600 hover:text-pink-600">

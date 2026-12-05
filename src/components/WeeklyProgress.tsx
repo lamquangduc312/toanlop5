@@ -24,7 +24,7 @@ export default function WeeklyProgress({ weeks, parts, examMin }: { weeks: WeekR
         <>
           <h3 className="mt-4 font-display text-lg font-bold text-slate-700">Điểm trung bình đề {examMin} phút</h3>
           {examWeeks.length === 0 ? (
-            <p className="mt-1 text-sm text-slate-500">Chưa làm đề {examMin} phút nào – sang tab Làm đề để có điểm theo tuần.</p>
+            <p className="mt-1 text-sm text-slate-500">Chưa có điểm đề.</p>
           ) : (
             <div className="mt-2 overflow-x-auto">
               <div className="relative flex h-48 min-w-max items-end gap-3 border-b border-slate-200 px-1 pt-6" role="img" aria-label="Biểu đồ điểm đề trung bình theo tuần">

@@ -82,13 +82,8 @@ function ExamCard({ exam, index, summary, onStart }: { exam: Exam; index: number
 function DaiKimMistakes({ subject, stats, onStartTopic, onReviewDaiKim }: Pick<Props, 'subject' | 'stats' | 'onStartTopic' | 'onReviewDaiKim'>) {
   const wrong = daiKimWrongIds(stats.needReviewIds);
   const done = daiKimExamsOf(subject).filter((e) => stats.examSummary[e.id]).length;
-  if (done === 0 && wrong.length === 0) {
-    return (
-      <p className="rounded-2xl border-2 border-dashed border-amber-300 bg-white/70 p-3 text-sm text-slate-600">
-        Làm xong mỗi đề, các câu sai sẽ được gom theo chuyên đề ở đây để bé luyện lại đúng dạng còn yếu.
-      </p>
-    );
-  }
+  // Chưa làm đề nào → chưa có gì để gom, không hiện khung
+  if (done === 0 && wrong.length === 0) return null;
   const byTopic = new Map<TopicId, number>();
   for (const id of wrong) {
     const t = QUESTION_MAP[id].topicId;
@@ -128,7 +123,6 @@ function DaiKimMistakes({ subject, stats, onStartTopic, onReviewDaiKim }: Pick<P
 function ExamGroupBlock({
   step,
   title,
-  hint,
   exams,
   offset,
   stats,
@@ -136,7 +130,6 @@ function ExamGroupBlock({
 }: {
   step: number;
   title: string;
-  hint: string;
   exams: Exam[];
   offset: number;
   stats: Stats;
@@ -146,8 +139,7 @@ function ExamGroupBlock({
   return (
     <div>
       <p className="font-display text-sm font-bold uppercase tracking-wider text-indigo-600">Bước {step}</p>
-      <h2 className="text-2xl font-bold text-slate-800">{title}</h2>
-      <p className="mb-3 text-sm text-slate-500">{hint}</p>
+      <h2 className="mb-3 text-2xl font-bold text-slate-800">{title}</h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[1700px]:grid-cols-5">
         {exams.map((exam, i) => (
           <ExamCard key={exam.id} exam={exam} index={i + offset} summary={stats.examSummary[exam.id]} onStart={() => onStart(exam.id)} />
@@ -173,7 +165,6 @@ export default function ExamList({ subject, stats, onStart, onStartRandom, onSta
           ⏰
         </span>
         <h1 className="pr-20 text-3xl font-extrabold text-slate-800 sm:text-4xl">Làm cả đề {info.name} – {info.examMin} phút</h1>
-        <p className="mt-1 max-w-xl pr-16 text-slate-600">Như thi thật nhé! Đồng hồ đếm ngược, hết giờ tự nộp bài, điểm chấm theo thang 10.</p>
         <div className="mt-3 flex flex-wrap gap-2 text-sm">
           {info.examTips.map((tip) => (
             <span key={tip} className="chip bg-white px-3 py-1 text-sm text-indigo-600">
@@ -188,7 +179,6 @@ export default function ExamList({ subject, stats, onStart, onStartRandom, onSta
           <div>
             <p className="font-display text-sm font-bold uppercase tracking-wider text-amber-700">⭐ Ưu tiên ôn thi cuối kì I</p>
             <h2 className="text-2xl font-bold text-slate-800">Đề luyện cuối học kì I {info.name} – TH Đại Kim</h2>
-            <p className="text-sm text-slate-600">Đề cô giao trên lớp – mỗi đề {info.examMin} phút như thi thật. Câu sai được lưu lại để luyện tiếp theo chuyên đề.</p>
           </div>
           <DaiKimMistakes subject={subject} stats={stats} onStartTopic={onStartTopic} onReviewDaiKim={onReviewDaiKim} />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[1700px]:grid-cols-5">
@@ -220,7 +210,6 @@ export default function ExamList({ subject, stats, onStart, onStartRandom, onSta
       <ExamGroupBlock
         step={1}
         title="🎯 Ôn tập theo buổi học & chuyên đề"
-        hint="Mỗi đề tập trung vài dạng toán – làm trước để chắc từng dạng."
         exams={reviewExams}
         offset={1}
         stats={stats}
@@ -229,7 +218,6 @@ export default function ExamList({ subject, stats, onStart, onStartRandom, onSta
       <ExamGroupBlock
         step={2}
         title="📘 Đề luyện theo sách Kết nối tri thức"
-        hint="Đề tổng hợp nhiều chủ đề, bám sát sách giáo khoa."
         exams={bookExams}
         offset={0}
         stats={stats}
@@ -238,7 +226,6 @@ export default function ExamList({ subject, stats, onStart, onStartRandom, onSta
       <ExamGroupBlock
         step={3}
         title="🏫 Đề thi thật của các trường"
-        hint="Làm cuối cùng như thi thật: đủ 40 phút, không xem lại công thức."
         exams={schoolExams}
         offset={3}
         stats={stats}

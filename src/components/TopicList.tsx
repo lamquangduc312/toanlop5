@@ -147,12 +147,6 @@ export default function TopicList({ subject, stats, roundsDone, onStart, onRevie
           {child?.avatar ?? '🐼'}
         </span>
         <h1 className="pr-20 text-3xl font-extrabold text-slate-800 sm:text-4xl">Chào {name}! 👋</h1>
-        <p className="mt-1 max-w-xl pr-16 text-slate-600">
-          {subject === 'toan'
-            ? `Học lần lượt từ Phần 1 đến Phần ${parts.length}. Mỗi lượt ngắn 5 câu (Lời văn 3 câu), làm câu nào chấm câu đó.`
-            : `Tiếng Việt: Đọc hiểu → Luyện từ và câu → Viết. Mỗi lượt 5 câu (Viết đoạn văn 3 câu), làm câu nào chấm câu đó.`} Cố gắng làm đủ {DAILY_ROUND_GOAL} lượt mỗi
-          ngày nhé!
-        </p>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {loggedIn && child ? (
             <>
@@ -225,7 +219,6 @@ export default function TopicList({ subject, stats, roundsDone, onStart, onRevie
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-sm font-bold uppercase tracking-wider text-orange-600">Phần {pi + 1}</span>
                   <span className="block font-display text-2xl font-extrabold leading-tight text-slate-800">{part.title}</span>
-                  <span className="block text-sm text-slate-500">{part.description}</span>
                 </span>
                 <ChevronDown className={`h-6 w-6 shrink-0 text-slate-400 transition ${open ? 'rotate-180' : ''}`} />
               </button>

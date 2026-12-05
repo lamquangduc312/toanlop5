@@ -6,7 +6,7 @@ import { formatDuration, formatScore } from '../lib/grading';
 import type { Attempt, Stats, Subject, TopicId } from '../types';
 import { useLearner } from '../lib/account';
 import { weeklyProgress } from '../lib/progress';
-import { attemptSubject, MIN_SAMPLE } from '../lib/stats';
+import { attemptSubject } from '../lib/stats';
 import MistakeStats from './MistakeStats';
 import WeeklyProgress from './WeeklyProgress';
 import ProgressBar from './ProgressBar';
@@ -51,7 +51,6 @@ export default function StatsDashboard({ subject, stats, attempts: allAttempts, 
           📈
         </span>
         <h1 className="pr-20 text-3xl font-extrabold text-slate-800 sm:text-4xl">{name === 'bạn' ? 'Bạn' : name} tiến bộ thế nào? <span className="whitespace-nowrap">{info.emoji} {info.name}</span></h1>
-        <p className="mt-1 max-w-xl pr-16 text-slate-600">Tỉ lệ đúng tính trên 30 câu gần nhất của mỗi chủ đề, nên khi em tiến bộ thì con số sẽ tăng theo.</p>
         <button onClick={onRefresh} disabled={loading} className="btn btn-white mt-3 px-3 py-1.5 text-base">
           {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Tải lại
         </button>
@@ -97,8 +96,7 @@ export default function StatsDashboard({ subject, stats, attempts: allAttempts, 
       <WeeklyProgress weeks={weeks} parts={parts} examMin={info.examMin} />
 
       <div className="card p-5">
-        <h2 className="text-2xl font-bold text-slate-800">🧭 Mức độ thành thạo theo chủ đề</h2>
-        <p className="mb-4 text-sm text-slate-500">Mỗi chủ đề cần làm ít nhất {MIN_SAMPLE} câu mới được xếp mức (trước đó ghi “Đang luyện”).</p>
+        <h2 className="mb-4 text-2xl font-bold text-slate-800">🧭 Mức độ thành thạo theo chủ đề</h2>
         <div className="space-y-6">
           {parts.map((part, pi) => (
             <div key={part.id} className="space-y-4">

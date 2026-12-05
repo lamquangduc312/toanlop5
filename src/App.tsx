@@ -25,7 +25,7 @@ import {
 import { computeStars, DAILY_ROUND_GOAL } from './lib/stars';
 import { computeStats } from './lib/stats';
 import { countGuestAttempts, importGuestAttempts, loadAttempts, saveAttempt, type DataSource, type Owner } from './lib/storage';
-import { loadSubject, saveSubject, SUBJECTS } from './subjects';
+import { loadSubject, saveSubject } from './subjects';
 import type { Attempt, QuizSession, SaveState, Subject, TopicId } from './types';
 
 type Screen =
@@ -281,9 +281,6 @@ export default function App() {
           )}
         </main>
 
-        <footer className="pb-8 text-center text-sm text-slate-400">
-          📚 Câu hỏi tổng hợp từ các đề kiểm tra {SUBJECTS[subject].name} lớp 5 và bài ôn tập theo buổi · Chúc các bạn học thật vui và thi thật tốt! 💖
-        </footer>
 
         {panelOpen && <AccountPanel account={account} onClose={() => setPanelOpen(false)} />}
       </div>

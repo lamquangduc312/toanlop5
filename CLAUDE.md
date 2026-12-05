@@ -27,6 +27,13 @@ Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:
 6. `npm.cmd run sync -- "Thêm đề <tên>"` → đợi ~60 s, xác nhận link live có đề mới.
 7. Báo cáo ngắn bằng tiếng Việt: số câu thêm theo chủ đề, câu bị bỏ + lý do, lỗi đáp án gốc đã sửa, mã commit.
 
+## Quy tắc chữ trên giao diện (phụ huynh yêu cầu – áp dụng cho MỌI môn, mọi màn hình mới)
+- **Không viết câu giới thiệu / mô tả / cổ vũ chung chung** dưới tiêu đề, tên nhóm đề, chân trang. Ví dụ đã bỏ: "Như thi thật nhé! Đồng hồ đếm ngược…", "Đề cô giao trên lớp – mỗi đề 40 phút…", "Mỗi đề tập trung vài dạng toán…", "Tỉ lệ đúng tính trên 30 câu gần nhất…", "Học đều mỗi ngày để tích thật nhiều sao nhé!", lời chúc ở chân trang.
+- Chỉ giữ: **tiêu đề ngắn**, **số liệu** (số câu, phút, điểm, lượt, sao), **nút hành động**, **mẹo ôn tập dạng chip ngắn**, thông báo lỗi/trạng thái và thông tin bảo mật cho phụ huynh.
+- Một thông tin chỉ nói ở **một chỗ** (vd mục tiêu lượt/ngày đã có chip "Hôm nay x/6 lượt" → không lặp lại bằng câu văn).
+- Khung trống (chưa có dữ liệu) → **ẩn hẳn** hoặc 1 dòng ≤ 6 từ ("Chưa có điểm đề."), không giải thích dài.
+- Câu nào > 1 dòng trên máy tính mà không phải nội dung bài học → rút gọn hoặc bỏ. Trước khi đẩy lên, rà các `<p>` mới thêm theo quy tắc này.
+
 ## Nhiều môn: Toán + Tiếng Việt
 - Nút chọn môn ở Header (`src/subjects.ts`: tên, thời gian đề – Toán 40 phút, Tiếng Việt 30 phút, mẹo). Môn đang chọn lưu localStorage.
 - Mỗi chủ đề / đề có `subject` (không ghi = Toán). `TOPICS`, `QUESTIONS`, `EXAMS`, `LEARNING_PATH` trong `mockData.ts` gộp cả hai môn; lọc bằng `topicsOf(subject)`, `pathOf(subject)`, `examSubject(exam)`.
