@@ -5,9 +5,10 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
-    /* Chừa chỗ cho thanh đầu trang và thanh nút dính đáy khi tự cuộn / focus ô nhập */
-    scroll-padding-top: 6rem;
-    scroll-padding-bottom: 7rem;
+    /* --header-h do Header đo. Khi tự cuộn / focus ô nhập: chừa chỗ cho đầu trang + thanh làm bài dính bên dưới */
+    --header-h: 80px;
+    scroll-padding-top: calc(var(--header-h) + 7rem);
+    scroll-padding-bottom: 1rem;
   }
 
   body {

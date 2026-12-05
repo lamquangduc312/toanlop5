@@ -1,5 +1,5 @@
 import { CloudOff, Volume2, VolumeX } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLearner } from '../lib/account';
 import { isMuted, playTest, setMuted } from '../lib/sound';
 import type { DataSource } from '../lib/storage';
@@ -29,6 +29,18 @@ const TABS: { id: Tab; label: string; short: string; emoji: string; active: stri
 export default function Header({ tab, onTab, subject, onSubject, showNav, dataSource }: Props) {
   const { child, stars, loggedIn, openAccount } = useLearner();
   const [muted, setMutedState] = useState(isMuted);
+
+  // Ghi chiều cao đầu trang vào biến CSS --header-h → thanh làm bài dính ngay bên dưới, đúng trên mọi màn hình
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const set = () => document.documentElement.style.setProperty('--header-h', `${el.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const toggleSound = () => {
     const next = !muted;
     setMuted(next);
@@ -37,7 +49,7 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
   };
 
   return (
-    <header className="sticky top-0 z-20 border-b-2 border-orange-100 bg-white/90 backdrop-blur">
+    <header ref={ref} className="sticky top-0 z-20 border-b-2 border-orange-100 bg-white/90 backdrop-blur">
       <div className="h-1.5 bg-[linear-gradient(90deg,#f472b6,#fb923c,#facc15,#34d399,#38bdf8,#a78bfa)]" />
       <div className="mx-auto flex w-full max-w-[1800px] flex-wrap items-center gap-2 px-4 py-3 sm:gap-3 sm:px-6 lg:px-8">
         <div className="order-1 flex min-w-0 flex-1 basis-0 items-center gap-2 sm:flex-none sm:basis-auto sm:gap-3">

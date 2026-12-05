@@ -62,7 +62,7 @@ export function PassageBox({ id }: { id: string }) {
     });
   if (!p) return null;
   return (
-    <div className="mb-4 rounded-2xl border-2 border-sky-200 bg-sky-50/70">
+    <div className="mb-4 rounded-2xl border-2 border-sky-200 bg-sky-50/70 lg:mb-0">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -75,7 +75,7 @@ export function PassageBox({ id }: { id: string }) {
         <ChevronDown className={`h-5 w-5 shrink-0 transition ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div className="max-h-[50vh] overflow-y-auto border-t-2 border-sky-100 px-4 pb-4 pt-3">
+        <div className="max-h-[50vh] overflow-y-auto border-t-2 lg:max-h-[calc(100vh-17rem)] border-sky-100 px-4 pb-4 pt-3">
           <div className="space-y-2 text-[17px] leading-relaxed text-slate-700">
             {p.text.split('\n').map((para, i) => (
               <p key={i} className="whitespace-pre-line indent-6">
@@ -225,6 +225,9 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
   const inputRef = useRef<HTMLInputElement>(null);
   const topic = TOPICS.find((t) => t.id === q.topicId);
   const correct = showFeedback ? isCorrect(q, value) : null;
+  const figure = q.figure ? FIGURES[q.figure] : undefined;
+  /** Hình đặt bên phải đề bài (câu có bài đọc thì bài đọc đã chiếm cột bên) */
+  const sideFigure = Boolean(figure && !q.passage);
 
   useEffect(() => {
     if (autoFocus && q.type === 'input' && !locked) inputRef.current?.focus();
@@ -250,98 +253,109 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
         <span className="chip bg-amber-50 text-amber-700">⭐ {questionPoints(q).toLocaleString('vi-VN')} điểm</span>
       </div>
 
-      {q.passage && <PassageBox id={q.passage} />}
+      {/* Bài đọc TV: màn hình rộng đặt cạnh câu hỏi → câu hỏi và ô trả lời luôn ở trên, không bị bài đọc đẩy xuống */}
+      <div className={q.passage ? 'lg:grid lg:grid-cols-2 lg:items-start lg:gap-6' : ''}>
+        {q.passage && <PassageBox id={q.passage} />}
 
-      <p className="whitespace-pre-line text-xl font-medium leading-relaxed text-slate-800">{q.prompt}</p>
+        <div>
+          {/* Câu có hình: màn hình rộng đặt hình bên phải → ô trả lời nằm ngay dưới đề bài */}
+          <div className={sideFigure ? 'grid md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:grid-rows-[auto_1fr] md:gap-x-6' : ''}>
+            <p className="whitespace-pre-line text-xl font-medium leading-relaxed text-slate-800 md:col-start-1">{q.prompt}</p>
 
-      {q.figure && FIGURES[q.figure] && <Figure svg={FIGURES[q.figure]} />}
+            {figure && <Figure svg={figure} className={sideFigure ? 'md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0' : ''} />}
 
-      {q.type === 'mc' && (
-        <div className={`mt-5 grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : 'sm:grid-cols-2'}`}>
-          {q.options.map((opt, i) => {
-            const selected = value === String(i);
-            let cls = 'border-slate-200 bg-white hover:border-pink-300 hover:bg-pink-50';
-            if (selected) cls = 'border-pink-400 bg-pink-50 ring-4 ring-pink-100';
-            if (showFeedback && i === q.answer) cls = 'border-emerald-400 bg-emerald-50 ring-4 ring-emerald-100';
-            else if (showFeedback && selected) cls = 'border-red-300 bg-red-50 ring-4 ring-red-100';
-            return (
-              <button
-                key={i}
-                type="button"
-                disabled={locked}
-                onClick={() => onChange?.(String(i))}
-                className={`flex items-center gap-3 rounded-2xl border-2 border-b-4 px-4 py-3.5 text-left text-lg font-medium text-slate-700 transition active:translate-y-0.5 disabled:cursor-default disabled:active:translate-y-0 ${cls}`}
-              >
-                <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl font-display text-lg font-extrabold ${LETTER_STYLES[i % LETTER_STYLES.length]}`}>
-                  {OPTION_LETTERS[i]}
-                </span>
-                <span>{opt}</span>
-                {showFeedback && i === q.answer && <span className="ml-auto text-xl">✅</span>}
-                {showFeedback && selected && i !== q.answer && <span className="ml-auto text-xl">❌</span>}
-              </button>
-            );
-          })}
-        </div>
-      )}
+            <div className="md:col-start-1">
+              {q.type === 'mc' && (
+                <div className={`mt-5 grid gap-3 ${q.options.length === 2 ? 'grid-cols-2' : q.passage ? 'sm:grid-cols-2 lg:grid-cols-1' : 'sm:grid-cols-2'}`}>
+                  {q.options.map((opt, i) => {
+                    const selected = value === String(i);
+                    let cls = 'border-slate-200 bg-white hover:border-pink-300 hover:bg-pink-50';
+                    if (selected) cls = 'border-pink-400 bg-pink-50 ring-4 ring-pink-100';
+                    if (showFeedback && i === q.answer) cls = 'border-emerald-400 bg-emerald-50 ring-4 ring-emerald-100';
+                    else if (showFeedback && selected) cls = 'border-red-300 bg-red-50 ring-4 ring-red-100';
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        disabled={locked}
+                        onClick={() => onChange?.(String(i))}
+                        className={`flex items-center gap-3 rounded-2xl border-2 border-b-4 px-4 py-3.5 text-left text-lg font-medium text-slate-700 transition active:translate-y-0.5 disabled:cursor-default disabled:active:translate-y-0 ${cls}`}
+                      >
+                        <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl font-display text-lg font-extrabold ${LETTER_STYLES[i % LETTER_STYLES.length]}`}>
+                          {OPTION_LETTERS[i]}
+                        </span>
+                        <span>{opt}</span>
+                        {showFeedback && i === q.answer && <span className="ml-auto text-xl">✅</span>}
+                        {showFeedback && selected && i !== q.answer && <span className="ml-auto text-xl">❌</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
-      {q.type === 'input' && (
-        <div className="mt-5">
-          <div className="flex items-center gap-3">
-            <input
-              ref={inputRef}
-              type="text"
-              inputMode="text"
-              autoComplete="off"
-              disabled={locked}
-              value={value}
-              onChange={(e) => onChange?.(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') onEnter?.();
-              }}
-              placeholder="Nhập đáp án…"
-              className={`w-full max-w-xs rounded-2xl border-2 border-b-4 bg-white px-4 py-3 font-display text-2xl font-bold text-slate-800 outline-none transition placeholder:font-sans placeholder:text-lg placeholder:font-normal placeholder:text-slate-300 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 disabled:bg-slate-50 ${
-                showFeedback ? (correct ? 'border-emerald-400' : 'border-red-300') : 'border-slate-200'
-              }`}
-            />
-            {q.unit && <span className="font-display text-xl font-bold text-slate-600">{q.unit}</span>}
+              {q.type === 'input' && (
+                <div className="mt-4">
+                  <div className="flex items-center gap-3">
+                    <input
+                      ref={inputRef}
+                      type="text"
+                      inputMode="text"
+                      autoComplete="off"
+                      disabled={locked}
+                      value={value}
+                      onChange={(e) => onChange?.(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') onEnter?.();
+                      }}
+                      placeholder="Nhập đáp án…"
+                      className={`w-full max-w-sm rounded-2xl border-2 border-b-4 bg-white px-5 py-3.5 font-display text-3xl font-bold text-slate-800 outline-none transition placeholder:font-sans placeholder:text-lg placeholder:font-normal placeholder:text-slate-300 focus:border-pink-400 focus:ring-4 focus:ring-pink-100 disabled:bg-slate-50 ${
+                        showFeedback ? (correct ? 'border-emerald-400' : 'border-red-300') : 'border-slate-200'
+                      }`}
+                    />
+                    {q.unit && <span className="font-display text-xl font-bold text-slate-600">{q.unit}</span>}
+                  </div>
+                  {!locked && (
+                    <p className="mt-2 text-sm text-slate-400">
+                      {q.topicId.startsWith('tv-') ? '✍️ Gõ đúng dấu thanh, ví dụ: chăm chỉ.' : '✍️ Số thập phân dùng dấu phẩy, ví dụ 0,75. Phân số viết dạng 3/4.'}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {q.type === 'order' && <OrderInput q={q} value={value} onChange={onChange} locked={locked} />}
+              {q.type === 'match' && <MatchInput q={q} value={value} onChange={onChange} locked={locked} />}
+              {q.type === 'self' && <SelfInput q={q} value={value} onChange={onChange} locked={locked} />}
+            </div>
           </div>
-          {!locked && (
-            <p className="mt-2 text-sm text-slate-400">
-              {q.topicId.startsWith('tv-') ? '✍️ Gõ đúng dấu thanh, ví dụ: chăm chỉ.' : '✍️ Số thập phân dùng dấu phẩy, ví dụ 0,75. Phân số viết dạng 3/4.'}
-            </p>
+
+          {showFeedback && (
+            <div
+              ref={feedbackRef}
+              className={`mt-5 rounded-2xl border-2 p-4 animate-pop ${correct ? 'border-emerald-200 bg-emerald-50' : 'border-red-200 bg-red-50'}`}
+            >
+              <p className={`font-display text-2xl font-extrabold ${correct ? 'text-emerald-600' : 'text-red-600'}`}>
+                {q.type === 'self'
+                  ? correct
+                    ? '👍 Em tự đánh giá: làm đúng. Tốt lắm!'
+                    : '💪 Em tự đánh giá: chưa đúng – đọc kĩ gợi ý nhé!'
+                  : correct
+                    ? praiseFor(q.id)
+                    : '🤔 Chưa đúng rồi, xem cách giải nhé!'}
+              </p>
+              {!correct && q.type !== 'self' && (
+                <p className="mt-1 text-slate-700">
+                  Em trả lời: <b>{userAnswerText(q, value)}</b> · Đáp án đúng: <b className="text-emerald-700">{correctAnswerText(q)}</b>
+                </p>
+              )}
+              <div className="mt-3 rounded-xl border-2 border-amber-200 bg-amber-50 p-3.5 text-slate-700">
+                <p className="mb-1 font-display text-lg font-bold text-amber-700">💡 Hướng dẫn giải</p>
+                <p className="whitespace-pre-line leading-relaxed">{q.explanation}</p>
+                <p className="mt-2 text-xs text-slate-400">Nguồn: {q.source}</p>
+              </div>
+            </div>
           )}
         </div>
-      )}
-
-      {q.type === 'order' && <OrderInput q={q} value={value} onChange={onChange} locked={locked} />}
-      {q.type === 'match' && <MatchInput q={q} value={value} onChange={onChange} locked={locked} />}
-      {q.type === 'self' && <SelfInput q={q} value={value} onChange={onChange} locked={locked} />}
-
-      {showFeedback && (
-        <div
-          ref={feedbackRef}
-          className={`mt-5 rounded-2xl border-2 p-4 animate-pop ${correct ? 'border-emerald-200 bg-emerald-50' : 'border-red-200 bg-red-50'}`}>
-          <p className={`font-display text-2xl font-extrabold ${correct ? 'text-emerald-600' : 'text-red-600'}`}>
-            {q.type === 'self'
-              ? correct
-                ? '👍 Em tự đánh giá: làm đúng. Tốt lắm!'
-                : '💪 Em tự đánh giá: chưa đúng – đọc kĩ gợi ý nhé!'
-              : correct
-                ? praiseFor(q.id)
-                : '🤔 Chưa đúng rồi, xem cách giải nhé!'}
-          </p>
-          {!correct && q.type !== 'self' && (
-            <p className="mt-1 text-slate-700">
-              Em trả lời: <b>{userAnswerText(q, value)}</b> · Đáp án đúng: <b className="text-emerald-700">{correctAnswerText(q)}</b>
-            </p>
-          )}
-          <div className="mt-3 rounded-xl border-2 border-amber-200 bg-amber-50 p-3.5 text-slate-700">
-            <p className="mb-1 font-display text-lg font-bold text-amber-700">💡 Hướng dẫn giải</p>
-            <p className="whitespace-pre-line leading-relaxed">{q.explanation}</p>
-            <p className="mt-2 text-xs text-slate-400">Nguồn: {q.source}</p>
-          </div>
-        </div>
-      )}
+      </div>
     </div>
   );
 }

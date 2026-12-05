@@ -13,7 +13,7 @@ const TONE: Record<NonNullable<NudgeMsg['tone']>, string> = {
   cheer: 'border-emerald-300 bg-emerald-50 text-emerald-800',
 };
 
-/** Dòng nhắc nổi ở cuối màn hình (trên thanh nút dính đáy), tự ẩn sau vài giây – đi kèm âm báo để bé thấy cả khi tắt loa */
+/** Dòng nhắc nổi ở cuối màn hình, tự ẩn sau vài giây – đi kèm âm báo để bé thấy cả khi tắt loa */
 export function useNudge(ms = 4500) {
   const [msg, setMsg] = useState<(NudgeMsg & { id: number }) | null>(null);
   const timer = useRef<number>();
@@ -28,7 +28,7 @@ export function useNudge(ms = 4500) {
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   const node = (
-    <div className="pointer-events-none fixed inset-x-0 bottom-28 z-40 flex justify-center px-4" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4" aria-live="polite">
       {msg && (
         <div
           key={msg.id}

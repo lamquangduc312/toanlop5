@@ -1,7 +1,7 @@
 import { ArrowRight, CheckCheck, ChevronLeft, Flag } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { TOPICS } from '../mockData';
-import { buildAttempt, correctAnswerText, isAnswered, isCorrect } from '../lib/grading';
+import { buildAttempt, isAnswered, isCorrect } from '../lib/grading';
 import { playCorrect, playStart, playStreak, playWrong } from '../lib/sound';
 import type { Attempt, QuizSession } from '../types';
 import { useNudge } from './Nudge';
@@ -103,35 +103,54 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
     return () => window.removeEventListener('keydown', h);
   }, []);
 
-  const isRight = isChecked && isCorrect(q, value);
+  /** Lượt có bài đọc → khung rộng để bài đọc nằm cạnh câu hỏi */
+  const wide = session.questions.some((x) => x.passage);
 
   return (
-    <section className="mx-auto max-w-3xl space-y-4 xl:max-w-4xl">
+    <section className={`mx-auto space-y-4 ${wide ? 'max-w-4xl xl:max-w-6xl' : 'max-w-3xl xl:max-w-4xl'}`}>
       {nudge.node}
-      <div className="flex items-center justify-between gap-3">
-        <button onClick={() => (checkedCount ? finish() : onExit())} className="btn btn-white px-3 py-2 text-base">
-          <ChevronLeft className="h-5 w-5" /> {checkedCount ? 'Dừng & xem kết quả' : 'Quay lại'}
+      {/* Thanh trên cùng, dính dưới đầu trang: tiến độ + nút Kiểm tra / Câu tiếp luôn ở trên, không phải kéo xuống */}
+      <div className="card sticky top-[var(--header-h)] z-10 flex items-center gap-3 p-3">
+        <button
+          onClick={() => (checkedCount ? finish() : onExit())}
+          className="btn btn-white shrink-0 px-3 py-2 text-base"
+          title={checkedCount ? 'Dừng & xem kết quả' : 'Quay lại'}
+        >
+          <ChevronLeft className="h-5 w-5" /> <span className="hidden sm:inline">{checkedCount ? 'Dừng' : 'Quay lại'}</span>
         </button>
-        <span className="chip bg-white px-3 py-1.5 font-display text-base font-bold text-emerald-600 ring-2 ring-emerald-100">
-          ⭐ Đúng {correctSoFar}/{checkedCount}
-        </span>
-      </div>
-
-      <div className="card p-4">
-        <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-800">
-          <span aria-hidden>{topic?.emoji ?? '🔁'}</span>
-          {topic?.name ?? session.title}
-        </h1>
-        <div className="mt-2 flex items-center gap-3">
-          <ProgressBar
-            value={(index + (isChecked ? 1 : 0)) / session.questions.length}
-            colorClass={topic?.bar ?? 'bg-gradient-to-r from-pink-400 to-orange-400'}
-            className="h-4"
-          />
-          <span className="shrink-0 font-display text-lg font-bold text-slate-600">
-            {index + 1}/{session.questions.length}
-          </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-display text-lg font-bold leading-tight text-slate-800">
+            <span aria-hidden>{topic?.emoji ?? '🔁'}</span> {topic?.name ?? session.title}
+          </p>
+          <div className="mt-1 flex items-center gap-2">
+            <ProgressBar
+              value={(index + (isChecked ? 1 : 0)) / session.questions.length}
+              colorClass={topic?.bar ?? 'bg-gradient-to-r from-pink-400 to-orange-400'}
+              className="h-3"
+            />
+            <span className="shrink-0 font-display text-base font-bold text-slate-600">
+              {index + 1}/{session.questions.length}
+            </span>
+            <span className="hidden shrink-0 font-display text-base font-bold text-emerald-600 sm:inline">⭐ {correctSoFar}/{checkedCount}</span>
+          </div>
         </div>
+        {!isChecked ? (
+          <button onClick={check} disabled={!isAnswered(q, value)} className="btn btn-pink shrink-0 px-4 py-3 text-xl sm:px-6">
+            <CheckCheck className="h-6 w-6" /> Kiểm tra
+          </button>
+        ) : (
+          <button onClick={next} className="btn btn-indigo shrink-0 px-4 py-3 text-xl sm:px-6">
+            {isLast ? (
+              <>
+                <Flag className="h-6 w-6" /> Kết quả
+              </>
+            ) : (
+              <>
+                Câu tiếp <ArrowRight className="h-6 w-6" />
+              </>
+            )}
+          </button>
+        )}
       </div>
 
       <QuestionCard
@@ -145,34 +164,6 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
         onEnter={isChecked ? next : check}
         autoFocus
       />
-
-      {/* Thanh nút dính đáy màn hình – luôn bấm được, không cần kéo chuột */}
-      <div className="card sticky bottom-3 z-10 flex items-center gap-3 p-3">
-        {isChecked && (
-          <p className={`min-w-0 flex-1 font-display text-lg font-bold sm:text-xl ${isRight ? 'text-emerald-600' : 'text-red-600'}`}>
-            {q.type === 'self' ? (isRight ? '👍 Đúng' : '💪 Chưa đúng') : isRight ? '✅ Đúng rồi!' : <>❌ Đáp án: <span className="text-emerald-700">{correctAnswerText(q)}</span></>}
-          </p>
-        )}
-        <div className="ml-auto shrink-0">
-          {!isChecked ? (
-            <button onClick={check} disabled={!isAnswered(q, value)} className="btn btn-pink px-8 py-3 text-xl">
-              <CheckCheck className="h-6 w-6" /> Kiểm tra
-            </button>
-          ) : (
-            <button onClick={next} className="btn btn-indigo px-8 py-3 text-xl">
-              {isLast ? (
-                <>
-                  <Flag className="h-6 w-6" /> Xem kết quả
-                </>
-              ) : (
-                <>
-                  Câu tiếp <ArrowRight className="h-6 w-6" />
-                </>
-              )}
-            </button>
-          )}
-        </div>
-      </div>
     </section>
   );
 }

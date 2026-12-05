@@ -114,6 +114,8 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
   const unanswered = session.questions.length - answeredCount;
 
   const last = session.questions.length - 1;
+  /** Đề có bài đọc → khung rộng để bài đọc nằm cạnh câu hỏi */
+  const wide = session.questions.some((x) => x.passage);
   const go = (i: number) => setIndex(Math.max(0, Math.min(last, i)));
 
   // Sang câu khác → về đầu trang để thấy ngay đề bài
@@ -145,9 +147,10 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
   }, []);
 
   return (
-    <section className="mx-auto max-w-4xl space-y-4 xl:max-w-5xl">
+    <section className={`mx-auto space-y-4 ${wide ? 'max-w-5xl xl:max-w-6xl' : 'max-w-4xl xl:max-w-5xl'}`}>
       {nudge.node}
-      <div className="card sticky top-[84px] z-10 flex flex-wrap items-center gap-3 p-3">
+      {/* Thanh trên cùng, dính dưới đầu trang: giờ + chuyển câu + nộp bài luôn ở trên, không phải kéo xuống */}
+      <div className="card sticky top-[var(--header-h)] z-10 flex flex-wrap items-center gap-2 p-3 sm:gap-3">
         <button onClick={() => setConfirm('exit')} className="btn btn-white p-2" title="Thoát" aria-label="Thoát bài thi">
           <X className="h-5 w-5" />
         </button>
@@ -158,9 +161,20 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
           </p>
         </div>
         <Timer remainingSec={remaining} totalSec={totalSec} />
-        <button onClick={() => setConfirm('submit')} className="btn btn-pink">
-          <Send className="h-5 w-5" /> Nộp bài
-        </button>
+        <div className="order-last flex w-full items-center gap-2 sm:order-none sm:w-auto">
+          <button onClick={() => go(index - 1)} disabled={index === 0} className="btn btn-white px-3" title="Câu trước (←)" aria-label="Câu trước">
+            <ChevronLeft className="h-5 w-5" /> <span className="hidden xl:inline">Câu trước</span>
+          </button>
+          <span className="flex-1 text-center font-display text-lg font-bold text-slate-500 sm:flex-none">
+            {index + 1}/{session.questions.length}
+          </span>
+          <button onClick={() => go(index + 1)} disabled={index === last} className="btn btn-indigo whitespace-nowrap px-3" title="Câu sau (→)" aria-label="Câu sau">
+            <span className="sm:hidden xl:inline">Câu sau</span> <ChevronRight className="h-5 w-5" />
+          </button>
+          <button onClick={() => setConfirm('submit')} className="btn btn-pink whitespace-nowrap px-3 sm:px-5">
+            <Send className="h-5 w-5" /> Nộp bài
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -194,25 +208,6 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
         onEnter={() => go(index + 1)}
         autoFocus
       />
-
-      {/* Thanh chuyển câu dính đáy màn hình – không cần kéo chuột */}
-      <div className="card sticky bottom-3 z-10 flex items-center justify-between gap-3 p-3">
-        <button onClick={() => go(index - 1)} disabled={index === 0} className="btn btn-white">
-          <ChevronLeft className="h-5 w-5" /> Câu trước
-        </button>
-        <span className="font-display text-lg font-bold text-slate-500">
-          {index + 1}/{session.questions.length}
-        </span>
-        {index < last ? (
-          <button onClick={() => go(index + 1)} className="btn btn-indigo">
-            Câu sau <ChevronRight className="h-5 w-5" />
-          </button>
-        ) : (
-          <button onClick={() => setConfirm('submit')} className="btn btn-pink">
-            <Send className="h-5 w-5" /> Nộp bài
-          </button>
-        )}
-      </div>
 
       {confirm && (
         <div className="fixed inset-0 z-30 grid place-items-center bg-slate-900/40 p-4">
