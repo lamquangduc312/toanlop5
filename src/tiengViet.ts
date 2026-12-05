@@ -14,6 +14,7 @@ import { DE_6_9 } from './tv/de06-09';
 import { DE_10_13 } from './tv/de10-13';
 import { DE_14_17 } from './tv/de14-17';
 import { VIET } from './tv/viet';
+import { WRITING_QUESTIONS } from './tv/doanVan';
 import type { Passage, TvSet } from './tv/bank';
 
 export const TV_EXAM_MIN = 30;
@@ -156,7 +157,7 @@ export const TV_LEARNING_PATH: { id: string; title: string; emoji: string; descr
 ];
 
 // ---------- Dữ liệu từng nhóm đề (src/tv/*.ts) ----------
-const SETS: TvSet[] = [DE_1_5, DE_6_9, DE_10_13, DE_14_17, VIET];
+const SETS: TvSet[] = [DE_1_5, DE_6_9, DE_10_13, DE_14_17, VIET, { passages: {}, questions: WRITING_QUESTIONS, exams: [] }];
 
 export type { Passage };
 

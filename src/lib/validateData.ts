@@ -65,7 +65,8 @@ export function validateData(): ValidationReport {
     seen.add(q.id);
 
     if (!topicIds.has(q.topicId)) errors.push(`${where}: chủ đề "${q.topicId}" không tồn tại.`);
-    else if (!new RegExp(`^${ID_PREFIX[q.topicId]}\\d+[a-z]?$`).test(q.id))
+    // Câu sinh tự động từ bài mẫu đoạn văn (src/tv/doanVan.ts) có mã dạng vd-<bài>-…
+    else if (!q.id.startsWith('vd-') && !new RegExp(`^${ID_PREFIX[q.topicId]}\\d+[a-z]?$`).test(q.id))
       warnings.push(`${where}: mã nên bắt đầu bằng "${ID_PREFIX[q.topicId]}" cho chủ đề ${q.topicId}.`);
 
     if (!q.prompt.trim()) errors.push(`${where}: thiếu đề bài.`);

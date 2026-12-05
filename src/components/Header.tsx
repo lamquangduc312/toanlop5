@@ -6,7 +6,7 @@ import type { DataSource } from '../lib/storage';
 import { SUBJECT_LIST } from '../subjects';
 import type { Subject } from '../types';
 
-export type Tab = 'topics' | 'formulas' | 'exams' | 'stats' | 'rank';
+export type Tab = 'write' | 'topics' | 'formulas' | 'exams' | 'stats' | 'rank';
 
 interface Props {
   tab: Tab;
@@ -18,6 +18,7 @@ interface Props {
 }
 
 const TABS: { id: Tab; label: string; short: string; emoji: string; active: string }[] = [
+  { id: 'write', label: 'Viết đoạn văn – bàn tay đoạn văn', short: 'Viết văn', emoji: '✍️', active: 'bg-orange-500 border-orange-700 text-white' },
   { id: 'exams', label: 'Làm cả đề có giờ', short: 'Làm đề', emoji: '⏱️', active: 'bg-indigo-500 border-indigo-700 text-white' },
   { id: 'topics', label: 'Học theo chủ đề', short: 'Chủ đề', emoji: '📚', active: 'bg-pink-500 border-pink-700 text-white' },
   { id: 'formulas', label: 'Sổ tay công thức', short: 'Công thức', emoji: '📐', active: 'bg-lime-500 border-lime-700 text-white' },
@@ -109,7 +110,7 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
 
         {showNav && (
           <nav className="order-4 flex w-full gap-1.5 sm:gap-2">
-            {TABS.filter((t) => subject === 'toan' || t.id !== 'formulas').map(({ id, label, short, emoji, active }) => (
+            {TABS.filter((t) => (subject === 'toan' ? t.id !== 'write' : t.id !== 'formulas')).map(({ id, label, short, emoji, active }) => (
               <button
                 key={id}
                 onClick={() => onTab(id)}

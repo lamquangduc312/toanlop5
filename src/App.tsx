@@ -9,6 +9,8 @@ import ResultView from './components/ResultView';
 import StatsDashboard from './components/StatsDashboard';
 import TopicList from './components/TopicList';
 import TopicPractice from './components/TopicPractice';
+import WritingStudio from './components/WritingStudio';
+import { buildWarmupSession, buildWritingSession, parseWritingRef, skipWarmupToday, WARMUP_ID, warmupDue, warmupSkippedToday } from './lib/writing';
 import { LearnerContext, useAccount, type LearnerInfo } from './lib/account';
 import { saveProgress } from './lib/children';
 import {
@@ -43,8 +45,10 @@ export interface RoundInfo {
 export default function App() {
   const account = useAccount();
   const { user, child, ready, replaceChild } = account;
-  const [tab, setTab] = useState<Tab>('exams');
   const [subject, setSubjectState] = useState<Subject>(loadSubject);
+  // Tiếng Việt: mở tab Viết văn trước (ưu tiên ôn đoạn văn)
+  const [tab, setTab] = useState<Tab>(() => (loadSubject() === 'tv' ? 'write' : 'exams'));
+  const [warmupHidden, setWarmupHidden] = useState(false);
   const [screen, setScreen] = useState<Screen>({ kind: 'home' });
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [dataSource, setDataSource] = useState<DataSource>('guest');
@@ -130,8 +134,9 @@ export default function App() {
   const changeSubject = (s: Subject) => {
     setSubjectState(s);
     saveSubject(s);
-    // Sổ tay công thức chỉ có ở môn Toán
-    if (s !== 'toan' && tab === 'formulas') setTab('topics');
+    // Tiếng Việt mở tab Viết văn; Sổ tay công thức chỉ có ở Toán, Viết văn chỉ có ở Tiếng Việt
+    if (s === 'tv' && s !== subject) setTab('write');
+    if (s === 'toan' && tab === 'write') setTab('exams');
     setScreen({ kind: 'home' });
   };
 
@@ -147,7 +152,7 @@ export default function App() {
       const next = [attempt, ...before];
       const starsGained = computeStars(next).total - computeStars(before).total;
       const round =
-        session.mode === 'exam'
+        session.mode === 'exam' || session.refId === WARMUP_ID
           ? undefined
           : {
               done: roundsToday(next),
@@ -182,6 +187,9 @@ export default function App() {
   const retry = (session: QuizSession) => {
     if (session.mode === 'topic') return startTopic(session.refId as TopicId);
     if (session.refId === DAI_KIM_REVIEW_ID) return startDaiKimReview();
+    const w = parseWritingRef(session.refId);
+    if (w) return start(buildWritingSession(w.sampleId, w.level));
+    if (session.refId === WARMUP_ID) return start(buildWarmupSession());
     if (session.mode === 'review') return startReview();
     if (session.refId === 'random') return start(buildRandomExamSession('toan'));
     if (session.refId.startsWith('random-')) return start(buildRandomExamSession(session.refId.slice(7) as Subject));
@@ -250,6 +258,7 @@ export default function App() {
             />
           )}
           {screen.kind === 'home' && tab === 'rank' && <Leaderboard />}
+          {screen.kind === 'home' && tab === 'write' && subject === 'tv' && <WritingStudio attempts={attempts} onStart={start} />}
 
           {screen.kind === 'quiz' &&
             (screen.session.mode === 'exam' ? (
@@ -283,6 +292,38 @@ export default function App() {
 
 
         {panelOpen && <AccountPanel account={account} onClose={() => setPanelOpen(false)} />}
+
+        {/* Khởi động dàn ý đoạn văn – nhắc giãn dần (ngày 1, 2, 4, 7 rồi hằng tuần) khi vào môn Tiếng Việt */}
+        {screen.kind === 'home' && subject === 'tv' && !loading && !warmupHidden && !panelOpen && warmupDue(attempts) && !warmupSkippedToday() && (
+          <div className="fixed inset-0 z-30 grid place-items-center bg-slate-900/40 p-4">
+            <div className="card w-full max-w-sm p-6 text-center animate-pop">
+              <p className="text-5xl" aria-hidden>
+                🖐️
+              </p>
+              <p className="mt-2 font-display text-2xl font-extrabold text-slate-800">Khởi động dàn ý – 1 phút</p>
+              <div className="mt-5 flex justify-center gap-3">
+                <button
+                  onClick={() => {
+                    skipWarmupToday();
+                    setWarmupHidden(true);
+                  }}
+                  className="btn btn-white"
+                >
+                  Để sau
+                </button>
+                <button
+                  onClick={() => {
+                    setWarmupHidden(true);
+                    start(buildWarmupSession());
+                  }}
+                  className="btn btn-orange"
+                >
+                  Bắt đầu
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </LearnerContext.Provider>
   );

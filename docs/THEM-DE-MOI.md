@@ -24,6 +24,9 @@ Loại: đề trường   (hoặc: đề luyện sách)
 Làm theo kịch bản docs/THEM-DE-MOI.md
 ```
 
+**Bài văn mẫu (đoạn văn) Tiếng Việt**: chép file vào `Tieng_Viet\` rồi nhắn:
+`Thêm bài văn mẫu từ file … vào tab Viết văn` (ghi rõ dạng: nêu cảm xúc về câu chuyện / giới thiệu nhân vật; nếu có truyện gốc thì gửi kèm để làm phần Thực hành).
+
 **Đề Tiếng Việt**: chép vào `E:\HA NGAN\Toan_Lop5\Tieng_Viet\` và ghi thêm dòng `Môn: Tiếng Việt`. Đề sẽ hiện khi bấm nút **📖 Tiếng Việt** ở đầu trang.
 
 Muốn thêm câu vào ngân hàng **mà không tạo đề riêng** (ví dụ đề cương cô giao), viết:

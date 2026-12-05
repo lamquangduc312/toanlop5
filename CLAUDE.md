@@ -41,6 +41,11 @@ Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:
 - **Tiếng Việt**: `src/tiengViet.ts` (7 chủ đề, lộ trình 3 phần) + dữ liệu `src/tv/*.ts` (mỗi file một nhóm đề: `passages` bài đọc, `questions`, `exams`). Factory trong `src/tv/bank.ts`: `DH` đọc hiểu (dh), `DNG` đồng nghĩa (dng), `DAN` đa nghĩa (dan), `TL` từ loại & đại từ (tl), `GN` gạch ngang (gn), `DP` điệp từ (dp), `VD` viết đoạn văn (vd); dạng `mc / tf / input / order / match / self`; `pas('<mã bài đọc>', câu)` gắn bài đọc.
 - TV `mc` ≥ 3 phương án được XÁO cố định theo mã câu (`mixOptions`) → trong hướng dẫn giải KHÔNG nhắc chữ cái A/B/C/D, nhắc theo nội dung.
 - Câu `self` (tự viết, tự chấm) chỉ dùng khi luyện; trong đề có giờ thay bằng câu `mc` tương đương (`npm run check` chặn `self` trong đề).
+- **Viết đoạn văn (ƯU TIÊN, tab "✍️ Viết văn" – chỉ môn TV, mở đầu tiên)**: `src/tv/doanVan.ts` + `components/WritingStudio.tsx` + `lib/writing.ts`.
+  - "Bàn tay đoạn văn": 5 ngón = 5 ý, câu thần chú `Giới – Tóm – Thích – Cảm – Kết` (cảm xúc về câu chuyện) / `Giới – Dáng – Tính – Nghĩa – Kết` (giới thiệu nhân vật) trong `OUTLINES` (kèm ý cần có + khung câu từ tài liệu Buổi 22).
+  - Mỗi bài mẫu trong `SAMPLES`: chia câu, gắn ngón `f` (0–4), `cloze` (cụm từ then chốt), `missing` (bài mẫu thiếu ý gì), `frameTask` (truyện khác để viết theo khung), `practice` (tuỳ chọn: truyện gốc trong PASSAGES + 5 câu lập dàn ý). Câu hỏi 6 bậc tự sinh, mã `vd-<id>-n/x/c/k/t/p…` – KHÔNG đổi `id` bài mẫu đã đưa lên.
+  - **Phụ huynh gửi thêm bài mẫu** → thêm 1 phần tử `SAMPLES` (giữ nguyên văn bài mẫu, chỉ sửa lỗi chính tả rõ ràng), nếu có truyện gốc thì thêm vào PASSAGES (`src/tv/viet.ts`) và `practice`. `npm run check` rồi mở tab Viết văn kiểm tra tô màu.
+  - Khởi động dàn ý: hộp nhắc khi vào môn TV, 2 câu `vd-k-*`, giãn cách 1 → 1 → 2 → 3 → 7 ngày theo chuỗi lần đúng hết (`warmupDue`); "Để sau" = bỏ qua trong ngày.
 - Thêm đề TV mới: tạo `src/tv/<nhóm>.ts` theo mẫu `de14-17.ts`, thêm vào `SETS` trong `tiengViet.ts`; mã đề `dai-kim-tv-<n>` hoặc tên khác không dấu. Đề gốc không có đáp án → tự giải, ghi "(Đã sửa đề: …)" khi đề in lỗi.
 
 ## Đăng nhập, hồ sơ bé, sao, xếp hạng
