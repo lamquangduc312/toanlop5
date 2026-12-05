@@ -230,6 +230,14 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
     if (autoFocus && q.type === 'input' && !locked) inputRef.current?.focus();
   }, [autoFocus, q.id, q.type, locked]);
 
+  // Vừa bấm Kiểm tra → tự cuộn tới ô đúng/sai, bé không phải kéo chuột (trang Kết quả hiện sẵn nên không cuộn)
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const hadFeedback = useRef(showFeedback);
+  useEffect(() => {
+    if (showFeedback && !hadFeedback.current) feedbackRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    hadFeedback.current = showFeedback;
+  }, [showFeedback]);
+
   return (
     <div className="card p-5 sm:p-6">
       <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -310,7 +318,9 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
       {q.type === 'self' && <SelfInput q={q} value={value} onChange={onChange} locked={locked} />}
 
       {showFeedback && (
-        <div className={`mt-5 rounded-2xl border-2 p-4 animate-pop ${correct ? 'border-emerald-200 bg-emerald-50' : 'border-red-200 bg-red-50'}`}>
+        <div
+          ref={feedbackRef}
+          className={`mt-5 rounded-2xl border-2 p-4 animate-pop ${correct ? 'border-emerald-200 bg-emerald-50' : 'border-red-200 bg-red-50'}`}>
           <p className={`font-display text-2xl font-extrabold ${correct ? 'text-emerald-600' : 'text-red-600'}`}>
             {q.type === 'self'
               ? correct

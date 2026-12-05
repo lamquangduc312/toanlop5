@@ -5,6 +5,7 @@ import { subjectOfTopic } from '../mockData';
 import { playReminder, playStart, playTimeUp } from '../lib/sound';
 import { SUBJECTS } from '../subjects';
 import { useNudge } from './Nudge';
+import { optionKey, typingTarget } from './keys';
 import type { Attempt, QuizSession } from '../types';
 import QuestionCard from './QuestionCard';
 import Timer from './Timer';
@@ -112,6 +113,37 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
   const submitHint = SUBJECTS[subjectOfTopic(session.questions[0]?.topicId ?? 'tinh-toan')].submitHint;
   const unanswered = session.questions.length - answeredCount;
 
+  const last = session.questions.length - 1;
+  const go = (i: number) => setIndex(Math.max(0, Math.min(last, i)));
+
+  // Sang câu khác → về đầu trang để thấy ngay đề bài
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) firstRender.current = false;
+    else window.scrollTo({ top: 0 });
+  }, [index]);
+
+  // Phím tắt: ← → / Enter = chuyển câu, 1–4 hoặc A–D = chọn đáp án
+  const onKey = useRef<(e: KeyboardEvent) => void>();
+  onKey.current = (e) => {
+    if (confirm || e.repeat || e.ctrlKey || e.metaKey || e.altKey || typingTarget(e.target)) return;
+    if (e.key === 'ArrowRight' || e.key === 'Enter') {
+      e.preventDefault();
+      go(index + 1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      go(index - 1);
+    } else if (q.type === 'mc') {
+      const i = optionKey(e.key, q.options.length);
+      if (i >= 0) setAnswers((a) => ({ ...a, [q.id]: String(i) }));
+    }
+  };
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => onKey.current?.(e);
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, []);
+
   return (
     <section className="mx-auto max-w-4xl space-y-4 xl:max-w-5xl">
       {nudge.node}
@@ -137,7 +169,7 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
           return (
             <button
               key={x.id}
-              onClick={() => setIndex(i)}
+              onClick={() => go(i)}
               aria-label={`Câu ${i + 1}${done ? ' – đã làm' : ''}`}
               className={`h-11 w-11 rounded-xl border-2 border-b-4 font-display text-lg font-bold transition active:translate-y-0.5 ${
                 i === index
@@ -159,21 +191,27 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
         index={index}
         value={answers[q.id] ?? ''}
         onChange={(v) => setAnswers((a) => ({ ...a, [q.id]: v }))}
-        onEnter={() => setIndex((i) => Math.min(i + 1, session.questions.length - 1))}
+        onEnter={() => go(index + 1)}
         autoFocus
       />
 
-      <div className="flex justify-between">
-        <button onClick={() => setIndex((i) => Math.max(0, i - 1))} disabled={index === 0} className="btn btn-white">
+      {/* Thanh chuyển câu dính đáy màn hình – không cần kéo chuột */}
+      <div className="card sticky bottom-3 z-10 flex items-center justify-between gap-3 p-3">
+        <button onClick={() => go(index - 1)} disabled={index === 0} className="btn btn-white">
           <ChevronLeft className="h-5 w-5" /> Câu trước
         </button>
-        <button
-          onClick={() => setIndex((i) => Math.min(session.questions.length - 1, i + 1))}
-          disabled={index === session.questions.length - 1}
-          className="btn btn-indigo"
-        >
-          Câu sau <ChevronRight className="h-5 w-5" />
-        </button>
+        <span className="font-display text-lg font-bold text-slate-500">
+          {index + 1}/{session.questions.length}
+        </span>
+        {index < last ? (
+          <button onClick={() => go(index + 1)} className="btn btn-indigo">
+            Câu sau <ChevronRight className="h-5 w-5" />
+          </button>
+        ) : (
+          <button onClick={() => setConfirm('submit')} className="btn btn-pink">
+            <Send className="h-5 w-5" /> Nộp bài
+          </button>
+        )}
       </div>
 
       {confirm && (

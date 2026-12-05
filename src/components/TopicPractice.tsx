@@ -1,10 +1,11 @@
 import { ArrowRight, CheckCheck, ChevronLeft, Flag } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { TOPICS } from '../mockData';
-import { buildAttempt, isAnswered, isCorrect } from '../lib/grading';
+import { buildAttempt, correctAnswerText, isAnswered, isCorrect } from '../lib/grading';
 import { playCorrect, playStart, playStreak, playWrong } from '../lib/sound';
 import type { Attempt, QuizSession } from '../types';
 import { useNudge } from './Nudge';
+import { optionKey, typingTarget } from './keys';
 import ProgressBar from './ProgressBar';
 import QuestionCard from './QuestionCard';
 
@@ -74,6 +75,36 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
     }
   };
 
+  // Sang câu mới → về đầu trang để thấy ngay đề bài
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) firstRender.current = false;
+    else window.scrollTo({ top: 0 });
+  }, [index]);
+
+  // Phím tắt: Enter = Kiểm tra / Câu tiếp, 1–4 hoặc A–D = chọn đáp án (ô nhập tự xử lí Enter của nó)
+  const onKey = useRef<(e: KeyboardEvent) => void>();
+  onKey.current = (e) => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || typingTarget(e.target)) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (isChecked) next();
+      else check();
+      return;
+    }
+    if (q.type === 'mc' && !isChecked) {
+      const i = optionKey(e.key, q.options.length);
+      if (i >= 0) setAnswers((a) => ({ ...a, [q.id]: String(i) }));
+    }
+  };
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => onKey.current?.(e);
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, []);
+
+  const isRight = isChecked && isCorrect(q, value);
+
   return (
     <section className="mx-auto max-w-3xl space-y-4 xl:max-w-4xl">
       {nudge.node}
@@ -115,24 +146,32 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
         autoFocus
       />
 
-      <div className="flex justify-end">
-        {!isChecked ? (
-          <button onClick={check} disabled={!isAnswered(q, value)} className="btn btn-pink px-8 py-3 text-xl">
-            <CheckCheck className="h-6 w-6" /> Kiểm tra
-          </button>
-        ) : (
-          <button onClick={next} className="btn btn-indigo px-8 py-3 text-xl">
-            {isLast ? (
-              <>
-                <Flag className="h-6 w-6" /> Xem kết quả
-              </>
-            ) : (
-              <>
-                Câu tiếp theo <ArrowRight className="h-6 w-6" />
-              </>
-            )}
-          </button>
+      {/* Thanh nút dính đáy màn hình – luôn bấm được, không cần kéo chuột */}
+      <div className="card sticky bottom-3 z-10 flex items-center gap-3 p-3">
+        {isChecked && (
+          <p className={`min-w-0 flex-1 font-display text-lg font-bold sm:text-xl ${isRight ? 'text-emerald-600' : 'text-red-600'}`}>
+            {q.type === 'self' ? (isRight ? '👍 Đúng' : '💪 Chưa đúng') : isRight ? '✅ Đúng rồi!' : <>❌ Đáp án: <span className="text-emerald-700">{correctAnswerText(q)}</span></>}
+          </p>
         )}
+        <div className="ml-auto shrink-0">
+          {!isChecked ? (
+            <button onClick={check} disabled={!isAnswered(q, value)} className="btn btn-pink px-8 py-3 text-xl">
+              <CheckCheck className="h-6 w-6" /> Kiểm tra
+            </button>
+          ) : (
+            <button onClick={next} className="btn btn-indigo px-8 py-3 text-xl">
+              {isLast ? (
+                <>
+                  <Flag className="h-6 w-6" /> Xem kết quả
+                </>
+              ) : (
+                <>
+                  Câu tiếp <ArrowRight className="h-6 w-6" />
+                </>
+              )}
+            </button>
+          )}
+        </div>
       </div>
     </section>
   );
