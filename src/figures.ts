@@ -430,6 +430,23 @@ export const FIGURES: Record<string, string> = {
         text(O[0], O[1] + 18, 'O'),
     );
   })(),
+  'dk5-duong-cao': (() => {
+    const A: P = [150, 20];
+    const B: P = [40, 150];
+    const C: P = [250, 150];
+    const K: P = [127.6, 46.4];
+    return svg(
+      290,
+      180,
+      poly([A, B, C], LIGHT) +
+        line(C, K) +
+        right(K, [0.646, -0.763], [0.763, 0.646], 9) +
+        text(A[0], A[1] - 6, 'A') +
+        text(B[0] - 6, B[1] + 16, 'B', 'end') +
+        text(C[0] + 6, C[1] + 16, 'C', 'start') +
+        text(K[0] - 8, K[1] + 2, 'K', 'end'),
+    );
+  })(),
   'dk6-thang-vuong': svg(
     300,
     150,

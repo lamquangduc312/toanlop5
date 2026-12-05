@@ -254,7 +254,7 @@ export default function App() {
               starsGained={screen.starsGained}
               round={screen.round}
               onRetry={() => retry(screen.session)}
-              onHome={() => goHome(screen.session.mode === 'exam' ? 'exams' : 'topics')}
+              onHome={() => goHome()}
               onPracticeTopic={startTopic}
             />
           )}
