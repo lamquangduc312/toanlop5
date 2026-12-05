@@ -38,7 +38,7 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
   return (
     <header className="sticky top-0 z-20 border-b-2 border-orange-100 bg-white/90 backdrop-blur">
       <div className="h-1.5 bg-[linear-gradient(90deg,#f472b6,#fb923c,#facc15,#34d399,#38bdf8,#a78bfa)]" />
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-2 px-4 py-3 sm:gap-3">
+      <div className="mx-auto flex w-full max-w-[1800px] flex-wrap items-center gap-2 px-4 py-3 sm:gap-3 sm:px-6 lg:px-8">
         <div className="order-1 flex min-w-0 flex-1 basis-0 items-center gap-2 sm:flex-none sm:basis-auto sm:gap-3">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border-b-4 border-pink-700 bg-gradient-to-br from-orange-400 to-pink-500 font-display text-2xl sm:text-3xl font-extrabold text-white shadow-sm sm:h-12 sm:w-12">
             5

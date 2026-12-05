@@ -242,7 +242,7 @@ export default function TopicList({ subject, stats, roundsDone, onStart, onRevie
               )}
             </div>
             {open && (
-              <div className="grid gap-5 md:grid-cols-2">
+              <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3 min-[1700px]:grid-cols-4">
                 {topics.map((topic) => {
                   const label = PARENT_IDS.has(topic.id) ? `Phần ${pi + 1} · Ôn tổng hợp cả phần` : `Chủ đề ${pi + 1}.${++k}`;
                   return <TopicCard key={topic.id} topic={topic} label={label} stat={statOf(topic.id)} onStart={() => onStart(topic.id)} />;

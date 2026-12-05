@@ -113,7 +113,7 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
   const unanswered = session.questions.length - answeredCount;
 
   return (
-    <section className="mx-auto max-w-4xl space-y-4">
+    <section className="mx-auto max-w-4xl space-y-4 xl:max-w-5xl">
       {nudge.node}
       <div className="card sticky top-[84px] z-10 flex flex-wrap items-center gap-3 p-3">
         <button onClick={() => setConfirm('exit')} className="btn btn-white p-2" title="Thoát" aria-label="Thoát bài thi">

@@ -148,7 +148,7 @@ function ExamGroupBlock({
       <p className="font-display text-sm font-bold uppercase tracking-wider text-indigo-600">Bước {step}</p>
       <h2 className="text-2xl font-bold text-slate-800">{title}</h2>
       <p className="mb-3 text-sm text-slate-500">{hint}</p>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[1700px]:grid-cols-5">
         {exams.map((exam, i) => (
           <ExamCard key={exam.id} exam={exam} index={i + offset} summary={stats.examSummary[exam.id]} onStart={() => onStart(exam.id)} />
         ))}
@@ -191,7 +191,7 @@ export default function ExamList({ subject, stats, onStart, onStartRandom, onSta
             <p className="text-sm text-slate-600">Đề cô giao trên lớp – mỗi đề {info.examMin} phút như thi thật. Câu sai được lưu lại để luyện tiếp theo chuyên đề.</p>
           </div>
           <DaiKimMistakes subject={subject} stats={stats} onStartTopic={onStartTopic} onReviewDaiKim={onReviewDaiKim} />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[1700px]:grid-cols-5">
             {daiKimExams.map((exam) => (
               <ExamCard key={exam.id} exam={exam} index={4} summary={stats.examSummary[exam.id]} onStart={() => onStart(exam.id)} />
             ))}

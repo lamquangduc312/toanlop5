@@ -55,7 +55,7 @@ export default function ResultView({ attempt, saveState, starsGained, round, onR
     .sort((a, b) => a.acc - b.acc);
 
   return (
-    <section className="mx-auto max-w-3xl space-y-5">
+    <section className="mx-auto max-w-3xl space-y-5 xl:max-w-4xl">
       <div className={`relative overflow-hidden rounded-3xl bg-gradient-to-br ${c.cls} p-6 text-white shadow-xl animate-pop`}>
         <span className="pointer-events-none absolute right-4 top-4 text-7xl leading-none animate-floaty sm:right-6 sm:top-5 sm:text-8xl" aria-hidden>
           {c.emoji}

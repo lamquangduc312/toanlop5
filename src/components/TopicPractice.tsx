@@ -75,7 +75,7 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
   };
 
   return (
-    <section className="mx-auto max-w-3xl space-y-4">
+    <section className="mx-auto max-w-3xl space-y-4 xl:max-w-4xl">
       {nudge.node}
       <div className="flex items-center justify-between gap-3">
         <button onClick={() => (checkedCount ? finish() : onExit())} className="btn btn-white px-3 py-2 text-base">
