@@ -4,6 +4,7 @@ import { formatScore } from '../lib/grading';
 import { buildWarmupSession, buildWritingSession, PASS_SCORE, writingProgress } from '../lib/writing';
 import { FINGER_STYLE, LEVEL_IDS, LEVELS, OUTLINES, SAMPLES, type Outline, type OutlineId, type Sample } from '../tv/doanVan';
 import type { Attempt, QuizSession } from '../types';
+import { scoreLevel, TONES } from './ScoreLevel';
 
 interface Props {
   attempts: Attempt[];
@@ -115,7 +116,15 @@ function SampleCard({ sample, best, onStart }: { sample: Sample; best: Record<nu
             <button
               key={l.n}
               onClick={() => onStart(buildWritingSession(sample.id, l.n))}
-              className={`btn px-3 py-2 text-sm ${isNext ? 'btn-orange' : passed ? 'border-emerald-700 bg-emerald-500 text-white' : 'btn-white'}`}
+              className={`btn px-3 py-2 text-sm ${
+                passed
+                  ? 'border-emerald-700 bg-emerald-500 text-white'
+                  : score != null
+                    ? `${TONES[scoreLevel(score).tone].badge} text-white` // đã làm chưa đạt → màu theo điểm
+                    : isNext
+                      ? 'btn-orange'
+                      : 'btn-white'
+              }`}
               title={score != null ? `Điểm cao nhất ${formatScore(score)}` : 'Chưa làm'}
             >
               {passed ? '✅' : isNext ? <Play className="h-4 w-4 fill-current" /> : l.emoji} {l.n === 6 ? l.name : `Bậc ${l.n}: ${l.name}`}

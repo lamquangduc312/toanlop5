@@ -1,6 +1,6 @@
 import { Loader2, RefreshCw, RotateCcw } from 'lucide-react';
 import { useMemo } from 'react';
-import { pathOf, TOPICS } from '../mockData';
+import { pathOf, QUESTION_MAP, TOPICS } from '../mockData';
 import { SUBJECTS } from '../subjects';
 import { formatDuration, formatScore } from '../lib/grading';
 import type { Attempt, Stats, Subject, TopicId } from '../types';
@@ -11,6 +11,8 @@ import MistakeStats from './MistakeStats';
 import WeeklyProgress from './WeeklyProgress';
 import ProgressBar from './ProgressBar';
 import { LEVEL_BADGE } from './TopicList';
+import { TONES, TOPIC_TONE } from './ScoreLevel';
+import { questionsOfTopic } from '../lib/session';
 
 interface Props {
   subject: Subject;
@@ -21,6 +23,8 @@ interface Props {
   onPracticeTopic: (topicId: TopicId) => void;
   onReview: () => void;
   onPracticeQuestions: (questionIds: string[], title: string) => void;
+  /** Chỉ làm lại các câu còn sai của một chủ đề */
+  onFixTopic: (topicId: TopicId) => void;
 }
 
 const MODE_LABEL: Record<Attempt['mode'], string> = { topic: '📚 Chủ đề', exam: '⏱️ Làm đề', review: '🔁 Ôn câu sai' };
@@ -37,7 +41,13 @@ function StatCard({ emoji, label, value, cls }: { emoji: string; label: string; 
   );
 }
 
-export default function StatsDashboard({ subject, stats, attempts: allAttempts, loading, onRefresh, onPracticeTopic, onReview, onPracticeQuestions }: Props) {
+export default function StatsDashboard({ subject, stats, attempts: allAttempts, loading, onRefresh, onPracticeTopic, onReview, onPracticeQuestions, onFixTopic }: Props) {
+  const wrongSet = new Set(stats.needReviewIds);
+  const wrongOf = (id: TopicId) => questionsOfTopic(id).filter((q) => wrongSet.has(q.id)).length;
+  /** Chủ đề (dạng lá) còn câu sai, nhiều nhất trước */
+  const wrongTopics = TOPICS.map((topic) => ({ topic, n: stats.needReviewIds.filter((id) => QUESTION_MAP[id]?.topicId === topic.id).length }))
+    .filter((x) => x.n > 0)
+    .sort((a, b) => b.n - a.n);
   const { name } = useLearner();
   // Chỉ xét bài làm của môn đang chọn
   const attempts = useMemo(() => allAttempts.filter((a) => attemptSubject(a) === subject), [allAttempts, subject]);
@@ -76,6 +86,11 @@ export default function StatsDashboard({ subject, stats, attempts: allAttempts, 
                   </span>
                   <span className="flex-1 font-medium text-slate-700">{topic.name}</span>
                   <span className="font-display text-lg font-bold text-rose-600">Đúng {Math.round((s.accuracy ?? 0) * 100)}%</span>
+                  {wrongOf(s.topicId) > 0 && (
+                    <button onClick={() => onFixTopic(s.topicId)} className="btn border-rose-700 bg-rose-500 px-3 py-1.5 text-sm text-white hover:bg-rose-400">
+                      🎯 {wrongOf(s.topicId)} câu sai
+                    </button>
+                  )}
                   <button onClick={() => onPracticeTopic(s.topicId)} className={`btn px-3 py-1.5 text-sm ${topic.btn}`}>
                     Ôn ngay
                   </button>
@@ -83,6 +98,20 @@ export default function StatsDashboard({ subject, stats, attempts: allAttempts, 
               );
             })}
           </ul>
+          {wrongTopics.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {wrongTopics.map(({ topic, n }) => (
+                <button
+                  key={topic.id}
+                  onClick={() => onFixTopic(topic.id)}
+                  className={`chip border-2 px-3 py-1.5 text-sm transition hover:-translate-y-0.5 ${topic.soft} ${topic.border} ${topic.text}`}
+                  title="Chỉ làm lại các câu còn sai của chủ đề này"
+                >
+                  {topic.emoji} {topic.name} · ❌ <b>{n}</b>
+                </button>
+              ))}
+            </div>
+          )}
           {stats.needReviewIds.length > 0 && (
             <button onClick={onReview} className="btn btn-orange mt-3">
               <RotateCcw className="h-5 w-5" /> Làm lại {stats.needReviewIds.length} câu còn sai
@@ -118,7 +147,7 @@ export default function StatsDashboard({ subject, stats, attempts: allAttempts, 
                           {s.accuracy != null ? `${s.correct}/${s.total} câu · ${Math.round(s.accuracy * 100)}% · ${s.attemptCount} lượt` : 'Chưa luyện'}
                         </span>
                       </div>
-                      <ProgressBar value={s.accuracy ?? 0} colorClass={topic.bar} />
+                      <ProgressBar value={s.accuracy ?? 0} colorClass={TONES[TOPIC_TONE[s.level].tone].bar} />
                     </div>
                     <span className={`chip hidden shrink-0 sm:inline-flex ${badge.cls}`}>{badge.label}</span>
                   </div>

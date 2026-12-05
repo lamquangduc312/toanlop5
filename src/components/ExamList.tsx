@@ -2,6 +2,7 @@ import { Play, RotateCcw } from 'lucide-react';
 import { examSubject, EXAMS, QUESTION_MAP, TOPICS } from '../mockData';
 import { SUBJECTS } from '../subjects';
 import { formatScore } from '../lib/grading';
+import { scoreLevel, ScoreLegend, TONES } from './ScoreLevel';
 import { daiKimExamsOf, daiKimWrongIds, examWrongIds, isDaiKimExam, RANDOM_EXAM_PER_TOPIC_COUNT, randomExamSize } from '../lib/session';
 import type { Exam, Stats, Subject, TopicId } from '../types';
 
@@ -28,29 +29,6 @@ export function examGroup(exam: Exam): ExamGroup {
 
 const GROUP_ICON: Record<ExamGroup, string> = { daikim: '⭐', book: '📝', review: '🎯', school: '🏫' };
 
-/** Mức điểm (điểm cao nhất) → màu thẻ đề, để bé nhìn là biết đề nào cần làm lại */
-const LEVELS = [
-  { min: 9, label: '🏆 Giỏi', card: 'border-emerald-400 bg-emerald-50', badge: 'bg-emerald-500 border-emerald-700', text: 'text-emerald-700' },
-  { min: 7, label: '🌟 Khá', card: 'border-sky-400 bg-sky-50', badge: 'bg-sky-500 border-sky-700', text: 'text-sky-700' },
-  { min: 5, label: '💪 Cần ôn', card: 'border-amber-400 bg-amber-50', badge: 'bg-amber-500 border-amber-700', text: 'text-amber-800' },
-  { min: 0, label: '🌱 Làm lại', card: 'border-rose-400 bg-rose-50', badge: 'bg-rose-500 border-rose-700', text: 'text-rose-700' },
-];
-const levelOf = (score: number) => LEVELS.find((l) => score >= l.min)!;
-
-/** Chú thích màu – một dòng chip */
-export function ScoreLegend() {
-  return (
-    <div className="flex flex-wrap gap-1.5 text-xs">
-      {LEVELS.map((l, i) => (
-        <span key={l.label} className={`chip border-2 ${l.card} ${l.text}`}>
-          {l.label} {i === 0 ? '≥ 9' : `${l.min}–${formatScore(LEVELS[i - 1].min - 0.1)}`}
-        </span>
-      ))}
-      <span className="chip border-2 border-slate-200 bg-white text-slate-500">Chưa làm</span>
-    </div>
-  );
-}
-
 function ExamCard({
   exam,
   summary,
@@ -64,7 +42,7 @@ function ExamCard({
   onStart: () => void;
   onFix: () => void;
 }) {
-  const lv = summary ? levelOf(summary.best) : null;
+  const lv = summary ? { ...scoreLevel(summary.best), ...TONES[scoreLevel(summary.best).tone] } : null;
   return (
     <article
       className={`flex flex-col rounded-3xl border-2 p-4 transition hover:-translate-y-0.5 hover:shadow-lg ${lv ? lv.card : 'border-slate-200 bg-white'}`}

@@ -7,6 +7,7 @@ import { MIN_SAMPLE } from '../lib/stats';
 import type { Stats, Subject, Topic, TopicId, TopicLevel, TopicStat } from '../types';
 import { useLearner } from '../lib/account';
 import ProgressBar from './ProgressBar';
+import { TONES, TOPIC_TONE, TopicLegend } from './ScoreLevel';
 
 interface Props {
   subject: Subject;
@@ -16,15 +17,17 @@ interface Props {
   onStart: (topicId: TopicId) => void;
   onReview: () => void;
   onOpenFormulas: () => void;
+  /** Chỉ làm lại các câu còn sai của một chủ đề */
+  onFix: (topicId: TopicId) => void;
 }
 
-export const LEVEL_BADGE: Record<TopicLevel, { label: string; cls: string }> = {
-  none: { label: '🌱 Chưa luyện', cls: 'bg-white text-slate-500 ring-1 ring-slate-200' },
-  few: { label: '⏳ Đang luyện', cls: 'bg-sky-100 text-sky-700' },
-  weak: { label: '💪 Cần ôn thêm', cls: 'bg-red-100 text-red-700' },
-  ok: { label: '🙂 Khá rồi', cls: 'bg-amber-100 text-amber-800' },
-  good: { label: '🌟 Giỏi lắm', cls: 'bg-emerald-100 text-emerald-700' },
-};
+/** Nhãn mức chủ đề – cùng bảng màu với thẻ đề (ScoreLevel.tsx) */
+export const LEVEL_BADGE: Record<TopicLevel, { label: string; cls: string }> = Object.fromEntries(
+  (Object.keys(TOPIC_TONE) as TopicLevel[]).map((lv) => {
+    const t = TOPIC_TONE[lv];
+    return [lv, { label: t.label, cls: `border-2 ${TONES[t.tone].card} ${TONES[t.tone].text}` }];
+  }),
+) as Record<TopicLevel, { label: string; cls: string }>;
 
 /** Chủ đề "tổng hợp" (có chủ đề con) – đặt cuối mỗi phần, làm sau khi đã luyện từng dạng */
 const PARENT_IDS = new Set(TOPICS.flatMap((t) => (t.parent ? [t.parent] : [])));
@@ -57,13 +60,29 @@ function loadCollapsed(): string[] {
   }
 }
 
-function TopicCard({ topic, label, stat, onStart }: { topic: Topic; label: string; stat?: TopicStat; onStart: () => void }) {
+function TopicCard({
+  topic,
+  label,
+  stat,
+  wrongCount,
+  onStart,
+  onFix,
+}: {
+  topic: Topic;
+  label: string;
+  stat?: TopicStat;
+  wrongCount: number;
+  onStart: () => void;
+  onFix: () => void;
+}) {
   const [showTips, setShowTips] = useState(false);
-  const badge = LEVEL_BADGE[stat?.level ?? 'none'];
+  const level = stat?.level ?? 'none';
+  const badge = LEVEL_BADGE[level];
+  const tone = TONES[TOPIC_TONE[level].tone];
   const [firstTip, ...moreTips] = topic.tips;
 
   return (
-    <article className={`flex flex-col rounded-3xl border-2 p-5 transition hover:-translate-y-0.5 hover:shadow-lg ${topic.soft} ${topic.border}`}>
+    <article className={`flex flex-col rounded-3xl border-2 p-5 transition hover:-translate-y-0.5 hover:shadow-lg ${tone.card}`}>
       <div className="flex items-start gap-3">
         <span className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl border-2 border-b-4 bg-white text-4xl ${topic.border}`} aria-hidden>
           {topic.emoji}
@@ -111,17 +130,28 @@ function TopicCard({ topic, label, stat, onStart }: { topic: Topic; label: strin
                   : `Đúng ${Math.round(stat.accuracy * 100)}% · ${stat.attemptCount} lượt`}
             </span>
           </div>
-          <ProgressBar value={stat?.accuracy ?? 0} colorClass={topic.bar} />
+          <ProgressBar value={stat?.accuracy ?? 0} colorClass={tone.bar} />
         </div>
         <button onClick={onStart} className={`btn ${topic.btn}`}>
           <Play className="h-4 w-4 fill-current" /> Luyện
         </button>
       </div>
+      {wrongCount > 0 && (
+        <button
+          onClick={onFix}
+          className="btn mt-3 border-rose-700 bg-rose-500 px-3 text-base text-white hover:bg-rose-400"
+          title="Chỉ làm lại các câu còn sai, chấm từng câu"
+        >
+          🎯 Làm {wrongCount} câu sai
+        </button>
+      )}
     </article>
   );
 }
 
-export default function TopicList({ subject, stats, roundsDone, onStart, onReview, onOpenFormulas }: Props) {
+export default function TopicList({ subject, stats, roundsDone, onStart, onReview, onOpenFormulas, onFix }: Props) {
+  const wrongSet = new Set(stats.needReviewIds);
+  const wrongOf = (id: TopicId) => questionsOfTopic(id).filter((q) => wrongSet.has(q.id)).length;
   // Chỉ đếm các dạng thật (không tính thẻ "tổng hợp")
   const leafStats = stats.topicStats.filter((s) => !PARENT_IDS.has(s.topicId));
   const goodCount = leafStats.filter((s) => s.level === 'good').length;
@@ -164,6 +194,9 @@ export default function TopicList({ subject, stats, roundsDone, onStart, onRevie
           <span className="chip bg-white px-3 py-1 text-sm text-emerald-600">
             🌟 {goodCount}/{leafStats.length} chủ đề giỏi
           </span>
+        </div>
+        <div className="mt-3">
+          <TopicLegend />
         </div>
       </div>
 
@@ -238,7 +271,17 @@ export default function TopicList({ subject, stats, roundsDone, onStart, onRevie
               <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3 min-[1700px]:grid-cols-4">
                 {topics.map((topic) => {
                   const label = PARENT_IDS.has(topic.id) ? `Phần ${pi + 1} · Ôn tổng hợp cả phần` : `Chủ đề ${pi + 1}.${++k}`;
-                  return <TopicCard key={topic.id} topic={topic} label={label} stat={statOf(topic.id)} onStart={() => onStart(topic.id)} />;
+                  return (
+                    <TopicCard
+                      key={topic.id}
+                      topic={topic}
+                      label={label}
+                      stat={statOf(topic.id)}
+                      wrongCount={wrongOf(topic.id)}
+                      onStart={() => onStart(topic.id)}
+                      onFix={() => onFix(topic.id)}
+                    />
+                  );
                 })}
               </div>
             )}

@@ -122,7 +122,11 @@ export function buildReviewSession(
   refId = 'review-wrong',
   size = REVIEW_SIZE,
 ): QuizSession {
-  const questions = shuffle(needReviewIds.map((id) => QUESTION_MAP[id]).filter(Boolean)).slice(0, size);
+  // Câu cùng chuyên đề đứng liền nhau để bé làm liền một dạng
+  const order = new Map(TOPICS.map((t, i) => [t.id, i]));
+  const questions = shuffle(needReviewIds.map((id) => QUESTION_MAP[id]).filter(Boolean))
+    .slice(0, size)
+    .sort((a, b) => (order.get(a.topicId) ?? 0) - (order.get(b.topicId) ?? 0));
   return {
     mode: 'review',
     refId,

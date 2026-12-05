@@ -24,6 +24,7 @@ import {
   buildReviewSession,
   buildTopicSession,
   practiceSize,
+  questionsOfTopic,
   recentQuestionIds,
   roundsToday,
 } from './lib/session';
@@ -32,7 +33,7 @@ import { computeStats } from './lib/stats';
 import { countGuestAttempts, importGuestAttempts, loadAttempts, saveAttempt, type DataSource, type Owner } from './lib/storage';
 import { loadSubject, saveSubject } from './subjects';
 import type { Attempt, QuizSession, SaveState, Subject, TopicId } from './types';
-import { EXAMS } from './mockData';
+import { EXAMS, TOPICS } from './mockData';
 
 type Screen =
   | { kind: 'home' }
@@ -138,6 +139,12 @@ export default function App() {
   const startExamFix = (examId: string) => {
     const exam = EXAMS.find((e) => e.id === examId);
     if (exam) start(buildFixSession(exam.title, exam.id, examWrongIds(exam, stats.needReviewIds)));
+  };
+  /** Chỉ làm lại câu còn sai của một chủ đề (gồm cả chủ đề con) */
+  const startTopicFix = (topicId: TopicId) => {
+    const wrong = new Set(stats.needReviewIds);
+    const name = TOPICS.find((t) => t.id === topicId)?.name ?? topicId;
+    start(buildFixSession(name, topicId, questionsOfTopic(topicId).filter((q) => wrong.has(q.id)).map((q) => q.id)));
   };
   /** Từ trang kết quả: làm lại đúng các câu sai của bài vừa làm */
   const startAttemptFix = (session: QuizSession, attempt: Attempt) =>
@@ -247,6 +254,7 @@ export default function App() {
               onStart={startTopic}
               onReview={startReview}
               onOpenFormulas={() => goHome('formulas')}
+              onFix={startTopicFix}
             />}
           {screen.kind === 'home' && tab === 'formulas' && subject === 'toan' && <FormulaBook onPractice={startTopic} />}
           {screen.kind === 'home' && tab === 'exams' && (
@@ -270,6 +278,7 @@ export default function App() {
               onPracticeTopic={startTopic}
               onReview={startReview}
               onPracticeQuestions={(ids, title) => start(buildReviewSession(ids, title))}
+              onFixTopic={startTopicFix}
             />
           )}
           {screen.kind === 'home' && tab === 'rank' && <Leaderboard />}

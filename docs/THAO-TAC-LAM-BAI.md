@@ -44,9 +44,25 @@ Trên điện thoại các phần xếp từ trên xuống: đề → hình / b�
 
 Góc phải thẻ là điểm cao nhất; dòng dưới ghi "Gần nhất x" (nếu khác), **❌ Còn N câu sai** hoặc **✅ Hết câu sai**.
 
+## Màu thẻ chủ đề (tab Chủ đề – Toán và Tiếng Việt)
+
+Theo tỉ lệ đúng 30 câu gần nhất của chủ đề (cần làm ít nhất 8 câu mới đánh giá):
+
+| Màu | Tỉ lệ đúng |
+|---|---|
+| 🟩 Xanh lá – 🌟 Giỏi | ≥ 85% |
+| 🟦 Xanh dương – 🙂 Khá | 60 – 84% |
+| 🟥 Hồng – 💪 Cần ôn | < 60% |
+| ⬜ Trắng | Chưa luyện / chưa đủ 8 câu |
+
+Tab **Tiến bộ** dùng cùng màu cho thanh thành thạo; tab **Viết văn** tô màu nút từng bậc theo điểm (✅ xanh lá khi đạt ≥ 8).
+
 ## Chỉ làm lại câu sai (đỡ làm lại cả đề)
 
 - Thẻ đề còn câu sai có 2 nút: **🎯 Làm N câu sai** (chỉ các câu sai, chấm ngay từng câu, có hướng dẫn giải, không tính giờ, câu cùng chuyên đề đứng liền nhau) và **Cả đề** (làm lại cả đề có giờ như thi thật).
+- Thẻ **chủ đề** còn câu sai có nút **🎯 Làm N câu sai** (chỉ câu sai của chủ đề đó, kể cả dạng con).
+- Tab **Tiến bộ** → khung "Mình cần ôn lại": mỗi chủ đề còn câu sai là một nút (❌ số câu), bấm vào là làm đúng các câu sai đó.
 - Trang kết quả của mọi bài (đề, chủ đề, ôn câu sai) có nút **🎯 Làm lại N câu sai** ngay trong khung điểm.
+- Nút "Ôn lại câu còn sai" (tối đa 10 câu) xếp các câu cùng chuyên đề đứng liền nhau.
 - "Câu sai" = câu mà **lần làm gần nhất** còn sai. Làm đúng câu đó ở bất kì đâu (lượt câu sai, luyện chủ đề, đề khác) thì số câu sai trên thẻ đề giảm theo.
 - Gợi ý ôn: làm đề → làm lại câu sai đến khi thẻ ghi ✅ Hết câu sai → vài hôm sau làm lại **Cả đề** để lấy điểm (màu thẻ theo điểm cả đề).
