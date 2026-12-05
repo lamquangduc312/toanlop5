@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { QUESTION_MAP, TOPICS } from '../mockData';
 import { formatDuration, formatScore } from '../lib/grading';
 import { useLearner } from '../lib/account';
-import { playResultSound } from '../lib/sound';
+import { playDailyGoal, playResultSound } from '../lib/sound';
+import { isQualifiedRound } from '../lib/stars';
 import type { RoundInfo } from '../App';
 import type { Attempt, SaveState, TopicId } from '../types';
 import ProgressBar from './ProgressBar';
@@ -40,8 +41,13 @@ export default function ResultView({ attempt, saveState, starsGained, round, onR
   useEffect(() => {
     if (playedFor === attempt.createdAt) return;
     playedFor = attempt.createdAt;
-    playResultSound(attempt.score10);
-  }, [attempt.createdAt, attempt.score10]);
+    // Hết giờ: chờ tiếng chuông hết giờ ngân xong rồi mới báo điểm
+    const wait = attempt.timedOut ? 1800 : 0;
+    // (không huỷ hẹn giờ khi effect dọn dẹp – StrictMode chạy effect 2 lần, lần 2 bị chặn bởi playedFor)
+    window.setTimeout(() => playResultSound(attempt.score10), wait);
+    // Vừa đủ số lượt luyện trong ngày → thêm kèn "về đích"
+    if (round != null && round.done === round.goal && isQualifiedRound(attempt)) window.setTimeout(playDailyGoal, wait + 2200);
+  }, [attempt, round]);
   const results = filter === 'wrong' ? attempt.results.filter((r) => !r.correct) : attempt.results;
 
   const topicRows = (Object.entries(attempt.perTopic) as [TopicId, { correct: number; total: number }][])

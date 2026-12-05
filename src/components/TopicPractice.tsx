@@ -1,8 +1,10 @@
 import { ArrowRight, CheckCheck, ChevronLeft, Flag } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { TOPICS } from '../mockData';
 import { buildAttempt, isAnswered, isCorrect } from '../lib/grading';
+import { playCorrect, playStart, playStreak, playWrong } from '../lib/sound';
 import type { Attempt, QuizSession } from '../types';
+import { useNudge } from './Nudge';
 import ProgressBar from './ProgressBar';
 import QuestionCard from './QuestionCard';
 
@@ -18,6 +20,19 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const nudge = useNudge(3500);
+  const showNudge = nudge.show;
+  /** Số câu đúng liên tiếp – đúng liền 3 câu / 5 câu thì khen */
+  const streak = useRef(0);
+
+  // Báo bắt đầu lượt (một lần – StrictMode chạy effect 2 lần nhưng giữ nguyên ref)
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    playStart();
+    showNudge({ emoji: '🚀', text: `Bắt đầu nào! Lượt này có ${session.questions.length} câu.` });
+  }, [showNudge, session.questions.length]);
 
   const q = session.questions[index];
   const value = answers[q.id] ?? '';
@@ -36,16 +51,32 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
 
   const check = () => {
     if (!isAnswered(q, value)) return;
+    if (checked[q.id]) return;
     setChecked((c) => ({ ...c, [q.id]: true }));
+    if (isCorrect(q, value)) {
+      streak.current += 1;
+      if (streak.current === 3 || streak.current === 5) {
+        playStreak();
+        showNudge({ emoji: streak.current === 5 ? '🔥' : '⚡', text: `Đúng liền ${streak.current} câu! Giỏi quá!`, tone: 'cheer' });
+      } else playCorrect();
+    } else {
+      streak.current = 0;
+      playWrong();
+    }
   };
 
   const next = () => {
     if (isLast) finish();
-    else setIndex((i) => i + 1);
+    else {
+      if (index + 1 === session.questions.length - 1 && session.questions.length >= 3)
+        showNudge({ emoji: '🏁', text: 'Câu cuối rồi – cố lên là về đích!' });
+      setIndex((i) => i + 1);
+    }
   };
 
   return (
     <section className="mx-auto max-w-3xl space-y-4">
+      {nudge.node}
       <div className="flex items-center justify-between gap-3">
         <button onClick={() => (checkedCount ? finish() : onExit())} className="btn btn-white px-3 py-2 text-base">
           <ChevronLeft className="h-5 w-5" /> {checkedCount ? 'Dừng & xem kết quả' : 'Quay lại'}

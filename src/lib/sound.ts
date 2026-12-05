@@ -126,6 +126,79 @@ export function playResultSound(score10: number) {
   }
 }
 
+// ---------- Âm báo trong lúc làm bài ----------
+
+/** Bắt đầu làm bài: "sẵn sàng – sẵn sàng – xuất phát!" (2 tiếng gõ + 1 nốt cao) */
+export function playStart() {
+  play([
+    { f: G5, at: 0, dur: 0.12, type: 'sine', vol: 0.7 },
+    { f: G5, at: 0.22, dur: 0.12, type: 'sine', vol: 0.7 },
+    { f: C6, at: 0.44, dur: 0.35, vol: 0.8 },
+    { f: E5, at: 0.44, dur: 0.35, vol: 0.4 },
+  ]);
+}
+
+/**
+ * Nhắc giờ khi làm đề – càng gần hết giờ càng nhiều tiếng chuông, nhưng vẫn nhẹ nhàng, không gây hoảng:
+ *  1 = nửa thời gian · 2 = còn 10 phút · 3 = còn 5 phút · 4 = còn 1 phút
+ */
+export function playReminder(level: 1 | 2 | 3 | 4) {
+  const notes: Note[] = [];
+  for (let i = 0; i < Math.min(level, 3); i++) notes.push({ f: E6, at: i * 0.22, dur: 0.3, type: 'sine', vol: 0.55 });
+  if (level === 4) notes.push({ f: G6, at: 0.7, dur: 0.45, type: 'sine', vol: 0.55 });
+  play(notes);
+}
+
+/** Hết giờ: chuông "boong boong" đi xuống */
+export function playTimeUp() {
+  play([
+    { f: G5, at: 0, dur: 0.5, type: 'sine', vol: 0.8 },
+    { f: E5, at: 0.45, dur: 0.5, type: 'sine', vol: 0.8 },
+    { f: C5, at: 0.9, dur: 0.8, type: 'sine', vol: 0.8 },
+  ]);
+}
+
+/** Trả lời đúng (luyện chủ đề): "ting ting" ngắn */
+export function playCorrect() {
+  play([
+    { f: E6, at: 0, dur: 0.1, type: 'sine', vol: 0.5 },
+    { f: G6, at: 0.08, dur: 0.18, type: 'sine', vol: 0.5 },
+  ]);
+}
+
+/** Trả lời chưa đúng: hai nốt trầm, êm – không phải tiếng "buzz" chê bai */
+export function playWrong() {
+  play([
+    { f: E5, at: 0, dur: 0.16, type: 'sine', vol: 0.45 },
+    { f: C5, at: 0.15, dur: 0.28, type: 'sine', vol: 0.45 },
+  ]);
+}
+
+/** Đúng liền 3 câu (hoặc 5 câu): rải nốt đi lên + lấp lánh */
+export function playStreak() {
+  play([
+    { f: C6, at: 0, dur: 0.1, type: 'sine', vol: 0.5 },
+    { f: E6, at: 0.08, dur: 0.1, type: 'sine', vol: 0.5 },
+    { f: G6, at: 0.16, dur: 0.25, type: 'sine', vol: 0.5 },
+    ...sparkle(0.35).slice(0, 3),
+  ]);
+}
+
+/** Về đích mục tiêu số lượt trong ngày: kèn dài hơn cả điểm 10 */
+export function playDailyGoal() {
+  play([
+    { f: G5, at: 0, dur: 0.12 },
+    { f: G5, at: 0.13, dur: 0.12 },
+    { f: G5, at: 0.26, dur: 0.12 },
+    { f: C6, at: 0.4, dur: 0.5 },
+    { f: E5, at: 0.4, dur: 0.5, vol: 0.5 },
+    { f: B5, at: 0.85, dur: 0.15 },
+    { f: C6, at: 1.0, dur: 0.9 },
+    { f: G5, at: 1.0, dur: 0.9, vol: 0.5 },
+    ...sparkle(1.2),
+  ]);
+}
+
 /** Tiếng "ting" ngắn khi bật loa (để biết âm thanh đã hoạt động) */
 export function playTest() {
   play([

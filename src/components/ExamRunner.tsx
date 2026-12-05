@@ -2,7 +2,9 @@ import { ChevronLeft, ChevronRight, Send, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { buildAttempt, isAnswered } from '../lib/grading';
 import { subjectOfTopic } from '../mockData';
+import { playReminder, playStart, playTimeUp } from '../lib/sound';
 import { SUBJECTS } from '../subjects';
+import { useNudge } from './Nudge';
 import type { Attempt, QuizSession } from '../types';
 import QuestionCard from './QuestionCard';
 import Timer from './Timer';
@@ -27,6 +29,49 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
   const [index, setIndex] = useState(0);
   const [remaining, setRemaining] = useState(totalSec);
   const [confirm, setConfirm] = useState<null | 'submit' | 'exit'>(null);
+  const nudge = useNudge();
+  const showNudge = nudge.show;
+
+  /**
+   * Mốc nhắc giờ (giây còn lại): nửa thời gian (đề từ 20 phút), còn 10 phút, 5 phút, 1 phút.
+   * Đề 40 phút → nhắc ở 20′, 10′, 5′, 1′; đề 30 phút → 15′, 10′, 5′, 1′.
+   */
+  const marks = useRef(
+    [
+      totalSec >= 20 * 60 ? { at: Math.floor(totalSec / 2), level: 1 as const } : null,
+      totalSec > 15 * 60 && Math.floor(totalSec / 2) !== 600 ? { at: 600, level: 2 as const } : null,
+      totalSec > 6 * 60 ? { at: 300, level: 3 as const } : null,
+      totalSec > 2 * 60 ? { at: 60, level: 4 as const } : null,
+    ].filter((m): m is { at: number; level: 1 | 2 | 3 | 4 } => m !== null),
+  );
+  const fired = useRef(new Set<number>());
+
+  // Báo bắt đầu (một lần – StrictMode chạy effect 2 lần nhưng giữ nguyên ref)
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    playStart();
+    showNudge({ emoji: '🚀', text: `Bắt đầu! Em có ${Math.round(totalSec / 60)} phút – đọc kĩ đề nhé!` });
+  }, [showNudge, totalSec]);
+
+  const remind = useCallback(
+    (left: number) => {
+      for (const m of marks.current) {
+        if (left > m.at || fired.current.has(m.at)) continue;
+        fired.current.add(m.at);
+        const done = session.questions.filter((x) => isAnswered(x, answersRef.current[x.id])).length;
+        const rest = session.questions.length - done;
+        playReminder(m.level);
+        if (m.level === 1) showNudge({ emoji: '⏳', text: `Đã hết nửa thời gian – em làm được ${done}/${session.questions.length} câu rồi!` });
+        if (m.level === 2) showNudge({ emoji: '🕙', text: rest > 0 ? `Còn 10 phút – còn ${rest} câu chưa làm, cố lên!` : 'Còn 10 phút – em làm hết rồi, dò lại bài nhé!', tone: 'warn' });
+        if (m.level === 3) showNudge({ emoji: '⏰', text: rest > 0 ? `Còn 5 phút! Làm nốt ${rest} câu nhé.` : 'Còn 5 phút – dò lại từng câu thật kĩ!', tone: 'warn' });
+        if (m.level === 4) showNudge({ emoji: '🔔', text: rest > 0 ? `Còn 1 phút! Đừng để trống ${rest} câu nào.` : 'Còn 1 phút – chuẩn bị nộp bài!', tone: 'warn' });
+        break;
+      }
+    },
+    [session.questions, showNudge],
+  );
 
   const submit = useCallback(
     (timedOut: boolean) => {
@@ -43,12 +88,15 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
     const tick = () => {
       const left = Math.max(0, Math.round((deadline.current - Date.now()) / 1000));
       setRemaining(left);
-      if (left === 0) submit(true);
+      if (left === 0) {
+        if (!submitted.current) playTimeUp();
+        submit(true);
+      } else remind(left);
     };
     tick();
     const id = window.setInterval(tick, 1000);
     return () => window.clearInterval(id);
-  }, [submit]);
+  }, [submit, remind]);
 
   // Cảnh báo khi lỡ tải lại / đóng tab giữa giờ thi
   useEffect(() => {
@@ -66,6 +114,7 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
 
   return (
     <section className="mx-auto max-w-4xl space-y-4">
+      {nudge.node}
       <div className="card sticky top-[84px] z-10 flex flex-wrap items-center gap-3 p-3">
         <button onClick={() => setConfirm('exit')} className="btn btn-white p-2" title="Thoát" aria-label="Thoát bài thi">
           <X className="h-5 w-5" />
