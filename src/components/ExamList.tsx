@@ -5,7 +5,8 @@ import { SUBJECTS } from '../subjects';
 import { formatScore } from '../lib/grading';
 import { examMistakes, type ExamMistake } from '../lib/examReview';
 import { scoreLevel, ScoreLegend, TONES } from './ScoreLevel';
-import { daiKimExamsOf, daiKimWrongIds, examWrongIds, isDaiKimExam, MOCK_CK1_ID, RANDOM_EXAM_PER_TOPIC_COUNT, randomExamSize } from '../lib/session';
+import { daiKimExamsOf, daiKimWrongIds, examWrongIds, isDaiKimExam, RANDOM_EXAM_PER_TOPIC_COUNT, randomExamSize } from '../lib/session';
+import { isMockRef, type TopicWeight } from '../lib/mock';
 import type { Attempt, Exam, Stats, Subject, TopicId } from '../types';
 import ExamMistakesPanel from './ExamMistakesPanel';
 
@@ -13,6 +14,10 @@ interface Props {
   subject: Subject;
   stats: Stats;
   attempts: Attempt[];
+  /** Đề mô phỏng cuối kì I đã làm (mới nhất trước) */
+  mocks: Exam[];
+  /** Chủ đề bé sai ở đề Đại Kim – đề mô phỏng ưu tiên ra nhiều hơn */
+  mockPriority: TopicWeight[];
   onStart: (examId: string) => void;
   onStartRandom: () => void;
   /** Đề mô phỏng cuối kì I (chỉ Toán) */
@@ -23,21 +28,28 @@ interface Props {
   onFixExam: (examId: string) => void;
 }
 
-type ExamGroup = 'daikim' | 'book' | 'review' | 'school' | 'gk1';
+type ExamGroup = 'daikim' | 'mock' | 'book' | 'review' | 'school' | 'gk1';
 
 /** Đề luyện cuối kì Đại Kim (ưu tiên) · đề sách KNTT · ôn tập theo buổi / chuyên đề · đề kiểm tra của trường · đề giữa kì I (đã qua, thu gọn) */
 export function examGroup(exam: Exam): ExamGroup {
   if (isDaiKimExam(exam)) return 'daikim';
+  if (isMockRef(exam.id)) return 'mock';
   if (exam.source.includes('GK1')) return 'gk1';
   if (exam.source.includes('KNTT')) return 'book';
   if (/^(Buổi|Chuyên đề)/.test(exam.source) || exam.title.startsWith('Chuyên đề')) return 'review';
   return 'school';
 }
 
-const GROUP_ICON: Record<ExamGroup, string> = { daikim: '⭐', book: '📝', review: '🎯', school: '🏫', gk1: '🗂️' };
+const GROUP_ICON: Record<ExamGroup, string> = { daikim: '⭐', mock: '🎓', book: '📝', review: '🎯', school: '🏫', gk1: '🗂️' };
 
 /** Tên ngắn trên thẻ (tên nhóm đã nói nguồn): "Đại Kim – Đề luyện CK1 số 1" → "Đề CK1 số 1" */
-const shortTitle = (exam: Exam) => exam.title.replace(/^Đại Kim – Đề luyện /, 'Đề ');
+const shortTitle = (exam: Exam) =>
+  isMockRef(exam.id)
+    ? `${exam.title.replace(/^Đề mô phỏng /, 'Mô phỏng ')} · ${exam.source.replace(/^Mô phỏng · /, '')}`
+    : exam.title.replace(/^Đại Kim – Đề luyện /, 'Đề ');
+
+/** Số thẻ đề mô phỏng hiện sẵn (còn lại bấm "Xem thêm") */
+const MOCK_SHOWN = 8;
 
 /** Lưới thẻ đề: điện thoại 1 cột · iPad dọc 2 · iPad ngang / laptop 3 · màn rộng 4 · rất rộng 5 */
 const GRID = 'grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5';
@@ -303,8 +315,11 @@ function ExamGroupBlock({
   );
 }
 
-export default function ExamList({ subject, stats, attempts, onStart, onStartRandom, onStartMock, onStartTopic, onReviewDaiKim, onFixExam }: Props) {
-  const mock = stats.examSummary[MOCK_CK1_ID];
+export default function ExamList({ subject, stats, attempts, mocks, mockPriority, onStart, onStartRandom, onStartMock, onStartTopic, onReviewDaiKim, onFixExam }: Props) {
+  const mockScores = Object.entries(stats.examSummary).filter(([id]) => id === 'mock-ck1' || isMockRef(id)).map(([, v]) => v.best);
+  const mockBest = mockScores.length ? Math.max(...mockScores) : null;
+  const [allMocks, setAllMocks] = useState(false);
+  const priority = mockPriority.filter((p) => p.ever > 0).slice(0, 4);
   const info = SUBJECTS[subject];
   const exams = EXAMS.filter((e) => examSubject(e) === subject);
   const daiKimExams = exams.filter((e) => examGroup(e) === 'daikim');
@@ -358,28 +373,56 @@ export default function ExamList({ subject, stats, attempts, onStart, onStartRan
       </div>
 
       {subject === 'toan' && (
-        <button
-          onClick={onStartMock}
-          className="flex w-full items-center gap-4 rounded-3xl border-b-[6px] border-indigo-800 bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 p-4 text-left text-white shadow-lg transition hover:brightness-105 active:translate-y-1 active:border-b-2 sm:p-5"
-        >
-          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/25 text-4xl" aria-hidden>
-            🏫
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="font-display text-xl font-extrabold leading-tight sm:text-2xl">Đề mô phỏng cuối kì I</p>
-            <div className="mt-1 flex flex-wrap gap-1.5 text-sm">
-              <span className="chip bg-white/20 text-white">⏰ 40 phút</span>
-              <span className="chip bg-white/20 text-white">Trắc nghiệm 8 câu · 4 điểm</span>
-              <span className="chip bg-white/20 text-white">Tự luận 4 bài · 6 điểm</span>
-              {mock && (
-                <span className="chip bg-white text-indigo-700">
-                  Cao nhất {formatScore(mock.best)} · {mock.count} lần
-                </span>
-              )}
+        <div className="space-y-3 rounded-3xl border-2 border-indigo-200 bg-indigo-50/60 p-3 sm:p-5">
+          <button
+            onClick={onStartMock}
+            className="flex w-full items-center gap-4 rounded-3xl border-b-[6px] border-indigo-800 bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 p-4 text-left text-white shadow-lg transition hover:brightness-105 active:translate-y-1 active:border-b-2 sm:p-5"
+          >
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/25 text-4xl" aria-hidden>
+              🎓
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-xl font-extrabold leading-tight sm:text-2xl">Đề mô phỏng cuối kì I – đề mới</p>
+              <div className="mt-1 flex flex-wrap gap-1.5 text-sm">
+                <span className="chip bg-white/20 text-white">⏰ 40 phút</span>
+                <span className="chip bg-white/20 text-white">✏️ 21 câu · 10 điểm</span>
+                <span className="chip bg-white/20 text-white">Dạng đề Đại Kim · số liệu mới</span>
+                {mockBest !== null && <span className="chip bg-white text-indigo-700">Cao nhất {formatScore(mockBest)}</span>}
+              </div>
             </div>
-          </div>
-          <Play className="h-8 w-8 shrink-0 fill-current" />
-        </button>
+            <Play className="h-8 w-8 shrink-0 fill-current" />
+          </button>
+          {priority.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 text-sm" title="Theo câu sai ở 10 đề Đại Kim: dạng sai nhiều ra nhiều hơn">
+              <span className="font-bold text-indigo-700">🎯 Ưu tiên:</span>
+              {priority.map((p) => {
+                const t = TOPICS.find((x) => x.id === p.topicId);
+                return (
+                  <span key={p.topicId} className={`chip ${t?.accent ?? 'bg-white text-slate-600'}`}>
+                    {t?.emoji} {t?.name.replace(/^(Lời văn|Hình học): /, '')} · {p.still > 0 ? `còn ${p.still} sai` : `${p.ever} câu đã sai`}
+                  </span>
+                );
+              })}
+            </div>
+          )}
+          {mocks.length > 0 && (
+            <>
+              <ExamGrid
+                exams={allMocks ? mocks : mocks.slice(0, MOCK_SHOWN)}
+                stats={stats}
+                attempts={attempts}
+                compact
+                onStart={onStart}
+                onFixExam={onFixExam}
+              />
+              {mocks.length > MOCK_SHOWN && (
+                <button onClick={() => setAllMocks((v) => !v)} className="btn btn-white mx-auto px-4 py-1.5 text-sm">
+                  {allMocks ? 'Thu gọn' : `Xem thêm ${mocks.length - MOCK_SHOWN} đề`} <ChevronDown className={`h-4 w-4 transition ${allMocks ? 'rotate-180' : ''}`} />
+                </button>
+              )}
+            </>
+          )}
+        </div>
       )}
 
       {daiKimExams.length > 0 && (

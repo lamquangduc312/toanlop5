@@ -2,7 +2,6 @@ import { ChevronLeft, ChevronRight, Send, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { buildAttempt, isAnswered } from '../lib/grading';
 import { hasHint } from '../lib/hints';
-import { MOCK_CK1_ID } from '../lib/session';
 import { subjectOfTopic } from '../mockData';
 import { playReminder, playStart, playTimeUp } from '../lib/sound';
 import { SUBJECTS } from '../subjects';
@@ -33,7 +32,7 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
   const [index, setIndex] = useState(0);
   const [remaining, setRemaining] = useState(totalSec);
   const [confirm, setConfirm] = useState<null | 'submit' | 'exit'>(null);
-  /** 💡 Gợi ý cho câu lời văn (mọi đề, trừ Đề mô phỏng cuối kì I – giữ như thi thật) */
+  /** 💡 Gợi ý cho câu lời văn (mọi đề, kể cả Đề mô phỏng cuối kì I) */
   const [showHint, setShowHint] = useState(false);
   const nudge = useNudge();
   const showNudge = nudge.show;
@@ -122,7 +121,7 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
   /** Đề có bài đọc → khung rộng để bài đọc nằm cạnh câu hỏi */
   const wide = session.questions.some((x) => x.passage);
   const go = (i: number) => setIndex(Math.max(0, Math.min(last, i)));
-  const hintOn = session.refId !== MOCK_CK1_ID && hasHint(q);
+  const hintOn = hasHint(q);
 
   // Sang câu khác → gợi ý đóng lại (bé tự đọc đề trước)
   useEffect(() => setShowHint(false), [index]);

@@ -7,7 +7,9 @@ import { EXAMS, LEARNING_PATH, MISTAKE_TAGS, QUESTION_MAP, QUESTIONS, TOPICS } f
 import { PASSAGES } from '../tiengViet';
 import { MISTAKES, mistakeCoverage } from './mistakes';
 import type { TopicId } from '../types';
-import { isCorrect } from './grading';
+import { isCorrect, questionPoints } from './grading';
+import { FORM_POINTS, isPoolQuestion, MOCK_BLUEPRINT, POOL_GROUPS } from '../mockPool';
+import { DAI_KIM_QUESTION_IDS } from './session';
 
 /** Tiền tố mã câu hỏi theo chủ đề – mã câu mới nên theo đúng quy ước này */
 export const ID_PREFIX: Record<TopicId, string> = {
@@ -67,7 +69,8 @@ export function validateData(): ValidationReport {
 
     if (!topicIds.has(q.topicId)) errors.push(`${where}: chủ đề "${q.topicId}" không tồn tại.`);
     // Câu sinh tự động từ bài mẫu đoạn văn (src/tv/doanVan.ts) có mã dạng vd-<bài>-…
-    else if (!q.id.startsWith('vd-') && !new RegExp(`^${ID_PREFIX[q.topicId]}\\d+[a-z]?$`).test(q.id))
+    // Câu sinh tự động cho đề mô phỏng (src/mockPool.ts) có mã dạng mp-<dạng>-<n>
+    else if (!q.id.startsWith('vd-') && !isPoolQuestion(q.id) && !new RegExp(`^${ID_PREFIX[q.topicId]}\\d+[a-z]?$`).test(q.id))
       warnings.push(`${where}: mã nên bắt đầu bằng "${ID_PREFIX[q.topicId]}" cho chủ đề ${q.topicId}.`);
 
     if (!q.prompt.trim()) errors.push(`${where}: thiếu đề bài.`);
@@ -97,6 +100,28 @@ export function validateData(): ValidationReport {
         if (/^\d+\.\d+$/.test(a.trim())) warnings.push(`${where}: đáp án "${a}" dùng dấu chấm – số thập phân nên viết dấu phẩy (vd 0,75).`);
       }
     }
+  }
+
+  // Đề mô phỏng: 21 câu = 10 điểm, mỗi dạng đủ câu, câu sinh tự động KHÔNG trùng số liệu với câu Đại Kim
+  const slotQuestions = MOCK_BLUEPRINT.reduce((n, slot) => n + (POOL_GROUPS[slot.forms[0]]?.[0]?.length ?? 0), 0);
+  const slotPoints = MOCK_BLUEPRINT.reduce((n, slot) => n + (POOL_GROUPS[slot.forms[0]]?.[0] ?? []).reduce((m, q) => m + questionPoints(q), 0), 0);
+  if (slotQuestions !== 21) errors.push(`Đề mô phỏng: cấu trúc có ${slotQuestions} câu (cần 21).`);
+  if (Math.abs(slotPoints - 10) > 1e-9) errors.push(`Đề mô phỏng: tổng ${slotPoints} điểm (cần 10).`);
+  for (const slot of MOCK_BLUEPRINT)
+    for (const f of slot.forms) {
+      if (!POOL_GROUPS[f]?.length) errors.push(`Đề mô phỏng: dạng "${f}" không có câu.`);
+      else if (POOL_GROUPS[f].length < 4) warnings.push(`Đề mô phỏng: dạng "${f}" chỉ có ${POOL_GROUPS[f].length} câu khác nhau.`);
+      if (POOL_GROUPS[f]?.some((g) => g.some((q) => questionPoints(q) !== FORM_POINTS[f]))) errors.push(`Đề mô phỏng: dạng "${f}" lệch điểm.`);
+    }
+  // Hằng số dùng chung của mọi đề (0,1; 3,14; 100…) không tính là trùng số liệu
+  const COMMON_NUMBERS = new Set(['0,1', '0,01', '0,001', '0,5', '0,25', '0,75', '3,14', '100', '1000', '10000', '10 000']);
+  const keyNumbers = (text: string) =>
+    new Set((text.match(/\d[\d ]*(?:,\d+)?/g) ?? []).map((m) => m.replace(/\s/g, '')).filter((n) => (n.length >= 3 || n.includes(',')) && !COMMON_NUMBERS.has(n)));
+  const daiKim = QUESTIONS.filter((q) => DAI_KIM_QUESTION_IDS.has(q.id)).map((q) => ({ id: q.id, nums: keyNumbers(q.prompt) }));
+  for (const q of QUESTIONS.filter((x) => isPoolQuestion(x.id))) {
+    const nums = keyNumbers(q.prompt);
+    const hit = daiKim.find((d) => [...d.nums].filter((n) => nums.has(n)).length >= 2);
+    if (hit) errors.push(`Câu "${q.id}" trùng số liệu với câu Đại Kim "${hit.id}" – đổi cách sinh số của dạng này.`);
   }
 
   // Lộ trình học: mỗi chủ đề có mặt đúng một lần

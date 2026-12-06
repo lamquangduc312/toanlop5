@@ -15,10 +15,8 @@ import { LearnerContext, useAccount, type LearnerInfo } from './lib/account';
 import { saveProgress } from './lib/children';
 import {
   buildDaiKimReviewSession,
-  buildExamSession,
   buildFixSession,
-  buildMockCk1Session,
-  MOCK_CK1_ID,
+  examSession,
   examWrongIds,
   FIX_PREFIX,
   DAI_KIM_REVIEW_ID,
@@ -30,6 +28,7 @@ import {
   recentQuestionIds,
   roundsToday,
 } from './lib/session';
+import { buildMockSession, isMockRef, mockExams, mockPriority } from './lib/mock';
 import { computeStars, DAILY_ROUND_GOAL } from './lib/stars';
 import { computeStats } from './lib/stats';
 import { countGuestAttempts, importGuestAttempts, loadAttempts, saveAttempt, type DataSource, type Owner } from './lib/storage';
@@ -138,8 +137,15 @@ export default function App() {
   const startReview = () => start(buildReviewSession(stats.needReviewIds));
   const startDaiKimReview = () => start(buildDaiKimReviewSession(stats.needReviewIds));
   /** Chỉ làm lại câu còn sai của một đề (không làm lại cả đề) */
+  const mocks = useMemo(() => mockExams(attempts), [attempts]);
+  const findExam = (examId: string) => EXAMS.find((e) => e.id === examId) ?? mocks.find((e) => e.id === examId);
+  const startExam = (examId: string) => {
+    const exam = findExam(examId);
+    if (exam) start(examSession(exam));
+  };
+  const startMock = () => start(buildMockSession(attemptsRef.current, stats.needReviewIds));
   const startExamFix = (examId: string) => {
-    const exam = EXAMS.find((e) => e.id === examId);
+    const exam = findExam(examId);
     if (exam) start(buildFixSession(exam.title, exam.id, examWrongIds(exam, stats.needReviewIds)));
   };
   /** Chỉ làm lại câu còn sai của một chủ đề (gồm cả chủ đề con) */
@@ -215,9 +221,11 @@ export default function App() {
     if (session.refId === WARMUP_ID) return start(buildWarmupSession());
     if (session.mode === 'review') return startReview();
     if (session.refId === 'random') return start(buildRandomExamSession('toan'));
-    if (session.refId === MOCK_CK1_ID) return start(buildMockCk1Session());
+    // Đề mô phỏng mới: làm lại đúng đề đó; đề mô phỏng kiểu cũ: tạo đề mới
+    if (session.refId === 'mock-ck1') return startMock();
+    if (isMockRef(session.refId)) return start({ ...session, questions: session.questions });
     if (session.refId.startsWith('random-')) return start(buildRandomExamSession(session.refId.slice(7) as Subject));
-    start(buildExamSession(session.refId));
+    startExam(session.refId);
   };
 
   return (
@@ -265,9 +273,11 @@ export default function App() {
               subject={subject}
               stats={stats}
               attempts={attempts}
-              onStart={(id) => start(buildExamSession(id))}
+              mocks={mocks}
+              mockPriority={mockPriority(attempts, stats.needReviewIds)}
+              onStart={startExam}
               onStartRandom={() => start(buildRandomExamSession(subject))}
-              onStartMock={() => start(buildMockCk1Session())}
+              onStartMock={startMock}
               onStartTopic={startTopic}
               onReviewDaiKim={startDaiKimReview}
               onFixExam={startExamFix}

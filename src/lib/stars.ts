@@ -130,9 +130,11 @@ export function computeStars(attempts: Attempt[], now = Date.now()): StarSummary
       if (qualified) {
         earned += 1 + at.correctCount;
         const tier = examTier(at.score10);
-        // Đề ngẫu nhiên / đề mô phỏng: mỗi lần là một đề mới
-        const fresh = at.refId === 'random' || at.refId === 'mock-ck1';
-        const key = fresh ? `${at.refId}-${at.createdAt}` : at.refId;
+        // Đề ngẫu nhiên / đề mô phỏng kiểu cũ: mỗi lần là một đề mới. Đề mô phỏng mới có mã riêng từng đề
+        // (mock-ck1-…): làm lại chỉ cộng phần tiến bộ như đề thường, nhưng không tính vào số đề đã làm
+        const oneOff = at.refId === 'random' || at.refId === 'mock-ck1';
+        const fresh = oneOff || at.refId.startsWith('mock-ck1-');
+        const key = oneOff ? `${at.refId}-${at.createdAt}` : at.refId;
         earned += Math.max(0, tier - (bestTier[key] ?? 0));
         bestTier[key] = Math.max(bestTier[key] ?? 0, tier);
         if (!fresh) examsDone.add(at.refId);

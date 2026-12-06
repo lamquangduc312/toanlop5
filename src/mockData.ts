@@ -10,6 +10,7 @@
  *  - Số thập phân dùng dấu phẩy theo cách viết của Việt Nam.
  */
 import { TV_EXAMS, TV_LEARNING_PATH, TV_QUESTIONS, TV_TOPICS } from './tiengViet';
+import { MOCK_POOL } from './mockPool';
 import type { Exam, InputQuestion, MCQuestion, MistakeId, Question, Subject, Topic, TopicId } from './types';
 
 export const STUDENT = {
@@ -1817,7 +1818,8 @@ const TOAN_QUESTIONS: Question[] = [
  * Lỗi "quên chia 2", "sai dấu phẩy", "nhầm bán kính", "sai một chữ số" được nhận dạng tự động – không cần ghi ở đây.
  */
 /** Ngân hàng câu hỏi của mọi môn */
-export const QUESTIONS: Question[] = [...TOAN_QUESTIONS, ...TV_QUESTIONS];
+// MOCK_POOL: câu sinh tự động cho Đề mô phỏng cuối kì I (mã mp-…), không vào luyện chủ đề / đề ngẫu nhiên
+export const QUESTIONS: Question[] = [...TOAN_QUESTIONS, ...MOCK_POOL, ...TV_QUESTIONS];
 
 export const MISTAKE_TAGS: Record<string, Record<string, MistakeId>> = {
   dt35: { '1': 'cong-thuc' }, // 21 = 15 + 6 (cộng thay vì nhân)
