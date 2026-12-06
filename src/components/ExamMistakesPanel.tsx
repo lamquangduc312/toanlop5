@@ -12,7 +12,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** Cửa sổ nổi xem lại mọi câu đã từng sai của một đề: bài làm sai gần nhất, đáp án đúng, hướng dẫn giải */
+/** Màn hình toàn trang xem lại mọi câu đã từng sai của một đề: bài làm sai gần nhất, đáp án đúng, hướng dẫn giải */
 export default function ExamMistakesPanel({ exam, title, mistakes, onFix, onClose }: Props) {
   const still = mistakes.filter((m) => m.stillWrong);
   const [filter, setFilter] = useState<'all' | 'still'>(still.length ? 'still' : 'all');
@@ -24,15 +24,19 @@ export default function ExamMistakesPanel({ exam, title, mistakes, onFix, onClos
     return () => window.removeEventListener('keydown', h);
   }, [onClose]);
 
+  // Toàn màn hình: khoá cuộn trang phía sau, đóng lại thì trả về đúng chỗ cũ
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
+
   return (
-    <div className="fixed inset-0 z-30 flex justify-center bg-slate-900/50 p-0 sm:p-4" onClick={onClose}>
-      <div
-        className="flex h-full w-full max-w-4xl flex-col overflow-hidden bg-[#fff9ef] shadow-2xl animate-pop sm:rounded-3xl"
-        role="dialog"
-        aria-label={`Câu sai – ${exam.title}`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="space-y-2 border-b-2 border-rose-200 bg-white px-3 py-3 sm:px-4">
+    <div className="fixed inset-0 z-40 flex flex-col bg-[#fff9ef]" role="dialog" aria-modal="true" aria-label={`Câu sai – ${exam.title}`}>
+      <div className="border-b-2 border-rose-200 bg-white shadow-sm">
+        <div className="mx-auto max-w-5xl space-y-2 px-3 py-3 sm:px-6">
           <div className="flex items-center gap-2">
             <p className="min-w-0 flex-1 truncate font-display text-xl font-bold text-slate-800">👀 Câu sai · {title}</p>
             <button onClick={onClose} className="btn btn-indigo shrink-0 px-3 py-2" autoFocus aria-label="Đóng">
@@ -61,8 +65,10 @@ export default function ExamMistakesPanel({ exam, title, mistakes, onFix, onClos
             )}
           </div>
         </div>
+      </div>
 
-        <div className="flex-1 space-y-4 overflow-y-auto p-2 sm:p-5">
+      <div className="flex-1 overflow-y-auto">
+        <div className="mx-auto max-w-5xl space-y-4 p-2 sm:p-6">
           {list.length === 0 ? (
             <p className="card p-8 text-center font-display text-2xl font-bold text-emerald-600">✅ Hết câu sai</p>
           ) : (
