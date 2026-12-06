@@ -5,7 +5,9 @@ import { buildAttempt, isAnswered, isCorrect } from '../lib/grading';
 import { FIX_PREFIX } from '../lib/session';
 import { playCorrect, playStart, playStreak, playWrong } from '../lib/sound';
 import type { Attempt, QuizSession } from '../types';
+import { hasHint } from '../lib/hints';
 import FormulaBook from './FormulaBook';
+import HintPanel from './HintPanel';
 import { useNudge } from './Nudge';
 import { optionKey, typingTarget } from './keys';
 import ProgressBar from './ProgressBar';
@@ -27,6 +29,8 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
   const showNudge = nudge.show;
   /** Cửa sổ nổi Sổ tay công thức (chỉ môn Toán) – xem xong đóng lại, bài đang làm giữ nguyên */
   const [showFormulas, setShowFormulas] = useState(false);
+  /** Cửa sổ nổi 💡 Gợi ý (câu lời văn): cách làm + bài mẫu cùng dạng, khác câu đang làm */
+  const [showHint, setShowHint] = useState(false);
   /** Số câu đúng liên tiếp – đúng liền 3 câu / 5 câu thì khen */
   const streak = useRef(0);
 
@@ -89,11 +93,19 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
   // Phím tắt: Enter = Kiểm tra / Câu tiếp, 1–4 hoặc A–D = chọn đáp án (ô nhập tự xử lí Enter của nó)
   const onKey = useRef<(e: KeyboardEvent) => void>();
   onKey.current = (e) => {
-    if (showFormulas) {
-      if (e.key === 'Escape') setShowFormulas(false);
+    if (showFormulas || showHint) {
+      if (e.key === 'Escape') {
+        setShowFormulas(false);
+        setShowHint(false);
+      }
       return;
     }
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || typingTarget(e.target)) return;
+    if (e.key.toLowerCase() === 'g' && hasHint(q)) {
+      e.preventDefault();
+      setShowHint(true);
+      return;
+    }
     if (e.key === 'Enter') {
       e.preventDefault();
       if (isChecked) next();
@@ -142,6 +154,11 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
             <span className="hidden shrink-0 font-display text-base font-bold text-emerald-600 sm:inline">⭐ {correctSoFar}/{checkedCount}</span>
           </div>
         </div>
+        {hasHint(q) && (
+          <button onClick={() => setShowHint(true)} className="btn btn-white shrink-0 px-3 py-2 text-base" title="Gợi ý cách làm + bài mẫu (phím G)">
+            💡 <span className="hidden md:inline">Gợi ý</span>
+          </button>
+        )}
         {subjectOfTopic(q.topicId) === 'toan' && (
           <button onClick={() => setShowFormulas(true)} className="btn btn-white shrink-0 px-3 py-2 text-base" title="Xem công thức (không mất bài)">
             📐 <span className="hidden md:inline">Công thức</span>
@@ -177,6 +194,8 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
         onEnter={isChecked ? next : check}
         autoFocus
       />
+
+      {showHint && <HintPanel question={q} session={session.questions} onClose={() => setShowHint(false)} />}
 
       {showFormulas && (
         <div className="fixed inset-0 z-30 flex justify-center bg-slate-900/50 p-2 sm:p-4" onClick={() => setShowFormulas(false)}>

@@ -1,12 +1,15 @@
 import { ChevronLeft, ChevronRight, Send, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { buildAttempt, isAnswered } from '../lib/grading';
+import { hasHint } from '../lib/hints';
+import { MOCK_CK1_ID } from '../lib/session';
 import { subjectOfTopic } from '../mockData';
 import { playReminder, playStart, playTimeUp } from '../lib/sound';
 import { SUBJECTS } from '../subjects';
 import { useNudge } from './Nudge';
 import { optionKey, typingTarget } from './keys';
 import type { Attempt, QuizSession } from '../types';
+import HintPanel from './HintPanel';
 import QuestionCard from './QuestionCard';
 import Timer from './Timer';
 
@@ -30,6 +33,8 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
   const [index, setIndex] = useState(0);
   const [remaining, setRemaining] = useState(totalSec);
   const [confirm, setConfirm] = useState<null | 'submit' | 'exit'>(null);
+  /** 💡 Gợi ý cho câu lời văn (mọi đề, trừ Đề mô phỏng cuối kì I – giữ như thi thật) */
+  const [showHint, setShowHint] = useState(false);
   const nudge = useNudge();
   const showNudge = nudge.show;
 
@@ -117,6 +122,7 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
   /** Đề có bài đọc → khung rộng để bài đọc nằm cạnh câu hỏi */
   const wide = session.questions.some((x) => x.passage);
   const go = (i: number) => setIndex(Math.max(0, Math.min(last, i)));
+  const hintOn = session.refId !== MOCK_CK1_ID && hasHint(q);
 
   // Sang câu khác → về đầu trang để thấy ngay đề bài
   const firstRender = useRef(true);
@@ -128,8 +134,15 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
   // Phím tắt: ← → / Enter = chuyển câu, 1–4 hoặc A–D = chọn đáp án
   const onKey = useRef<(e: KeyboardEvent) => void>();
   onKey.current = (e) => {
+    if (showHint) {
+      if (e.key === 'Escape') setShowHint(false);
+      return;
+    }
     if (confirm || e.repeat || e.ctrlKey || e.metaKey || e.altKey || typingTarget(e.target)) return;
-    if (e.key === 'ArrowRight' || e.key === 'Enter') {
+    if (e.key.toLowerCase() === 'g' && hintOn) {
+      e.preventDefault();
+      setShowHint(true);
+    } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
       e.preventDefault();
       go(index + 1);
     } else if (e.key === 'ArrowLeft') {
@@ -160,6 +173,11 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
             ✏️ Đã làm <b className="text-pink-600">{answeredCount}</b>/{session.questions.length} câu
           </p>
         </div>
+        {hintOn && (
+          <button onClick={() => setShowHint(true)} className="btn btn-white shrink-0 px-3 py-2 text-base" title="Gợi ý cách làm + bài mẫu (phím G)">
+            💡 <span className="hidden md:inline">Gợi ý</span>
+          </button>
+        )}
         <Timer remainingSec={remaining} totalSec={totalSec} />
         <div className="order-last flex w-full items-center gap-2 sm:order-none sm:w-auto">
           <button onClick={() => go(index - 1)} disabled={index === 0} className="btn btn-white px-3" title="Câu trước (←)" aria-label="Câu trước">
@@ -208,6 +226,8 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
         onEnter={() => go(index + 1)}
         autoFocus
       />
+
+      {showHint && <HintPanel question={q} session={session.questions} onClose={() => setShowHint(false)} />}
 
       {confirm && (
         <div className="fixed inset-0 z-30 grid place-items-center bg-slate-900/40 p-4">
