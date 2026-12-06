@@ -1,5 +1,5 @@
 import { Eye, RefreshCw, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FIGURES } from '../figures';
 import { correctAnswerText } from '../lib/grading';
 import { hintExamples, hintTopic } from '../lib/hints';
@@ -13,7 +13,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** Cửa sổ nổi 💡 Gợi ý cho câu lời văn: cách làm của dạng + một bài mẫu cùng dạng (khác câu đang làm) có lời giải */
+/** Khung 💡 Gợi ý ngay dưới đề bài (câu lời văn): cách làm của dạng + một bài mẫu cùng dạng (khác câu đang làm) có lời giải */
 export default function HintPanel({ question, session, onClose }: Props) {
   const topic = hintTopic(question);
   const examples = useMemo(() => hintExamples(question, session), [question, session]);
@@ -27,76 +27,73 @@ export default function HintPanel({ question, session, onClose }: Props) {
     setShowSolution(false);
   };
 
-  return (
-    <div className="fixed inset-0 z-30 flex justify-center bg-slate-900/50 p-2 sm:p-4" onClick={onClose}>
-      <div
-        className="flex h-full w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-[#fff9ef] shadow-2xl animate-pop"
-        role="dialog"
-        aria-label="Gợi ý"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center gap-3 border-b-2 border-amber-200 bg-white px-4 py-3">
-          <p className="min-w-0 flex-1 truncate font-display text-xl font-bold text-slate-800">
-            💡 Gợi ý · <span className={topic?.text}>{topic?.name.replace(/^Lời văn: /, '')}</span>
-          </p>
-          <button onClick={onClose} className="btn btn-indigo shrink-0 px-4 py-2" autoFocus>
-            <X className="h-5 w-5" /> <span className="hidden sm:inline">Đóng – làm tiếp</span>
-          </button>
-        </div>
+  // Mở gợi ý → cuộn tới khung gợi ý (đề bài vẫn ở ngay trên)
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, []);
 
-        <div className="flex-1 space-y-4 overflow-y-auto p-3 sm:p-5">
-          {topic && topic.tips.length > 0 && (
-            <div className="card p-4">
-              <p className="font-display text-lg font-bold text-amber-700">🧭 Cách làm</p>
-              <ul className="mt-2 space-y-2">
-                {topic.tips.map((t) => (
-                  <li key={t} className="flex gap-2 leading-relaxed text-slate-700">
-                    <span aria-hidden>💡</span>
-                    <span>{t}</span>
+  return (
+    <div ref={ref} className="card overflow-hidden border-2 border-amber-200 animate-pop" role="region" aria-label="Gợi ý">
+      <div className="flex items-center gap-3 border-b-2 border-amber-100 bg-amber-50 px-4 py-2.5">
+        <p className="min-w-0 flex-1 truncate font-display text-lg font-bold text-slate-800">
+          💡 Gợi ý · <span className={topic?.text}>{topic?.name.replace(/^Lời văn: /, '')}</span>
+        </p>
+        <button onClick={onClose} className="btn btn-white shrink-0 px-3 py-1.5 text-sm" title="Ẩn gợi ý (Esc)">
+          <X className="h-4 w-4" /> Ẩn
+        </button>
+      </div>
+
+      <div className="grid gap-4 p-4 lg:grid-cols-2">
+        {topic && topic.tips.length > 0 && (
+          <div>
+            <p className="font-display text-lg font-bold text-amber-700">🧭 Cách làm</p>
+            <ul className="mt-2 space-y-2">
+              {topic.tips.map((t) => (
+                <li key={t} className="flex gap-2 leading-relaxed text-slate-700">
+                  <span aria-hidden>💡</span>
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {ex && (
+          <div className="rounded-2xl border-2 border-indigo-100 bg-indigo-50/40 p-3">
+            <div className="flex items-center gap-2">
+              <p className="flex-1 font-display text-lg font-bold text-indigo-700">
+                📝 Bài mẫu {examples.length > 1 && <span className="text-sm text-slate-400">{(k % examples.length) + 1}/{examples.length}</span>}
+              </p>
+              {examples.length > 1 && (
+                <button onClick={another} className="btn btn-white px-3 py-1.5 text-sm">
+                  <RefreshCw className="h-4 w-4" /> Bài khác
+                </button>
+              )}
+            </div>
+            <p className="mt-2 whitespace-pre-line leading-relaxed text-slate-800">{ex.prompt}</p>
+            {ex.type === 'mc' && (
+              <ul className="mt-2 grid gap-1 text-slate-700 sm:grid-cols-2">
+                {ex.options.map((o, i) => (
+                  <li key={i}>
+                    <b>{'ABCDEF'[i]}.</b> {o}
                   </li>
                 ))}
               </ul>
-            </div>
-          )}
-
-          {ex && (
-            <div className="card p-4">
-              <div className="flex items-center gap-2">
-                <p className="flex-1 font-display text-lg font-bold text-indigo-700">
-                  📝 Bài mẫu {examples.length > 1 && <span className="text-sm text-slate-400">{(k % examples.length) + 1}/{examples.length}</span>}
-                </p>
-                {examples.length > 1 && (
-                  <button onClick={another} className="btn btn-white px-3 py-1.5 text-sm">
-                    <RefreshCw className="h-4 w-4" /> Bài khác
-                  </button>
-                )}
+            )}
+            {figure && <Figure svg={figure} />}
+            {!showSolution ? (
+              <button onClick={() => setShowSolution(true)} className="btn btn-pink mt-3 px-4 py-2">
+                <Eye className="h-5 w-5" /> Xem lời giải
+              </button>
+            ) : (
+              <div className="mt-3 rounded-xl border-2 border-amber-200 bg-amber-50 p-3.5 text-slate-700 animate-pop">
+                <p className="whitespace-pre-line leading-relaxed">{ex.explanation}</p>
+                <p className="mt-2 font-bold text-emerald-700">Đáp số: {correctAnswerText(ex)}</p>
               </div>
-              <p className="mt-2 whitespace-pre-line text-lg leading-relaxed text-slate-800">{ex.prompt}</p>
-              {ex.type === 'mc' && (
-                <ul className="mt-2 grid gap-1 text-slate-700 sm:grid-cols-2">
-                  {ex.options.map((o, i) => (
-                    <li key={i}>
-                      <b>{'ABCDEF'[i]}.</b> {o}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {figure && <Figure svg={figure} />}
-              {!showSolution ? (
-                <button onClick={() => setShowSolution(true)} className="btn btn-pink mt-3 px-4 py-2">
-                  <Eye className="h-5 w-5" /> Xem lời giải
-                </button>
-              ) : (
-                <div className="mt-3 rounded-xl border-2 border-amber-200 bg-amber-50 p-3.5 text-slate-700 animate-pop">
-                  <p className="whitespace-pre-line leading-relaxed">{ex.explanation}</p>
-                  <p className="mt-2 font-bold text-emerald-700">
-                    Đáp số: {correctAnswerText(ex)}
-                  </p>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -33,7 +33,7 @@ Trên điện thoại các phần xếp từ trên xuống: đề → hình / b�
 - **Làm đề** không có nút Công thức (giữ như thi thật) – muốn xem thì xem trước khi bắt đầu hoặc sau khi nộp bài.
 - **Thẻ đề** có nút **👀 N** (N = số câu bé từng làm sai trong đề, kể cả câu đã sửa): mở toàn màn hình xem lại từng câu – bé đã trả lời gì, đáp án đúng, cách giải, nhãn ❌ Còn sai / ✅ Đã sửa. Lọc "Còn sai" hoặc "Đã từng sai"; nút 🎯 Làm N câu sai ngay trong cửa sổ.
 - Tab Làm đề: các **đề giữa kì I (GK1)** gom vào khối 🗂️ ở cuối, **thu gọn sẵn** (chỉ hiện số đề, số đề đã làm, số câu còn sai) – bấm "Mở" để xem. Các nhóm khác cũng bấm tiêu đề để thu gọn; web nhớ lựa chọn trên máy đó.
-- **Câu toán có lời văn** có nút **💡 Gợi ý** (hoặc phím G) – ở luyện chủ đề, làm câu sai và làm đề (trừ Đề mô phỏng cuối kì I): hiện **Cách làm** của dạng toán + một **Bài mẫu** cùng dạng nhưng khác số liệu với mọi câu đang làm (không lộ đáp án). Bé tự nghĩ trước, bấm **Xem lời giải** để đối chiếu, **Bài khác** để xem bài mẫu khác; **Đóng – làm tiếp** / Esc quay lại đúng câu.
+- **Câu toán có lời văn** có nút **💡 Gợi ý** (hoặc phím G) – ở luyện chủ đề, làm câu sai và làm đề (trừ Đề mô phỏng cuối kì I): mở khung ngay dưới đề bài, gồm **Cách làm** của dạng toán + một **Bài mẫu** cùng dạng nhưng khác số liệu với mọi câu đang làm (không lộ đáp án). Bé tự nghĩ trước, bấm **Xem lời giải** để đối chiếu, **Bài khác** để xem bài mẫu khác; bấm lại 💡, nút **Ẩn** hoặc Esc để ẩn; sang câu khác khung tự ẩn.
 
 ## Màu thẻ đề theo điểm (tab Làm đề)
 

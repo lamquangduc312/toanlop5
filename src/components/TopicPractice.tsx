@@ -83,6 +83,9 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
     }
   };
 
+  // Sang câu khác → gợi ý đóng lại (bé tự đọc đề trước)
+  useEffect(() => setShowHint(false), [index]);
+
   // Sang câu mới → về đầu trang để thấy ngay đề bài
   const firstRender = useRef(true);
   useEffect(() => {
@@ -93,17 +96,18 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
   // Phím tắt: Enter = Kiểm tra / Câu tiếp, 1–4 hoặc A–D = chọn đáp án (ô nhập tự xử lí Enter của nó)
   const onKey = useRef<(e: KeyboardEvent) => void>();
   onKey.current = (e) => {
-    if (showFormulas || showHint) {
-      if (e.key === 'Escape') {
-        setShowFormulas(false);
-        setShowHint(false);
-      }
+    if (showFormulas) {
+      if (e.key === 'Escape') setShowFormulas(false);
+      return;
+    }
+    if (e.key === 'Escape' && showHint) {
+      setShowHint(false);
       return;
     }
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || typingTarget(e.target)) return;
     if (e.key.toLowerCase() === 'g' && hasHint(q)) {
       e.preventDefault();
-      setShowHint(true);
+      setShowHint((v) => !v);
       return;
     }
     if (e.key === 'Enter') {
@@ -155,7 +159,7 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
           </div>
         </div>
         {hasHint(q) && (
-          <button onClick={() => setShowHint(true)} className="btn btn-white shrink-0 px-3 py-2 text-base" title="Gợi ý cách làm + bài mẫu (phím G)">
+          <button onClick={() => setShowHint((v) => !v)} className={`btn shrink-0 px-3 py-2 text-base ${showHint ? 'border-amber-500 bg-amber-100 text-amber-800' : 'btn-white'}`} title="Gợi ý cách làm + bài mẫu (phím G)" aria-pressed={showHint}>
             💡 <span className="hidden md:inline">Gợi ý</span>
           </button>
         )}
@@ -195,7 +199,7 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
         autoFocus
       />
 
-      {showHint && <HintPanel question={q} session={session.questions} onClose={() => setShowHint(false)} />}
+      {showHint && hasHint(q) && <HintPanel key={`hint-${q.id}`} question={q} session={session.questions} onClose={() => setShowHint(false)} />}
 
       {showFormulas && (
         <div className="fixed inset-0 z-30 flex justify-center bg-slate-900/50 p-2 sm:p-4" onClick={() => setShowFormulas(false)}>
