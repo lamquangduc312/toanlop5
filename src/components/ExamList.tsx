@@ -1,14 +1,18 @@
-import { Play, RotateCcw } from 'lucide-react';
+import { ChevronDown, Play, RotateCcw } from 'lucide-react';
+import { useState } from 'react';
 import { examSubject, EXAMS, QUESTION_MAP, TOPICS } from '../mockData';
 import { SUBJECTS } from '../subjects';
 import { formatScore } from '../lib/grading';
+import { examMistakes, type ExamMistake } from '../lib/examReview';
 import { scoreLevel, ScoreLegend, TONES } from './ScoreLevel';
 import { daiKimExamsOf, daiKimWrongIds, examWrongIds, isDaiKimExam, MOCK_CK1_ID, RANDOM_EXAM_PER_TOPIC_COUNT, randomExamSize } from '../lib/session';
-import type { Exam, Stats, Subject, TopicId } from '../types';
+import type { Attempt, Exam, Stats, Subject, TopicId } from '../types';
+import ExamMistakesPanel from './ExamMistakesPanel';
 
 interface Props {
   subject: Subject;
   stats: Stats;
+  attempts: Attempt[];
   onStart: (examId: string) => void;
   onStartRandom: () => void;
   /** Đề mô phỏng cuối kì I (chỉ Toán) */
@@ -19,88 +23,188 @@ interface Props {
   onFixExam: (examId: string) => void;
 }
 
-type ExamGroup = 'daikim' | 'book' | 'review' | 'school';
+type ExamGroup = 'daikim' | 'book' | 'review' | 'school' | 'gk1';
 
-/** Đề luyện cuối kì Đại Kim (ưu tiên) · đề sách KNTT · ôn tập theo buổi / chuyên đề · đề thi thật của trường */
+/** Đề luyện cuối kì Đại Kim (ưu tiên) · đề sách KNTT · ôn tập theo buổi / chuyên đề · đề kiểm tra của trường · đề giữa kì I (đã qua, thu gọn) */
 export function examGroup(exam: Exam): ExamGroup {
   if (isDaiKimExam(exam)) return 'daikim';
+  if (exam.source.includes('GK1')) return 'gk1';
   if (exam.source.includes('KNTT')) return 'book';
   if (/^(Buổi|Chuyên đề)/.test(exam.source) || exam.title.startsWith('Chuyên đề')) return 'review';
   return 'school';
 }
 
-const GROUP_ICON: Record<ExamGroup, string> = { daikim: '⭐', book: '📝', review: '🎯', school: '🏫' };
+const GROUP_ICON: Record<ExamGroup, string> = { daikim: '⭐', book: '📝', review: '🎯', school: '🏫', gk1: '🗂️' };
+
+/** Tên ngắn trên thẻ (tên nhóm đã nói nguồn): "Đại Kim – Đề luyện CK1 số 1" → "Đề CK1 số 1" */
+const shortTitle = (exam: Exam) => exam.title.replace(/^Đại Kim – Đề luyện /, 'Đề ');
+
+/** Lưới thẻ đề: điện thoại 1 cột · iPad dọc 2 · iPad ngang / laptop 3 · màn rộng 4 · rất rộng 5 */
+const GRID = 'grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5';
+/** Đề Đại Kim tên ngắn → điện thoại cũng xếp 2 cột */
+const GRID_COMPACT = 'grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5';
+
+const COLLAPSE_KEY = 'toan5-ha-ngan:exam-groups-collapsed';
+/** Nhóm thu gọn sẵn khi chưa bấm lần nào */
+const DEFAULT_COLLAPSED: ExamGroup[] = ['gk1'];
+
+function loadCollapsed(): string[] {
+  try {
+    const raw = localStorage.getItem(COLLAPSE_KEY);
+    return raw ? JSON.parse(raw) : DEFAULT_COLLAPSED;
+  } catch {
+    return DEFAULT_COLLAPSED;
+  }
+}
 
 function ExamCard({
   exam,
   summary,
   wrongCount,
+  everWrong,
+  compact,
   onStart,
   onFix,
+  onShowMistakes,
 }: {
   exam: Exam;
   summary?: Stats['examSummary'][string];
   wrongCount: number;
+  /** Số câu từng sai trong đề (kể cả đã sửa) */
+  everWrong: number;
+  /** Thẻ trong nhóm có tiêu đề riêng → tên ngắn, bỏ dòng nguồn */
+  compact?: boolean;
   onStart: () => void;
   onFix: () => void;
+  onShowMistakes: () => void;
 }) {
   const lv = summary ? { ...scoreLevel(summary.best), ...TONES[scoreLevel(summary.best).tone] } : null;
   return (
     <article
-      className={`flex flex-col rounded-3xl border-2 p-4 transition hover:-translate-y-0.5 hover:shadow-lg ${lv ? lv.card : 'border-slate-200 bg-white'}`}
+      className={`flex flex-col rounded-3xl border-2 p-3 transition hover:-translate-y-0.5 hover:shadow-lg sm:p-4 ${lv ? lv.card : 'border-slate-200 bg-white'}`}
     >
-      <div className="flex items-start gap-3">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border-2 border-b-4 border-slate-200 bg-white text-2xl" aria-hidden>
+      <div className="flex items-start gap-2 sm:gap-3">
+        <span
+          className={`h-11 w-11 shrink-0 place-items-center rounded-2xl border-2 border-b-4 border-slate-200 bg-white text-2xl ${compact ? 'hidden sm:grid' : 'grid'}`}
+          aria-hidden
+        >
           {GROUP_ICON[examGroup(exam)]}
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-lg font-bold leading-snug text-slate-800">{exam.title}</h3>
-          <p className="text-xs font-semibold text-slate-500">{exam.source}</p>
+          <h3 className="text-base font-bold leading-snug text-slate-800 sm:text-lg">{compact ? shortTitle(exam) : exam.title}</h3>
+          {!compact && <p className="text-xs font-semibold text-slate-500">{exam.source}</p>}
         </div>
         {summary && lv && (
           <span
-            className={`shrink-0 rounded-2xl border-b-4 px-2.5 py-1 text-center font-display text-2xl font-extrabold leading-none text-white ${lv.badge}`}
+            className={`shrink-0 rounded-2xl border-b-4 px-2 py-1 text-center font-display text-xl font-extrabold leading-none text-white sm:px-2.5 sm:text-2xl ${lv.badge}`}
             title="Điểm cao nhất"
           >
             {formatScore(summary.best)}
           </span>
         )}
       </div>
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        <span className="chip bg-white text-slate-600">⏰ {exam.durationMin} phút</span>
-        <span className="chip bg-white text-slate-600">✏️ {exam.questionIds.length} câu</span>
-        {summary && <span className="chip bg-white text-slate-600">🔁 {summary.count} lần</span>}
-      </div>
-      <div className="mt-3 flex min-h-[28px] flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+      <p className="mt-1.5 text-xs font-semibold text-slate-500 sm:text-sm">
+        ⏰ {exam.durationMin}′ · ✏️ {exam.questionIds.length} câu{summary && ` · 🔁 ${summary.count} lần`}
+      </p>
+      <div className="mt-1.5 flex min-h-[24px] flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
         {summary && lv ? (
           <>
-            <span className={`font-display text-base font-bold ${lv.text}`}>{lv.label}</span>
-            {summary.count > 1 && summary.last !== summary.best && <span className="text-slate-500">· Gần nhất {formatScore(summary.last)}</span>}
+            <span className={`font-display font-bold ${lv.text}`}>{lv.label}</span>
+            {summary.count > 1 && summary.last !== summary.best && <span className="text-slate-500">Gần nhất {formatScore(summary.last)}</span>}
             {wrongCount > 0 ? (
-              <span className="font-semibold text-rose-600">· ❌ Còn {wrongCount} câu sai</span>
+              <span className="font-semibold text-rose-600">❌ Còn {wrongCount} sai</span>
             ) : (
-              <span className="font-semibold text-emerald-600">· ✅ Hết câu sai</span>
+              <span className="font-semibold text-emerald-600">✅ Hết sai</span>
             )}
           </>
         ) : (
-          <span className="text-slate-400">Chưa làm lần nào</span>
+          <span className="text-slate-400">Chưa làm</span>
         )}
       </div>
-      {wrongCount > 0 ? (
-        <div className="mt-3 flex gap-2">
-          <button onClick={onFix} className="btn flex-1 whitespace-nowrap border-rose-700 bg-rose-500 px-2 text-base text-white hover:bg-rose-400" title="Chỉ làm lại các câu còn sai, chấm từng câu">
+      <div className="mt-auto flex flex-wrap gap-1.5 pt-3 sm:gap-2">
+        {wrongCount > 0 ? (
+          <button
+            onClick={onFix}
+            className="btn min-w-0 basis-full whitespace-nowrap border-rose-700 bg-rose-500 px-2 text-sm text-white hover:bg-rose-400 sm:flex-1 sm:basis-0 sm:text-base"
+            title="Chỉ làm lại các câu còn sai, chấm từng câu"
+          >
             🎯 Làm {wrongCount} câu sai
           </button>
-          <button onClick={onStart} className="btn btn-white whitespace-nowrap px-2 text-base" title="Làm lại cả đề (có giờ)">
-            <RotateCcw className="h-4 w-4" /> Cả đề
+        ) : (
+          <button
+            onClick={onStart}
+            className="btn min-w-0 basis-full whitespace-nowrap border-amber-600 bg-amber-400 px-2 text-sm text-amber-950 hover:bg-amber-300 sm:flex-1 sm:basis-0 sm:text-base"
+          >
+            <Play className="h-4 w-4 fill-current" /> {summary ? 'Làm lại' : 'Bắt đầu'}
           </button>
-        </div>
-      ) : (
-        <button onClick={onStart} className="btn mt-3 border-amber-600 bg-amber-400 text-amber-950 hover:bg-amber-300">
-          <Play className="h-4 w-4 fill-current" /> {summary ? 'Làm lại' : 'Bắt đầu'}
-        </button>
-      )}
+        )}
+        {everWrong > 0 && (
+          <button
+            onClick={onShowMistakes}
+            className="btn btn-white flex-1 gap-1 whitespace-nowrap px-1.5 text-sm sm:flex-none sm:px-2 sm:text-base"
+            title="Xem lại mọi câu đã sai của đề (cả câu đã sửa)"
+            aria-label={`Xem ${everWrong} câu đã sai`}
+          >
+            👀 {everWrong}
+          </button>
+        )}
+        {wrongCount > 0 && (
+          <button onClick={onStart} className="btn btn-white flex-1 gap-1 whitespace-nowrap px-1.5 text-sm sm:flex-none sm:px-2 sm:text-base" title="Làm lại cả đề (có giờ)">
+            <RotateCcw className="h-4 w-4 shrink-0" /> Cả đề
+          </button>
+        )}
+      </div>
     </article>
+  );
+}
+
+/** Lưới thẻ đề + cửa sổ xem câu sai của từng đề */
+function ExamGrid({
+  exams,
+  stats,
+  attempts,
+  compact,
+  onStart,
+  onFixExam,
+}: {
+  exams: Exam[];
+  stats: Stats;
+  attempts: Attempt[];
+  compact?: boolean;
+  onStart: (examId: string) => void;
+  onFixExam: (examId: string) => void;
+}) {
+  const [open, setOpen] = useState<{ exam: Exam; mistakes: ExamMistake[] } | null>(null);
+  return (
+    <>
+      <div className={compact ? GRID_COMPACT : GRID}>
+        {exams.map((exam) => {
+          const mistakes = examMistakes(exam, attempts, stats.needReviewIds);
+          return (
+            <ExamCard
+              key={exam.id}
+              exam={exam}
+              compact={compact}
+              summary={stats.examSummary[exam.id]}
+              wrongCount={examWrongIds(exam, stats.needReviewIds).length}
+              everWrong={mistakes.length}
+              onStart={() => onStart(exam.id)}
+              onFix={() => onFixExam(exam.id)}
+              onShowMistakes={() => setOpen({ exam, mistakes })}
+            />
+          );
+        })}
+      </div>
+      {open && (
+        <ExamMistakesPanel
+          exam={open.exam}
+          title={compact ? shortTitle(open.exam) : open.exam.title}
+          mistakes={open.mistakes}
+          onFix={() => onFixExam(open.exam.id)}
+          onClose={() => setOpen(null)}
+        />
+      )}
+    </>
   );
 }
 
@@ -147,42 +251,59 @@ function DaiKimMistakes({ subject, stats, onStartTopic, onReviewDaiKim }: Pick<P
 }
 
 function ExamGroupBlock({
+  id,
   step,
   title,
   exams,
   stats,
+  attempts,
+  collapsed,
+  onToggle,
   onStart,
   onFixExam,
 }: {
-  step: number;
+  id: ExamGroup;
+  step?: number;
   title: string;
   exams: Exam[];
   stats: Stats;
+  attempts: Attempt[];
+  collapsed: boolean;
+  onToggle: () => void;
   onStart: (examId: string) => void;
   onFixExam: (examId: string) => void;
 }) {
   if (exams.length === 0) return null;
+  const done = exams.filter((e) => stats.examSummary[e.id]).length;
+  const wrong = exams.reduce((n, e) => n + examWrongIds(e, stats.needReviewIds).length, 0);
   return (
-    <div>
-      <p className="font-display text-sm font-bold uppercase tracking-wider text-indigo-600">Bước {step}</p>
-      <h2 className="mb-3 text-2xl font-bold text-slate-800">{title}</h2>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[1700px]:grid-cols-5">
-        {exams.map((exam) => (
-          <ExamCard
-            key={exam.id}
-            exam={exam}
-            summary={stats.examSummary[exam.id]}
-            wrongCount={examWrongIds(exam, stats.needReviewIds).length}
-            onStart={() => onStart(exam.id)}
-            onFix={() => onFixExam(exam.id)}
-          />
-        ))}
-      </div>
+    <div className={id === 'gk1' ? 'rounded-3xl border-2 border-dashed border-slate-300 bg-slate-50/70 p-3 sm:p-4' : ''}>
+      <button onClick={onToggle} className="flex w-full items-center gap-2 text-left" aria-expanded={!collapsed}>
+        <div className="min-w-0 flex-1">
+          {step && <p className="font-display text-sm font-bold uppercase tracking-wider text-indigo-600">Bước {step}</p>}
+          <h2 className="text-xl font-bold text-slate-800 sm:text-2xl">{title}</h2>
+          {collapsed && (
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              <span className="chip bg-white text-slate-600">{exams.length} đề</span>
+              <span className="chip bg-white text-slate-600">Đã làm {done}</span>
+              {wrong > 0 && <span className="chip bg-rose-100 text-rose-700">❌ Còn {wrong} câu sai</span>}
+            </div>
+          )}
+        </div>
+        <span className="chip shrink-0 bg-white px-3 py-1.5 text-sm text-slate-600">
+          {collapsed ? 'Mở' : 'Thu gọn'} <ChevronDown className={`h-4 w-4 transition ${collapsed ? '' : 'rotate-180'}`} />
+        </span>
+      </button>
+      {!collapsed && (
+        <div className="mt-3">
+          <ExamGrid exams={exams} stats={stats} attempts={attempts} onStart={onStart} onFixExam={onFixExam} />
+        </div>
+      )}
     </div>
   );
 }
 
-export default function ExamList({ subject, stats, onStart, onStartRandom, onStartMock, onStartTopic, onReviewDaiKim, onFixExam }: Props) {
+export default function ExamList({ subject, stats, attempts, onStart, onStartRandom, onStartMock, onStartTopic, onReviewDaiKim, onFixExam }: Props) {
   const mock = stats.examSummary[MOCK_CK1_ID];
   const info = SUBJECTS[subject];
   const exams = EXAMS.filter((e) => examSubject(e) === subject);
@@ -190,15 +311,40 @@ export default function ExamList({ subject, stats, onStart, onStartRandom, onSta
   const bookExams = exams.filter((e) => examGroup(e) === 'book');
   const reviewExams = exams.filter((e) => examGroup(e) === 'review');
   const schoolExams = exams.filter((e) => examGroup(e) === 'school');
+  const gk1Exams = exams.filter((e) => examGroup(e) === 'gk1');
   const randomSize = randomExamSize(subject);
+  const [collapsed, setCollapsed] = useState<string[]>(loadCollapsed);
+  const toggle = (id: ExamGroup) => {
+    const next = collapsed.includes(id) ? collapsed.filter((x) => x !== id) : [...collapsed, id];
+    setCollapsed(next);
+    try {
+      localStorage.setItem(COLLAPSE_KEY, JSON.stringify(next));
+    } catch {
+      /* trình duyệt chặn lưu – bỏ qua */
+    }
+  };
+  const group = (id: ExamGroup, title: string, list: Exam[], step?: number) => (
+    <ExamGroupBlock
+      id={id}
+      step={step}
+      title={title}
+      exams={list}
+      stats={stats}
+      attempts={attempts}
+      collapsed={collapsed.includes(id)}
+      onToggle={() => toggle(id)}
+      onStart={onStart}
+      onFixExam={onFixExam}
+    />
+  );
 
   return (
     <section className="space-y-6">
-      <div className="card relative overflow-hidden bg-gradient-to-br from-indigo-100 via-sky-50 to-emerald-100 p-6">
-        <span className="pointer-events-none absolute right-4 top-4 text-6xl leading-none animate-floaty sm:right-6 sm:top-5 sm:text-7xl" aria-hidden>
+      <div className="card relative overflow-hidden bg-gradient-to-br from-indigo-100 via-sky-50 to-emerald-100 p-4 sm:p-6">
+        <span className="pointer-events-none absolute right-4 top-4 hidden text-6xl sm:block leading-none animate-floaty sm:right-6 sm:top-5 sm:text-7xl" aria-hidden>
           ⏰
         </span>
-        <h1 className="pr-20 text-3xl font-extrabold text-slate-800 sm:text-4xl">Làm cả đề {info.name} – {info.examMin} phút</h1>
+        <h1 className="text-2xl font-extrabold text-slate-800 sm:pr-20 sm:text-4xl">Làm cả đề {info.name} – {info.examMin} phút</h1>
         <div className="mt-3 flex flex-wrap gap-2 text-sm">
           {info.examTips.map((tip) => (
             <span key={tip} className="chip bg-white px-3 py-1 text-sm text-indigo-600">
@@ -214,13 +360,13 @@ export default function ExamList({ subject, stats, onStart, onStartRandom, onSta
       {subject === 'toan' && (
         <button
           onClick={onStartMock}
-          className="flex w-full items-center gap-4 rounded-3xl border-b-[6px] border-indigo-800 bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 p-5 text-left text-white shadow-lg transition hover:brightness-105 active:translate-y-1 active:border-b-2"
+          className="flex w-full items-center gap-4 rounded-3xl border-b-[6px] border-indigo-800 bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 p-4 text-left text-white shadow-lg transition hover:brightness-105 active:translate-y-1 active:border-b-2 sm:p-5"
         >
           <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/25 text-4xl" aria-hidden>
             🏫
           </span>
           <div className="min-w-0 flex-1">
-            <p className="font-display text-2xl font-extrabold leading-tight">Đề mô phỏng cuối kì I</p>
+            <p className="font-display text-xl font-extrabold leading-tight sm:text-2xl">Đề mô phỏng cuối kì I</p>
             <div className="mt-1 flex flex-wrap gap-1.5 text-sm">
               <span className="chip bg-white/20 text-white">⏰ 40 phút</span>
               <span className="chip bg-white/20 text-white">Trắc nghiệm 8 câu · 4 điểm</span>
@@ -237,37 +383,26 @@ export default function ExamList({ subject, stats, onStart, onStartRandom, onSta
       )}
 
       {daiKimExams.length > 0 && (
-        <div className="space-y-3 rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-50 to-orange-50 p-4 sm:p-5">
+        <div className="space-y-3 rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-50 to-orange-50 p-3 sm:p-5">
           <div>
             <p className="font-display text-sm font-bold uppercase tracking-wider text-amber-700">⭐ Ưu tiên ôn thi cuối kì I</p>
-            <h2 className="text-2xl font-bold text-slate-800">Đề luyện cuối học kì I {info.name} – TH Đại Kim</h2>
+            <h2 className="text-xl font-bold text-slate-800 sm:text-2xl">Đề luyện cuối học kì I {info.name} – TH Đại Kim</h2>
           </div>
           <DaiKimMistakes subject={subject} stats={stats} onStartTopic={onStartTopic} onReviewDaiKim={onReviewDaiKim} />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[1700px]:grid-cols-5">
-            {daiKimExams.map((exam) => (
-              <ExamCard
-                key={exam.id}
-                exam={exam}
-                summary={stats.examSummary[exam.id]}
-                wrongCount={examWrongIds(exam, stats.needReviewIds).length}
-                onStart={() => onStart(exam.id)}
-                onFix={() => onFixExam(exam.id)}
-              />
-            ))}
-          </div>
+          <ExamGrid exams={daiKimExams} stats={stats} attempts={attempts} compact onStart={onStart} onFixExam={onFixExam} />
         </div>
       )}
 
       {randomSize > 0 && (
       <button
         onClick={onStartRandom}
-        className="flex w-full items-center gap-4 rounded-3xl border-b-[6px] border-pink-700 bg-gradient-to-r from-pink-500 via-fuchsia-500 to-orange-400 p-5 text-left text-white shadow-lg transition hover:brightness-105 active:translate-y-1 active:border-b-2"
+        className="flex w-full items-center gap-4 rounded-3xl border-b-[6px] border-pink-700 bg-gradient-to-r from-pink-500 via-fuchsia-500 to-orange-400 p-4 text-left text-white shadow-lg transition hover:brightness-105 active:translate-y-1 active:border-b-2 sm:p-5"
       >
         <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/25 text-4xl" aria-hidden>
           🎲
         </span>
         <div className="flex-1">
-          <p className="font-display text-2xl font-extrabold leading-tight">Đề ngẫu nhiên {subject === 'toan' ? 'tổng hợp' : info.name}</p>
+          <p className="font-display text-xl font-extrabold leading-tight sm:text-2xl">Đề ngẫu nhiên {subject === 'toan' ? 'tổng hợp' : info.name}</p>
           <p className="text-sm text-white/90">
             {randomSize} câu – mỗi chủ đề {RANDOM_EXAM_PER_TOPIC_COUNT} câu. Mỗi lần bấm là một đề mới!
           </p>
@@ -276,30 +411,10 @@ export default function ExamList({ subject, stats, onStart, onStartRandom, onSta
       </button>
       )}
 
-      <ExamGroupBlock
-        step={1}
-        title="🎯 Ôn tập theo buổi học & chuyên đề"
-        exams={reviewExams}
-        stats={stats}
-        onStart={onStart}
-        onFixExam={onFixExam}
-      />
-      <ExamGroupBlock
-        step={2}
-        title="📘 Đề luyện theo sách Kết nối tri thức"
-        exams={bookExams}
-        stats={stats}
-        onStart={onStart}
-        onFixExam={onFixExam}
-      />
-      <ExamGroupBlock
-        step={3}
-        title="🏫 Đề thi thật của các trường"
-        exams={schoolExams}
-        stats={stats}
-        onStart={onStart}
-        onFixExam={onFixExam}
-      />
+      {group('review', '🎯 Ôn tập theo buổi học & chuyên đề', reviewExams, 1)}
+      {group('book', '📘 Đề luyện theo sách Kết nối tri thức', bookExams, 2)}
+      {group('school', '🏫 Đề kiểm tra của trường', schoolExams, 3)}
+      {group('gk1', '🗂️ Đề giữa kì I (GK1) – đã qua', gk1Exams)}
     </section>
   );
 }

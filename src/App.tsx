@@ -264,6 +264,7 @@ export default function App() {
             <ExamList
               subject={subject}
               stats={stats}
+              attempts={attempts}
               onStart={(id) => start(buildExamSession(id))}
               onStartRandom={() => start(buildRandomExamSession(subject))}
               onStartMock={() => start(buildMockCk1Session())}
