@@ -41,6 +41,16 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  // Điện thoại: kéo xuống → đầu trang gọn còn 2 dòng (① logo + môn + sao + loa · ② các tab).
+  // Ngưỡng vào 64 px / ra 8 px để không giật khi chiều cao đầu trang đổi.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled((s) => (s ? window.scrollY > 8 : window.scrollY > 64));
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+  const c = scrolled; // gọn (chỉ tác dụng dưới 640 px nhờ tiền tố max-sm:)
   const toggleSound = () => {
     const next = !muted;
     setMuted(next);
@@ -51,12 +61,14 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
   return (
     <header ref={ref} className="sticky top-0 z-20 border-b-2 border-orange-100 bg-white/90 backdrop-blur">
       <div className="h-1.5 bg-[linear-gradient(90deg,#f472b6,#fb923c,#facc15,#34d399,#38bdf8,#a78bfa)]" />
-      <div className="mx-auto flex w-full max-w-[1800px] flex-wrap items-center gap-2 px-4 py-3 sm:gap-3 sm:px-6 lg:px-8">
-        <div className="order-1 flex min-w-0 flex-1 basis-0 items-center gap-2 sm:flex-none sm:basis-auto sm:gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border-b-4 border-pink-700 bg-gradient-to-br from-orange-400 to-pink-500 font-display text-2xl sm:text-3xl font-extrabold text-white shadow-sm sm:h-12 sm:w-12">
+      <div className={`mx-auto flex w-full max-w-[1800px] flex-wrap items-center gap-2 px-4 sm:gap-3 sm:px-6 sm:py-3 lg:px-8 ${c ? 'py-1.5' : 'py-3'}`}>
+        <div className={`order-1 flex min-w-0 items-center gap-2 sm:flex-1 sm:flex-none sm:basis-auto sm:gap-3 ${c ? 'flex-none' : 'flex-1 basis-0'}`}>
+          <span
+            className={`grid shrink-0 place-items-center rounded-2xl border-b-4 border-pink-700 bg-gradient-to-br from-orange-400 to-pink-500 font-display font-extrabold text-white shadow-sm sm:h-12 sm:w-12 sm:text-3xl ${c ? 'h-9 w-9 text-xl' : 'h-10 w-10 text-2xl'}`}
+          >
             5
           </span>
-          <div className="min-w-0 leading-tight">
+          <div className={`min-w-0 leading-tight ${c ? 'hidden sm:block' : ''}`}>
             <p className="whitespace-nowrap font-display text-lg font-extrabold leading-none text-slate-800 sm:text-2xl">
               {subject === 'toan' ? 'Chuyên Toán' : 'Tiếng Việt'} <span className={subject === 'toan' ? 'text-pink-500' : 'text-sky-500'}>lớp 5</span>
             </p>
@@ -66,7 +78,7 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
           </div>
         </div>
 
-        <div className="order-2 ml-auto flex items-center gap-1.5 sm:order-3 sm:gap-2">
+        <div className={`ml-auto flex items-center gap-1.5 sm:order-3 sm:gap-2 ${c && showNav ? 'order-3' : 'order-2'}`}>
           {/* Chỉ báo khi KHÔNG lưu được online (để phụ huynh biết mà kiểm tra) */}
           {dataSource === 'local' && (
             <span className="chip bg-amber-100 text-amber-800" title="Không kết nối được mạng – kết quả lưu tạm trên trình duyệt này">
@@ -103,18 +115,25 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
         </div>
 
         {showNav && (
-          <div className="order-3 flex w-full items-center gap-1.5 rounded-2xl bg-slate-100 p-1 sm:order-2 sm:w-auto" role="tablist" aria-label="Chọn môn học">
+          <div
+            className={`flex items-center gap-1.5 rounded-2xl bg-slate-100 sm:order-2 sm:w-auto sm:flex-none sm:p-1 ${c ? 'order-2 min-w-0 flex-1 p-0.5' : 'order-3 w-full p-1'}`}
+            role="tablist"
+            aria-label="Chọn môn học"
+          >
             {SUBJECT_LIST.map((s) => (
               <button
                 key={s.id}
                 role="tab"
                 aria-selected={subject === s.id}
                 onClick={() => onSubject(s.id)}
-                className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl border-b-4 px-3 py-1.5 font-display text-base font-bold transition sm:flex-none ${
-                  subject === s.id ? s.active : 'border-transparent text-slate-500 hover:bg-white'
-                }`}
+                className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl border-b-4 font-display font-bold transition sm:flex-none sm:px-3 sm:py-1.5 sm:text-base ${
+                  c ? 'px-2 py-1 text-sm' : 'px-3 py-1.5 text-base'
+                } ${subject === s.id ? s.active : 'border-transparent text-slate-500 hover:bg-white'}`}
               >
-                <span aria-hidden>{s.emoji}</span> {s.name}
+                <span aria-hidden>{s.emoji}</span>
+                {/* Gọn trên điện thoại: "TV" thay cho "Tiếng Việt" */}
+                <span className={c ? 'sm:hidden' : 'hidden'}>{s.id === 'tv' ? 'TV' : s.name}</span>
+                <span className={c ? 'hidden sm:inline' : ''}>{s.name}</span>
               </button>
             ))}
           </div>
@@ -127,12 +146,12 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
                 key={id}
                 onClick={() => onTab(id)}
                 aria-current={tab === id ? 'page' : undefined}
-                className={`btn flex-1 flex-col gap-0 px-1 py-1.5 text-xs sm:flex-row sm:gap-2 sm:px-3 sm:py-2 sm:text-base ${tab === id ? active : 'btn-white'}`}
+                className={`btn flex-1 flex-col gap-0 px-1 text-xs sm:flex-row sm:gap-2 sm:px-3 sm:py-2 sm:text-base ${c ? 'py-0.5' : 'py-1.5'} ${tab === id ? active : 'btn-white'}`}
               >
-                <span aria-hidden className="text-lg sm:text-base">
+                <span aria-hidden className={`sm:text-base ${c ? 'text-base leading-tight' : 'text-lg'}`}>
                   {emoji}
                 </span>
-                <span title={label}>{short}</span>
+                <span title={label} className="whitespace-nowrap">{short}</span>
               </button>
             ))}
           </nav>

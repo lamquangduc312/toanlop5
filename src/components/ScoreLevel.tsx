@@ -33,9 +33,10 @@ export const TOPIC_TONE: Record<TopicLevel, { label: string; tone: Tone; range: 
 };
 
 /** Chú thích màu theo điểm – một dòng chip */
-export function ScoreLegend() {
+export function ScoreLegend({ scroll = false }: { scroll?: boolean }) {
   return (
-    <div className="flex flex-wrap gap-1.5 text-xs">
+    // scroll: điện thoại một hàng vuốt ngang (không xuống 3 dòng), màn rộng xuống dòng bình thường
+    <div className={`flex gap-1.5 text-xs ${scroll ? 'flex-nowrap overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible [&>*]:shrink-0' : 'flex-wrap'}`}>
       {SCORE_LEVELS.map((l, i) => (
         <span key={l.label} className={`chip border-2 ${TONES[l.tone].card} ${TONES[l.tone].text}`}>
           {l.label} {i === 0 ? '≥ 9' : `${l.min}–${formatScore(SCORE_LEVELS[i - 1].min - 0.1)}`}

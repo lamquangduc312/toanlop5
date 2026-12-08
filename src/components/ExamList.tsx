@@ -354,21 +354,21 @@ export default function ExamList({ subject, stats, attempts, mocks, mockPriority
   );
 
   return (
-    <section className="space-y-6">
-      <div className="card relative overflow-hidden bg-gradient-to-br from-indigo-100 via-sky-50 to-emerald-100 p-4 sm:p-6">
-        <span className="pointer-events-none absolute right-4 top-4 hidden text-6xl sm:block leading-none animate-floaty sm:right-6 sm:top-5 sm:text-7xl" aria-hidden>
-          ⏰
-        </span>
-        <h1 className="text-2xl font-extrabold text-slate-800 sm:pr-20 sm:text-4xl">Làm cả đề {info.name} – {info.examMin} phút</h1>
-        <div className="mt-3 flex flex-wrap gap-2 text-sm">
+    <section className="space-y-4 sm:space-y-6">
+      {/* Dải tiêu đề gọn: tên + mẹo + chú thích màu trên một hàng (màn rộng), xuống dòng gọn trên điện thoại */}
+      <div className="card flex flex-wrap items-center gap-x-4 gap-y-2 bg-gradient-to-r from-indigo-100 via-sky-50 to-emerald-100 px-4 py-3 sm:px-5">
+        <h1 className="whitespace-nowrap text-xl font-extrabold text-slate-800 sm:text-2xl">
+          <span aria-hidden>⏰</span> Làm cả đề {info.name} – {info.examMin} phút
+        </h1>
+        <div className="hidden flex-wrap gap-1.5 md:flex">
           {info.examTips.map((tip) => (
-            <span key={tip} className="chip bg-white px-3 py-1 text-sm text-indigo-600">
+            <span key={tip} className="chip bg-white text-sm text-indigo-600">
               {tip}
             </span>
           ))}
         </div>
-        <div className="mt-3">
-          <ScoreLegend />
+        <div className="w-full min-w-0 xl:ml-auto xl:w-auto">
+          <ScoreLegend scroll />
         </div>
       </div>
 
@@ -378,15 +378,15 @@ export default function ExamList({ subject, stats, attempts, mocks, mockPriority
             onClick={onStartMock}
             className="flex w-full items-center gap-4 rounded-3xl border-b-[6px] border-indigo-800 bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 p-4 text-left text-white shadow-lg transition hover:brightness-105 active:translate-y-1 active:border-b-2 sm:p-5"
           >
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/25 text-4xl" aria-hidden>
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/25 text-3xl sm:h-14 sm:w-14 sm:text-4xl" aria-hidden>
               🎓
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-display text-xl font-extrabold leading-tight sm:text-2xl">Đề mô phỏng cuối kì I – đề mới</p>
+              <p className="font-display text-lg font-extrabold leading-tight sm:text-2xl">Đề mô phỏng cuối kì I – đề mới</p>
               <div className="mt-1 flex flex-wrap gap-1.5 text-sm">
                 <span className="chip bg-white/20 text-white">⏰ 40 phút</span>
                 <span className="chip bg-white/20 text-white">✏️ 21 câu · 10 điểm</span>
-                <span className="chip bg-white/20 text-white">Dạng đề Đại Kim · số liệu mới</span>
+                <span className="chip hidden bg-white/20 text-white sm:inline-flex">Dạng đề Đại Kim · số liệu mới</span>
                 {mockBest !== null && <span className="chip bg-white text-indigo-700">Cao nhất {formatScore(mockBest)}</span>}
               </div>
             </div>
