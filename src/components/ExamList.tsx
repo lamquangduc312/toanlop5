@@ -103,7 +103,7 @@ function ExamCard({
           {GROUP_ICON[examGroup(exam)]}
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-base font-bold leading-snug text-slate-800 sm:text-lg">{compact ? shortTitle(exam) : exam.title}</h3>
+          <h3 className={`text-base font-bold leading-snug text-slate-800 sm:text-lg ${compact ? 'truncate' : ''}`} title={exam.title}>{compact ? shortTitle(exam) : exam.title}</h3>
           {!compact && <p className="text-xs font-semibold text-slate-500">{exam.source}</p>}
         </div>
         {summary && lv && (
@@ -322,7 +322,7 @@ function ExamGroupBlock({
       </button>
       {!collapsed && (
         <div className="mt-3">
-          <ExamGrid exams={exams} stats={stats} attempts={attempts} onStart={onStart} onFixExam={onFixExam} />
+          <ExamGrid exams={exams} stats={stats} attempts={attempts} compact={id === 'school'} onStart={onStart} onFixExam={onFixExam} />
         </div>
       )}
     </div>

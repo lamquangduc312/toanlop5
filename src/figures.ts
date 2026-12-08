@@ -505,6 +505,13 @@ export const FIGURES: Record<string, string> = {
   ),
 
   // ===== Hình chung cho câu luyện thêm =====
+  // Phiếu ôn CK1 số 2 – câu 7: hình tròn (hai nửa hình tròn) tô đậm trong hình vuông cạnh 36 cm
+  'pon2-vuong-tron': svg(
+    230,
+    190,
+    `<rect x="15" y="15" width="160" height="160" fill="#fff" stroke="#334155" stroke-width="2"/><circle cx="95" cy="95" r="80" fill="${SHADE}" stroke="#334155" stroke-width="2"/>` +
+      text(205, 100, '36 cm'),
+  ),
   'vuong-tron-noi-tiep': hinhVuongTronNoiTiep(),
   'vuong-bon-phan-tu': hinhVuongBonPhanTu(),
   'hcn-nua-tron': hinhChuNhatNuaTron(),
