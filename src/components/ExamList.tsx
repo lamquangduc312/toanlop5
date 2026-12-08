@@ -131,11 +131,19 @@ function ExamCard({
             )}
           </>
         ) : (
-          <span className="text-slate-400">Chưa làm</span>
+          <>
+            <span className="text-slate-400">Chưa làm</span>
+            {/* Chưa làm cả đề nhưng có câu dùng chung với đề khác (vd Phần II Đề CK1 số 4 = số 5) mà bé đang sai */}
+            {wrongCount > 0 && (
+              <span className="font-semibold text-rose-600" title="Câu này có cả trong đề khác bé đã làm">
+                ❌ {wrongCount} câu sai ở đề khác
+              </span>
+            )}
+          </>
         )}
       </div>
       <div className="mt-auto flex flex-wrap gap-1.5 pt-3 sm:gap-2">
-        {wrongCount > 0 ? (
+        {summary && wrongCount > 0 ? (
           <button
             onClick={onFix}
             className="btn min-w-0 basis-full whitespace-nowrap border-rose-700 bg-rose-500 px-2 text-sm text-white hover:bg-rose-400 sm:flex-1 sm:basis-0 sm:text-base"
@@ -161,9 +169,14 @@ function ExamCard({
             👀 {everWrong}
           </button>
         )}
-        {wrongCount > 0 && (
+        {summary && wrongCount > 0 && (
           <button onClick={onStart} className="btn btn-white flex-1 gap-1 whitespace-nowrap px-1.5 text-sm sm:flex-none sm:px-2 sm:text-base" title="Làm lại cả đề (có giờ)">
             <RotateCcw className="h-4 w-4 shrink-0" /> Cả đề
+          </button>
+        )}
+        {!summary && wrongCount > 0 && (
+          <button onClick={onFix} className="btn btn-white flex-1 gap-1 whitespace-nowrap px-1.5 text-sm text-rose-600 sm:flex-none sm:px-2 sm:text-base" title="Chỉ làm lại các câu còn sai">
+            🎯 {wrongCount}
           </button>
         )}
       </div>
