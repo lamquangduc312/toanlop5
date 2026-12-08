@@ -1,5 +1,5 @@
 import { formatScore } from '../lib/grading';
-import type { TopicLevel } from '../types';
+import type { ScoreSummary, TopicLevel } from '../types';
 
 /**
  * Một bảng màu chung cho mọi nơi hiện mức ôn tập (thẻ đề, thẻ chủ đề, Viết văn, Tiến bộ):
@@ -61,5 +61,16 @@ export function TopicLegend() {
       })}
       <span className={`chip border-2 ${TONES.none.card} ${TONES.none.text}`}>Chưa đủ câu</span>
     </div>
+  );
+}
+
+/** Điểm cao nhất – thấp nhất khi đã làm lại cả bài từ lần 2 (thẻ đề, thẻ chủ đề – mọi môn) */
+export function ScoreRange({ summary, className = '' }: { summary?: ScoreSummary; className?: string }) {
+  if (!summary || summary.count < 2) return null;
+  return (
+    <span className={`inline-flex flex-wrap items-center gap-x-2 font-semibold ${className}`} title={`${summary.count} lần làm cả bài`}>
+      <span className="text-emerald-600">⬆ Cao {formatScore(summary.best)}</span>
+      <span className="text-rose-600">⬇ Thấp {formatScore(summary.worst)}</span>
+    </span>
   );
 }

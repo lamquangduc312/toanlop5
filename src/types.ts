@@ -206,7 +206,17 @@ export interface Stats {
   recentWrong: number;
   unclassifiedWrong: number;
   /** Theo mã đề: điểm cao nhất, điểm lần gần nhất, số lần làm */
-  examSummary: Record<string, { best: number; last: number; count: number }>;
+  examSummary: Record<string, ScoreSummary>;
+  /** Theo mã chủ đề: điểm các lượt luyện chủ đề (cả lượt, không tính lượt chỉ làm câu sai) */
+  topicRounds: Record<string, ScoreSummary>;
+}
+
+/** Điểm thang 10 qua các lần làm lại cả bài: cao nhất, thấp nhất, lần gần nhất, số lần */
+export interface ScoreSummary {
+  best: number;
+  worst: number;
+  last: number;
+  count: number;
 }
 
 export type SaveState =

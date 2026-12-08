@@ -4,10 +4,10 @@ import { pathOf, TOPICS, type LearningPart } from '../mockData';
 import { practiceSize, questionsOfTopic } from '../lib/session';
 import { DAILY_ROUND_GOAL } from '../lib/stars';
 import { MIN_SAMPLE } from '../lib/stats';
-import type { Stats, Subject, Topic, TopicId, TopicLevel, TopicStat } from '../types';
+import type { ScoreSummary, Stats, Subject, Topic, TopicId, TopicLevel, TopicStat } from '../types';
 import { useLearner } from '../lib/account';
 import ProgressBar from './ProgressBar';
-import { TONES, TOPIC_TONE, TopicLegend } from './ScoreLevel';
+import { ScoreRange, TONES, TOPIC_TONE, TopicLegend } from './ScoreLevel';
 
 interface Props {
   subject: Subject;
@@ -69,6 +69,7 @@ function TopicCard({
   topic,
   label,
   stat,
+  rounds,
   wrongCount,
   onStart,
   onFix,
@@ -76,6 +77,8 @@ function TopicCard({
   topic: Topic;
   label: string;
   stat?: TopicStat;
+  /** Điểm các lượt luyện cả bài của chủ đề */
+  rounds?: ScoreSummary;
   wrongCount: number;
   onStart: () => void;
   onFix: () => void;
@@ -137,6 +140,7 @@ function TopicCard({
             </span>
           </div>
           <ProgressBar value={stat?.accuracy ?? 0} colorClass={tone.bar} />
+          <ScoreRange summary={rounds} className="mt-1.5 text-xs" />
         </div>
         <button onClick={onStart} className={`btn ${topic.btn}`}>
           <Play className="h-4 w-4 fill-current" /> Luyện
@@ -283,6 +287,7 @@ export default function TopicList({ subject, stats, roundsDone, onStart, onRevie
                       topic={topic}
                       label={label}
                       stat={statOf(topic.id)}
+                      rounds={stats.topicRounds[topic.id]}
                       wrongCount={wrongOf(topic.id)}
                       onStart={() => onStart(topic.id)}
                       onFix={() => onFix(topic.id)}

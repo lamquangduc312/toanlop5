@@ -37,6 +37,14 @@ export function computeStats(allAttempts: Attempt[], subject: Subject = 'toan'):
   const topicHistory: Record<string, boolean[]> = {};
   const topicAttemptCount: Record<string, number> = {};
   const examSummary: Stats['examSummary'] = {};
+  const topicRounds: Stats['topicRounds'] = {};
+  const addScore = (map: Stats['examSummary'], key: string, score: number) => {
+    const cur = (map[key] ??= { best: score, worst: score, last: score, count: 0 });
+    cur.count += 1;
+    cur.best = Math.max(cur.best, score);
+    cur.worst = Math.min(cur.worst, score);
+    cur.last = score;
+  };
   const examScores: number[] = [];
 
   for (const at of chronological) {
@@ -57,11 +65,9 @@ export function computeStats(allAttempts: Attempt[], subject: Subject = 'toan'):
     }
     if (at.mode === 'exam') {
       examScores.push(at.score10);
-      const cur = (examSummary[at.refId] ??= { best: 0, last: 0, count: 0 });
-      cur.count += 1;
-      cur.best = Math.max(cur.best, at.score10);
-      cur.last = at.score10;
+      addScore(examSummary, at.refId, at.score10);
     }
+    if (at.mode === 'topic') addScore(topicRounds, at.refId, at.score10);
   }
 
   const topicStats: TopicStat[] = topicsOf(subject).map((t) => {
@@ -120,5 +126,6 @@ export function computeStats(allAttempts: Attempt[], subject: Subject = 'toan'):
     recentWrong: wrong.length,
     unclassifiedWrong,
     examSummary,
+    topicRounds,
   };
 }

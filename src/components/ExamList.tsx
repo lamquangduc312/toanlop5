@@ -4,7 +4,7 @@ import { examSubject, EXAMS, QUESTION_MAP, TOPICS } from '../mockData';
 import { SUBJECTS } from '../subjects';
 import { formatScore } from '../lib/grading';
 import { examMistakes, type ExamMistake } from '../lib/examReview';
-import { scoreLevel, ScoreLegend, TONES } from './ScoreLevel';
+import { scoreLevel, ScoreLegend, ScoreRange, TONES } from './ScoreLevel';
 import { daiKimExamsOf, daiKimWrongIds, examWrongIds, isDaiKimExam, RANDOM_EXAM_PER_TOPIC_COUNT, randomExamSize } from '../lib/session';
 import { isMockRef, type TopicWeight } from '../lib/mock';
 import type { Attempt, Exam, Stats, Subject, TopicId } from '../types';
@@ -118,6 +118,7 @@ function ExamCard({
       <p className="mt-1.5 text-xs font-semibold text-slate-500 sm:text-sm">
         ⏰ {exam.durationMin}′ · ✏️ {exam.questionIds.length} câu{summary && ` · 🔁 ${summary.count} lần`}
       </p>
+      <ScoreRange summary={summary} className="mt-1 text-xs sm:text-sm" />
       <div className="mt-1.5 flex min-h-[24px] flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
         {summary && lv ? (
           <>
