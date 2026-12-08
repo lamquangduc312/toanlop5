@@ -1810,6 +1810,41 @@ const TOAN_QUESTIONS: Question[] = [
     'ĐÚNG. C = r × 2 × 3,14 = 2 × 2 × 3,14 = 12,56 (cm).', TF_SRC),
   HH_TR.tf('hh101', 'Muốn tính diện tích hình tròn, ta lấy đường kính nhân với đường kính rồi nhân với 3,14.', false,
     'SAI. Diện tích hình tròn = BÁN KÍNH × BÁN KÍNH × 3,14 (S = r × r × 3,14). Dùng đường kính sẽ ra gấp 4 lần.', TF_SRC),
+
+  // ----- Phiếu ôn tập cuối học kì I (số 1) – bài làm của Ngân (4 điểm): sai Câu 2, 4, 9; Tự luận 1a, 1c, 2, 3 -----
+  // Câu 4 (14,024 km² = … ha) trùng dt39 của Đại Kim số 1 → dùng lại mã cũ.
+  SS.mc('ss28', 'Trong các số: 2,56; 3,01; 1,37; 2,44. Số lớn nhất là:', ['2,56', '1,37', '2,44', '3,01'], 3,
+    'So sánh phần nguyên trước: 3 > 2 > 1 → 3,01 lớn nhất.', 'Phiếu ôn tập cuối học kì I (số 1)'),
+  TT.mc('tt130', 'Kết quả của phép tính 76,543 × 0,01 là:', ['76 543', '7654,3', '0,76543', '7,6543'], 2,
+    'Nhân với 0,01 là CHIA cho 100 → dời dấu phẩy sang TRÁI 2 chữ số: 76,543 × 0,01 = 0,76543.\n(76 543 và 7654,3 là dời dấu phẩy sang phải – đó là nhân với 1000 và 100.)', 'Phiếu ôn tập cuối học kì I (số 1)'),
+  DT.mc('dt60', 'Diện tích bìa của một quyển sách khoảng:', ['4 m²', '4 km²', '4 dm²', '4 ha'], 2,
+    'Bìa sách dài khoảng 2 dm, rộng khoảng 2 dm → khoảng 4 dm².\n4 m² bằng cả mặt bàn lớn; km², ha dùng đo ruộng, thành phố.', 'Phiếu ôn tập cuối học kì I (số 1)'),
+  TT.mc('tt131', 'Ốc sên bò từ A đến B dài 54,65 cm, rồi từ B đến C dài 40,095 cm. Quãng đường ốc sên đi từ A đến C là:',
+    ['454,155 cm', '94,745 m', '94,745 cm', '95,15 cm'], 2,
+    'Đặt dấu phẩy thẳng cột: 54,650 + 40,095 = 94,745 (cm).\n(454,155 là đặt lệch cột; 94,745 m sai đơn vị.)', 'Phiếu ôn tập cuối học kì I (số 1)'),
+  LV_RV.mc('lv100', 'Cô Hồng có 12 kg 600 g bột mì. Cô đóng thành 15 gói như nhau. Vậy số bột mì có trong mỗi gói là:',
+    ['0,82 kg', '0,84 kg', '0,8 kg', '0,86 kg'], 1,
+    '12 kg 600 g = 12,6 kg\nMỗi gói: 12,6 : 15 = 0,84 (kg).', 'Phiếu ôn tập cuối học kì I (số 1)', 0.5),
+  HH_TG.mc('hh102', 'Diện tích của hình tam giác có chiều cao 4,5 cm và độ dài đáy 3,4 cm là:', ['15,3 cm²', '7,65 cm²', '15,8 cm²', '7,9 cm²'], 1,
+    'S = Đáy × Chiều cao : 2 = 3,4 × 4,5 : 2 = 7,65 (cm²).\n(15,3 là quên chia 2.)', 'Phiếu ôn tập cuối học kì I (số 1)'),
+  LT.mc('lt31', 'Làm tròn số thập phân 9,385 đến hàng phần mười được số:', ['9,4', '9,3', '9,38', '9,39'], 0,
+    'Chữ số ngay sau hàng phần mười là 8 (≥ 5) → cộng 1 vào hàng phần mười: 9,385 ≈ 9,4.', 'Phiếu ôn tập cuối học kì I (số 1)'),
+  TT.mc('tt132', 'Giá trị của biểu thức 195,4 – 397,8 : 17 + 23,5 là:', ['195,5', '1955', '19,85', '172'], 0,
+    'Chia trước, cộng trừ sau (từ trái sang phải):\n397,8 : 17 = 23,4\n195,4 – 23,4 + 23,5 = 172 + 23,5 = 195,5.\n(1955 là quên dấu phẩy; 172 là quên cộng 23,5.)\n(Đã sửa đề: phiếu in phương án D trùng A là 195,5 – thay D bằng 172.)', 'Phiếu ôn tập cuối học kì I (số 1)'),
+  TT.input('tt133', 'Đặt tính rồi tính: 465,74 + 352,48', '818,22',
+    'Đặt dấu phẩy thẳng cột rồi cộng từ phải sang trái, nhớ sang hàng bên trái:\n465,74 + 352,48 = 818,22.\nThử lại: kết quả phải lớn hơn mỗi số hạng (818,22 > 465,74).', 'Phiếu ôn tập cuối học kì I (số 1)', undefined, 0.5),
+  TT.input('tt134', 'Đặt tính rồi tính: 196,7 – 97,34', '99,36',
+    'Viết 196,7 thành 196,70 cho đủ 2 chữ số phần thập phân, đặt dấu phẩy thẳng cột rồi trừ (nhớ mượn):\n196,70 – 97,34 = 99,36. Thử lại: 99,36 + 97,34 = 196,7.', 'Phiếu ôn tập cuối học kì I (số 1)', undefined, 0.5),
+  TT.input('tt135', 'Đặt tính rồi tính: 67,8 × 1,5', '101,7',
+    'Nhân như số tự nhiên: 678 × 15 = 10170.\nHai thừa số có tất cả 1 + 1 = 2 chữ số ở phần thập phân → tách 2 chữ số từ phải sang: 101,70 = 101,7.\n(1017,0 là chỉ tách 1 chữ số – đếm đủ chữ số phần thập phân của CẢ HAI thừa số.)', 'Phiếu ôn tập cuối học kì I (số 1)', undefined, 0.5),
+  TT.input('tt136', 'Đặt tính rồi tính: 52 : 1,6', '32,5',
+    'Số chia có 1 chữ số ở phần thập phân → thêm 1 chữ số 0 vào số bị chia và bỏ dấu phẩy ở số chia: 520 : 16 = 32,5.', 'Phiếu ôn tập cuối học kì I (số 1)', undefined, 0.5),
+  LV_DS.input('lv101', 'Một thửa ruộng hình thang có đáy lớn là 130 m, đáy bé bằng 4/5 đáy lớn. Đáy bé dài hơn chiều cao 4 m. Tính diện tích thửa ruộng đó.', '11700',
+    'Đáy bé: 130 × 4 : 5 = 104 (m)\n"Đáy bé dài hơn chiều cao 4 m" → chiều cao NGẮN hơn đáy bé 4 m: 104 – 4 = 100 (m)\nDiện tích: (130 + 104) × 100 : 2 = 11 700 (m²).', 'Phiếu ôn tập cuối học kì I (số 1)', 'm²', 1.5),
+  LV_DS.input('lv102', 'Thửa ruộng ở câu trên có diện tích 11 700 m². Trung bình cứ 100 m² thu hoạch được 65 kg thóc. Tính số ki-lô-gam thóc thu hoạch được trên thửa ruộng đó.', '7605',
+    '11 700 m² gấp 100 m² số lần: 11 700 : 100 = 117 (lần)\nSố thóc: 65 × 117 = 7605 (kg).\n(Phải CHIA cho 100 rồi nhân 65 – nhân với 100 sẽ ra số quá lớn.)', 'Phiếu ôn tập cuối học kì I (số 1)', 'kg', 1),
+  LV_KT.input('lv103', 'Một hình tam giác ABC có cạnh đáy BC dài 3,5 m. Nếu kéo dài cạnh đáy BC thêm 2,5 m thì diện tích tam giác tăng thêm 5,65 m². Tính diện tích hình tam giác ABC đó.', '7,91',
+    'Phần tăng thêm là tam giác có đáy 2,5 m, CÙNG chiều cao với tam giác ABC.\nChiều cao: 5,65 × 2 : 2,5 = 4,52 (m)\nDiện tích tam giác ABC: 3,5 × 4,52 : 2 = 7,91 (m²).', 'Phiếu ôn tập cuối học kì I (số 1)', 'm²', 1),
 ];
 
 /**
@@ -1822,6 +1857,9 @@ const TOAN_QUESTIONS: Question[] = [
 export const QUESTIONS: Question[] = [...TOAN_QUESTIONS, ...MOCK_POOL, ...TV_QUESTIONS];
 
 export const MISTAKE_TAGS: Record<string, Record<string, MistakeId>> = {
+  tt130: { '0': 'dau-phay', '1': 'dau-phay', '3': 'dau-phay' }, // dời dấu phẩy sai chiều / sai số chữ số
+  tt132: { '1': 'dau-phay' }, // 1955: quên dấu phẩy
+  dt39: { '0': 'dau-phay', '2': 'dau-phay' }, // km² → ha chia thay vì nhân 100
   dt35: { '1': 'cong-thuc' }, // 21 = 15 + 6 (cộng thay vì nhân)
   lv35: { '0': 'chia-2', '1': 'cong-thuc', '3': 'cong-thuc' },
   hh23: { '0': 'chieu-cao' }, // 40 = 10 × 8 : 2 (lấy cạnh bên)
@@ -1843,7 +1881,9 @@ export const FOCUS_QUESTION_IDS = ['lv32', 'lv33', 'lv34', 'lv35', 'lv36', 'lv37
   'tt47', 'tt49', 'tt51', 'tt52', 'tt53', 'tt54', 'tt55', 'tt56', 'tt57', 'tt58', 'tt59', 'tt60', 'tt61', 'tt62', 'tt63', 'tt64', 'tt65', 'tt66',
   'lv45', 'lv46', 'lv47',
   // Đề luyện CK1 Đại Kim số 1: Ngân làm sai hỗn số → số thập phân (5 6/300) và chu vi đu quay (chọn diện tích)
-  'ps18', 'ps21', 'ps22', 'hh59', 'hh66', 'hh67'];
+  'ps18', 'ps21', 'ps22', 'hh59', 'hh66', 'hh67',
+  // Phiếu ôn tập CK1 số 1: nhân với 0,01, đổi km² → ha (lần 2 sai), dấu phẩy khi đặt tính, thứ tự phép tính, "dài hơn", tăng đáy tam giác
+  'tt130', 'dt39', 'tt132', 'tt133', 'tt135', 'lv101', 'lv102', 'lv103'];
 
 export const QUESTION_MAP: Record<string, Question> = Object.fromEntries(QUESTIONS.map((q) => [q.id, q]));
 
@@ -1905,6 +1945,8 @@ const TOAN_EXAMS: Exam[] = [
     ['ps11', 'ps10', 'lt17', 'ps16', 'lv21', 'dt22', 'dt20', 'dt21', 'ss19', 'lv19', 'lv20']),
   exam('chuyen-de-tang-giam-day', 'Chuyên đề: Tăng – giảm đáy, chiều cao', 'Chuyên đề ôn tập (từ Bài 7)',
     ['lv34', 'lv35', 'lv36', 'lv32', 'lv33', 'lv37', 'lv38', 'lv42', 'lv39', 'lv40', 'lv41', 'lv43', 'lv44']),
+  exam('phieu-on-ck1-so-1', 'Phiếu ôn tập cuối học kì I (số 1)', 'Phiếu ôn tập CK1 – lớp 5A7',
+    ['ss28', 'tt130', 'dt60', 'dt39', 'tt131', 'lv100', 'hh102', 'lt31', 'tt132', 'tt133', 'tt134', 'tt135', 'tt136', 'lv101', 'lv102', 'lv103']),
   exam('kt-thang-11-5a7', 'Kiểm tra định kì tháng 11 (lớp 5A7)', 'Đề KT định kì tháng 11',
     ['tt35', 'tt36', 'tt37', 'tt38', 'tt39', 'dt33', 'tt40', 'tt41', 'tt42', 'tt43', 'tt44', 'tt45', 'tt46', 'tt47', 'tt48', 'tt49', 'tt50', 'lv45', 'dt34', 'lv32', 'lv33']),
   exam('chuyen-de-tim-so-tru-nho', 'Chuyên đề: Tìm số còn thiếu & trừ có nhớ', 'Chuyên đề ôn tập (từ KT tháng 11)',

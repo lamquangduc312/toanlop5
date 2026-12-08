@@ -436,6 +436,9 @@ export default function ExamList({ subject, stats, attempts, mocks, mockPriority
         </div>
       )}
 
+      {/* Đề kiểm tra / phiếu ôn của trường: ngay sau đề Đại Kim, trên đề ngẫu nhiên */}
+      {group('school', '🏫 Đề kiểm tra của trường', schoolExams, 1)}
+
       {randomSize > 0 && (
       <button
         onClick={onStartRandom}
@@ -454,9 +457,8 @@ export default function ExamList({ subject, stats, attempts, mocks, mockPriority
       </button>
       )}
 
-      {group('review', '🎯 Ôn tập theo buổi học & chuyên đề', reviewExams, 1)}
-      {group('book', '📘 Đề luyện theo sách Kết nối tri thức', bookExams, 2)}
-      {group('school', '🏫 Đề kiểm tra của trường', schoolExams, 3)}
+      {group('review', '🎯 Ôn tập theo buổi học & chuyên đề', reviewExams, 2)}
+      {group('book', '📘 Đề luyện theo sách Kết nối tri thức', bookExams, 3)}
       {group('gk1', '🗂️ Đề giữa kì I (GK1) – đã qua', gk1Exams)}
     </section>
   );
