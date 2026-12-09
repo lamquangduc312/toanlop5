@@ -12,7 +12,7 @@ import TopicPractice from './components/TopicPractice';
 import WritingStudio from './components/WritingStudio';
 import MemorizeStudio from './components/MemorizeStudio';
 import { buildDueSession, buildMemoSession, cardLevels, dueSubject, parseMemoRef } from './lib/memo';
-import { buildWarmupSession, buildWritingSession, parseWritingRef, skipWarmupToday, WARMUP_ID, warmupDue, warmupSkippedToday } from './lib/writing';
+import { buildWarmupSession, buildWritingSession, parseWritingRef, WARMUP_ID } from './lib/writing';
 import { LearnerContext, useAccount, type LearnerInfo } from './lib/account';
 import { saveProgress } from './lib/children';
 import {
@@ -61,7 +61,6 @@ export default function App() {
   const [subject, setSubjectState] = useState<Subject>(loadSubject);
   // Tiếng Việt: mở tab Viết văn trước (ưu tiên ôn đoạn văn); Khoa học: mở tab Học thuộc đề cương
   const [tab, setTab] = useState<Tab>(() => HOME_TAB[loadSubject()]);
-  const [warmupHidden, setWarmupHidden] = useState(false);
   const [screen, setScreen] = useState<Screen>({ kind: 'home' });
   const [attempts, setAttempts] = useState<Attempt[]>([]);
   const [dataSource, setDataSource] = useState<DataSource>('guest');
@@ -348,37 +347,6 @@ export default function App() {
 
         {panelOpen && <AccountPanel account={account} onClose={() => setPanelOpen(false)} />}
 
-        {/* Khởi động dàn ý đoạn văn – nhắc giãn dần (ngày 1, 2, 4, 7 rồi hằng tuần) khi vào môn Tiếng Việt */}
-        {screen.kind === 'home' && subject === 'tv' && !loading && !warmupHidden && !panelOpen && warmupDue(attempts) && !warmupSkippedToday() && (
-          <div className="fixed inset-0 z-30 grid place-items-center bg-slate-900/40 p-4">
-            <div className="card w-full max-w-sm p-6 text-center animate-pop">
-              <p className="text-5xl" aria-hidden>
-                📋
-              </p>
-              <p className="mt-2 font-display text-2xl font-extrabold text-slate-800">Khởi động dàn ý – 1 phút</p>
-              <div className="mt-5 flex justify-center gap-3">
-                <button
-                  onClick={() => {
-                    skipWarmupToday();
-                    setWarmupHidden(true);
-                  }}
-                  className="btn btn-white"
-                >
-                  Để sau
-                </button>
-                <button
-                  onClick={() => {
-                    setWarmupHidden(true);
-                    start(buildWarmupSession());
-                  }}
-                  className="btn btn-orange"
-                >
-                  Bắt đầu
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     </LearnerContext.Provider>
   );

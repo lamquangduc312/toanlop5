@@ -1,7 +1,7 @@
 import { Eye, EyeOff, Play, RotateCcw } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { formatScore } from '../lib/grading';
-import { buildWarmupSession, buildWritingSession, PASS_SCORE, writingProgress } from '../lib/writing';
+import { buildWritingSession, PASS_SCORE, writingProgress } from '../lib/writing';
 import {
   LEVEL_IDS,
   LEVELS,
@@ -199,9 +199,6 @@ export default function WritingStudio({ attempts, onStart }: Props) {
     <section className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-extrabold text-slate-800 sm:text-4xl">✍️ Viết đoạn văn</h1>
-        <button onClick={() => onStart(buildWarmupSession())} className="btn btn-white px-3 py-2 text-base">
-          📋 Khởi động dàn ý
-        </button>
       </div>
 
       <div className="flex w-full flex-wrap gap-2 rounded-2xl bg-slate-100 p-1 sm:w-auto" role="tablist" aria-label="Dạng đoạn văn">

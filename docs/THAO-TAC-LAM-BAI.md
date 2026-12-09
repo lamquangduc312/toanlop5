@@ -1,6 +1,6 @@
 # Thao tác khi bé làm bài (Toán và Tiếng Việt)
 
-Áp dụng cho: Làm đề, luyện Chủ đề, Ôn câu sai, Đề ngẫu nhiên, Viết văn, Khởi động dàn ý.
+Áp dụng cho: Làm đề, luyện Chủ đề, Ôn câu sai, Đề ngẫu nhiên, Viết văn.
 
 ## Màn hình làm bài
 

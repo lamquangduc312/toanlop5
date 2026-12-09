@@ -49,7 +49,7 @@ Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:
   - Mỗi bài mẫu trong `SAMPLES`: chia câu, gắn ý `f` (0–4), `cloze`, `missing`, `frameTask` (`sample` mỗi dòng một ý, KHÔNG ghi emoji/số đầu dòng – web tự gắn "n. Tên ý:"), `practice` tuỳ chọn. Mã câu `vd-<id>-n/x/c/k/t/p…` – KHÔNG đổi `id`.
   - **Phụ huynh gửi thêm bài mẫu** → thêm 1 phần tử `SAMPLES` (giữ nguyên văn, chỉ sửa lỗi chính tả rõ ràng); có truyện gốc thì thêm PASSAGES (`src/tv/viet.ts`) + `practice`.
   - **Phụ huynh gửi thêm bài thực hành** (truyện để bé tự viết, không có bài mẫu) → thêm 1 phần tử `PRACTICES` trong `doanVan.ts`: `{ id, title, outline, source, passage (mã truyện trong PASSAGES), plan: 5 câu chọn nội dung (f 0–4, prompt, options, answer, explain), sample: đoạn văn tham khảo mỗi dòng một ý }` → tự hiện ở mục ③, mã câu `vd-th-<id>-p1…p5, -pw`, tiến độ khoá `th-<id>`. Tự viết đoạn văn tham khảo nếu phụ huynh không gửi (ghi rõ trong báo cáo). `npm run check` rồi mở tab Viết văn kiểm tra.
-  - Khởi động dàn ý (📋): hộp nhắc khi vào môn TV, 2 câu `vd-k-*` (ý thứ n viết gì / mẫu câu dùng cho ý nào), giãn cách 1 → 1 → 2 → 3 → 7 ngày theo chuỗi lần đúng hết (`warmupDue`); "Để sau" = bỏ qua trong ngày.
+  - Khởi động dàn ý (📋) đã BỎ (phụ huynh 09/12/2026): không hộp nhắc, không nút. `buildWarmupSession`/`WARMUP_ID` chỉ giữ cho "Làm lại" lượt cũ.
 - Thêm đề TV mới: tạo `src/tv/<nhóm>.ts` theo mẫu `de14-17.ts`, thêm vào `SETS` trong `tiengViet.ts`; mã đề `dai-kim-tv-<n>` hoặc tên khác không dấu. Đề gốc không có đáp án → tự giải, ghi "(Đã sửa đề: …)" khi đề in lỗi.
 
 ## Môn thứ ba: Khoa học (thêm 09/12/2026)
