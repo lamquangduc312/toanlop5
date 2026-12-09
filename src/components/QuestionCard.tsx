@@ -316,7 +316,7 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
                   </div>
                   {!locked && (
                     <p className="mt-2 text-sm text-slate-400">
-                      {q.topicId.startsWith('tv-') ? '✍️ Gõ đúng dấu thanh, ví dụ: chăm chỉ.' : '✍️ Số thập phân dùng dấu phẩy, ví dụ 0,75. Phân số viết dạng 3/4.'}
+                      {q.topicId.startsWith('tv-') || q.topicId.startsWith('kh-') ?'✍️ Gõ đúng dấu thanh, ví dụ: chăm chỉ.' : '✍️ Số thập phân dùng dấu phẩy, ví dụ 0,75. Phân số viết dạng 3/4.'}
                     </p>
                   )}
                 </div>

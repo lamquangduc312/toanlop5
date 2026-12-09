@@ -52,6 +52,15 @@ Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:
   - Khởi động dàn ý (📋): hộp nhắc khi vào môn TV, 2 câu `vd-k-*` (ý thứ n viết gì / mẫu câu dùng cho ý nào), giãn cách 1 → 1 → 2 → 3 → 7 ngày theo chuỗi lần đúng hết (`warmupDue`); "Để sau" = bỏ qua trong ngày.
 - Thêm đề TV mới: tạo `src/tv/<nhóm>.ts` theo mẫu `de14-17.ts`, thêm vào `SETS` trong `tiengViet.ts`; mã đề `dai-kim-tv-<n>` hoặc tên khác không dấu. Đề gốc không có đáp án → tự giải, ghi "(Đã sửa đề: …)" khi đề in lỗi.
 
+## Môn thứ ba: Khoa học (thêm 09/12/2026)
+- Nguồn: `E:\HA NGAN\Toan_Lop5\Khoa_hoc\` – 4 ảnh (.jfif) "Đề cương ôn tập cuối HK I Khoa học – Lớp 5A7", 3 chủ đề, 19 câu, có đáp án. Bộ KNTT. Đề 35 phút (`SUBJECTS.kh.examMin` – chưa rõ thời gian thật, chỉnh khi có đề trường).
+- `src/khoaHoc.ts`: 3 chủ đề `kh-chat` (khc), `kh-nang-luong` (khn), `kh-sinh-san` (khs) + câu luyện (factory `bank()` dùng chung từ `src/tv/bank.ts`, mc ≥ 3 phương án được xáo → giải thích không nhắc A/B/C/D) + 2 đề `kh-de-cuong-1` (đúng câu đề cương) / `-2` (đổi ví dụ), nhóm "Đề kiểm tra của trường".
+- **Tab "🧠 Học thuộc"** (chỉ Khoa học, mở đầu tiên): `src/kh/deCuong.ts` (`CARDS` – mỗi câu đề cương một thẻ, từ khoá trong `[ ]`, nhiều cách viết `[nhụy|nhuỵ]`, `tip` mẹo nhớ) + `components/MemorizeStudio.tsx` + `lib/memo.ts`.
+  - Web tự sinh: câu điền từ khoá `dc-<thẻ>-k<n>` (mỗi từ khoá một câu) và câu tự nhớ (tự chấm) `dc-<thẻ>-f`. KHÔNG đổi `id` thẻ, KHÔNG chèn từ khoá mới vào giữa (lệch mã) – thêm ở cuối thẻ.
+  - Câu `dc-` KHÔNG vào luyện chủ đề / đề ngẫu nhiên / số câu chủ đề (`isMemoQuestion`, lọc trong `questionsOfTopic`).
+  - Màu thẻ (lần làm gần nhất từng câu): ✅ Đã thuộc (tự nhớ đúng + mọi từ khoá đúng) · 📘 Đang học · 🔁 Chưa thuộc (còn câu sai) · trắng chưa học. Nút "🔁 Ôn N thẻ chưa thuộc" (`buildDueSession`). Mã lượt `dc:<chủ đề|thẻ|due>:<k|f|mix>`.
+- Phụ huynh gửi đề / phiếu Khoa học mới → câu luyện vào `QUESTIONS_KH`, đề vào `KH_EXAMS`; đề cương mới → thêm thẻ vào `CARDS`.
+
 ## Đăng nhập, hồ sơ bé, sao, xếp hạng
 - Không bắt buộc đăng nhập: khách học bình thường, bài lưu localStorage (không có `ownerUid`); khi đăng nhập có banner chuyển bài vào hồ sơ bé.
 - Phụ huynh đăng nhập Google (Firebase Auth, popup → fallback redirect; Zalo/Facebook bị Google chặn → hướng dẫn mở Chrome/Safari).

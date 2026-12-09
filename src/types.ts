@@ -31,10 +31,14 @@ export type TopicId =
   | 'tv-dong-nghia'
   | 'tv-tu-loai'
   | 'tv-da-nghia'
-  | 'tv-doan-van';
+  | 'tv-doan-van'
+  // ===== Khoa học =====
+  | 'kh-chat'
+  | 'kh-nang-luong'
+  | 'kh-sinh-san';
 
 /** Môn học: mỗi chủ đề thuộc một môn (không ghi = Toán) */
-export type Subject = 'toan' | 'tv';
+export type Subject = 'toan' | 'tv' | 'kh';
 
 export interface Topic {
   id: TopicId;

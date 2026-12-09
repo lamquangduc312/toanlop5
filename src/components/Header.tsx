@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useLearner } from '../lib/account';
 import { isMuted, playTest, setMuted } from '../lib/sound';
 import type { DataSource } from '../lib/storage';
-import { SUBJECT_LIST } from '../subjects';
+import { SUBJECT_LIST, SUBJECTS } from '../subjects';
 import type { Subject } from '../types';
 
-export type Tab = 'write' | 'topics' | 'formulas' | 'exams' | 'stats' | 'rank';
+export type Tab = 'learn' | 'write' | 'topics' | 'formulas' | 'exams' | 'stats' | 'rank';
 
 interface Props {
   tab: Tab;
@@ -17,11 +17,12 @@ interface Props {
   dataSource: DataSource;
 }
 
-const TABS: { id: Tab; label: string; short: string; emoji: string; active: string }[] = [
-  { id: 'write', label: 'Viết đoạn văn – dàn ý, mẫu câu, bài mẫu', short: 'Viết văn', emoji: '✍️', active: 'bg-orange-500 border-orange-700 text-white' },
+const TABS: { id: Tab; label: string; short: string; emoji: string; active: string; only?: Subject }[] = [
+  { id: 'learn', label: 'Học thuộc đề cương', short: 'Học thuộc', emoji: '🧠', active: 'bg-teal-500 border-teal-700 text-white', only: 'kh' },
+  { id: 'write', label: 'Viết đoạn văn – dàn ý, mẫu câu, bài mẫu', short: 'Viết văn', emoji: '✍️', active: 'bg-orange-500 border-orange-700 text-white', only: 'tv' },
   { id: 'exams', label: 'Làm cả đề có giờ', short: 'Làm đề', emoji: '⏱️', active: 'bg-indigo-500 border-indigo-700 text-white' },
   { id: 'topics', label: 'Học theo chủ đề', short: 'Chủ đề', emoji: '📚', active: 'bg-pink-500 border-pink-700 text-white' },
-  { id: 'formulas', label: 'Sổ tay công thức', short: 'Công thức', emoji: '📐', active: 'bg-lime-500 border-lime-700 text-white' },
+  { id: 'formulas', label: 'Sổ tay công thức', short: 'Công thức', emoji: '📐', active: 'bg-lime-500 border-lime-700 text-white', only: 'toan' },
   { id: 'stats', label: 'Thống kê', short: 'Tiến bộ', emoji: '📊', active: 'bg-emerald-500 border-emerald-700 text-white' },
   { id: 'rank', label: 'Xếp hạng', short: 'Xếp hạng', emoji: '🏆', active: 'bg-amber-400 border-amber-600 text-white' },
 ];
@@ -70,7 +71,8 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
           </span>
           <div className={`min-w-0 leading-tight ${c ? 'hidden sm:block' : ''}`}>
             <p className="whitespace-nowrap font-display text-lg font-extrabold leading-none text-slate-800 sm:text-2xl">
-              {subject === 'toan' ? 'Chuyên Toán' : 'Tiếng Việt'} <span className={subject === 'toan' ? 'text-pink-500' : 'text-sky-500'}>lớp 5</span>
+              {subject === 'toan' ? 'Chuyên Toán' : SUBJECTS[subject].name}{' '}
+              <span className={subject === 'toan' ? 'text-pink-500' : subject === 'tv' ? 'text-sky-500' : 'text-emerald-500'}>lớp 5</span>
             </p>
             <p className="mt-1 truncate text-xs text-slate-500">
               {child ? `Đang học: ${child.nickname} · Lớp ${child.className}` : 'Học ngay – không cần đăng nhập'}
@@ -126,13 +128,13 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
                 role="tab"
                 aria-selected={subject === s.id}
                 onClick={() => onSubject(s.id)}
-                className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl border-b-4 font-display font-bold transition sm:flex-none sm:px-3 sm:py-1.5 sm:text-base ${
-                  c ? 'px-2 py-1 text-sm' : 'px-3 py-1.5 text-base'
+                className={`flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-b-4 font-display font-bold transition sm:flex-none sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-base ${
+                  c ? 'px-2 py-1 text-sm' : 'px-1.5 py-1.5 text-[15px]'
                 } ${subject === s.id ? s.active : 'border-transparent text-slate-500 hover:bg-white'}`}
               >
                 <span aria-hidden>{s.emoji}</span>
-                {/* Gọn trên điện thoại: "TV" thay cho "Tiếng Việt" */}
-                <span className={c ? 'sm:hidden' : 'hidden'}>{s.id === 'tv' ? 'TV' : s.name}</span>
+                {/* Gọn trên điện thoại: "TV", "KH" thay cho tên đầy đủ */}
+                <span className={c ? 'sm:hidden' : 'hidden'}>{s.id === 'tv' ? 'TV' : s.id === 'kh' ? 'KH' : s.name}</span>
                 <span className={c ? 'hidden sm:inline' : ''}>{s.name}</span>
               </button>
             ))}
@@ -141,7 +143,7 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
 
         {showNav && (
           <nav className="order-4 flex w-full gap-1.5 sm:gap-2">
-            {TABS.filter((t) => (subject === 'toan' ? t.id !== 'write' : t.id !== 'formulas')).map(({ id, label, short, emoji, active }) => (
+            {TABS.filter((t) => !t.only || t.only === subject).map(({ id, label, short, emoji, active }) => (
               <button
                 key={id}
                 onClick={() => onTab(id)}

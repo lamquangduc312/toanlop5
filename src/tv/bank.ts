@@ -36,7 +36,8 @@ function mixOptions(id: string, options: string[], answer: number): { options: s
   return { options: order.map((i) => options[i]), answer: order.indexOf(answer) };
 }
 
-function bank(topicId: TopicId) {
+/** Bộ factory câu hỏi cho một chủ đề (dùng chung cho Tiếng Việt và Khoa học) */
+export function bank(topicId: TopicId) {
   return {
     mc: (id: string, prompt: string, options: string[], answer: number, explanation: string, source: string, points?: number): MCQuestion => ({
       id, topicId, type: 'mc', prompt, ...mixOptions(id, options, answer), explanation, source, points,

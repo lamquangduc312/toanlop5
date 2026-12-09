@@ -1,6 +1,7 @@
 import { SUBJECTS } from '../subjects';
 import { examSubject, EXAMS, FOCUS_QUESTION_IDS, QUESTION_MAP, QUESTIONS, rootTopic, TOPICS, topicFamily, topicsOf } from '../mockData';
 import { isPoolQuestion } from '../mockPool';
+import { isMemoQuestion } from '../kh/deCuong';
 import type { Attempt, Exam, Question, QuizSession, Subject, TopicId } from '../types';
 import { dayKey, isQualifiedRound } from './stars';
 
@@ -26,7 +27,8 @@ export function shuffle<T>(list: T[]): T[] {
 /** Câu của chủ đề, gồm cả câu của các chủ đề con (vd "Lời văn – tổng hợp" trộn mọi dạng lời văn) */
 export function questionsOfTopic(topicId: TopicId): Question[] {
   const family = new Set(topicFamily(topicId));
-  return QUESTIONS.filter((q) => family.has(q.topicId));
+  // Câu thẻ học thuộc Khoa học (dc-…) thuộc tab Học thuộc, không tính vào chủ đề
+  return QUESTIONS.filter((q) => family.has(q.topicId) && !isMemoQuestion(q.id));
 }
 
 /** Lời văn (chủ đề 8 – 15), viết đoạn văn: lượt ngắn */
@@ -56,7 +58,8 @@ export function recentQuestionIds(attempts: Attempt[], lastN = 5): string[] {
 export function buildTopicSession(topicId: TopicId, needReviewIds: string[], recentIds: string[] = []): QuizSession {
   const size = practiceSize(topicId);
   // Câu sinh tự động của đề mô phỏng không vào lượt luyện chủ đề (tránh tràn câu đặt tính)
-  const all = questionsOfTopic(topicId).filter((q) => !isPoolQuestion(q.id));
+  // Câu của thẻ học thuộc Khoa học chỉ dùng ở tab Học thuộc
+  const all = questionsOfTopic(topicId).filter((q) => !isPoolQuestion(q.id) && !isMemoQuestion(q.id));
   const reviewSet = new Set(needReviewIds);
   const recentSet = new Set(recentIds);
   const wrongFirst = shuffle(all.filter((q) => reviewSet.has(q.id)));
@@ -109,7 +112,7 @@ export const RANDOM_EXAM_PER_TOPIC_COUNT = RANDOM_EXAM_PER_TOPIC;
 export function buildRandomExamSession(subject: Subject = 'toan'): QuizSession {
   const questions = randomExamTopics(subject).flatMap((t) => {
     // Đề có giờ không chấm được câu tự luận
-    const all = questionsOfTopic(t.id).filter((q) => q.type !== 'self' && !isPoolQuestion(q.id));
+    const all = questionsOfTopic(t.id).filter((q) => q.type !== 'self' && !isPoolQuestion(q.id) && !isMemoQuestion(q.id));
     const focus = shuffle(all.filter((q) => focusSet.has(q.id))).slice(0, FOCUS_PER_RANDOM_EXAM);
     const others = shuffle(all.filter((q) => !focusSet.has(q.id)));
     return [...others.slice(0, RANDOM_EXAM_PER_TOPIC - focus.length), ...focus];

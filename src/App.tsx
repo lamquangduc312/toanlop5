@@ -10,6 +10,8 @@ import StatsDashboard from './components/StatsDashboard';
 import TopicList from './components/TopicList';
 import TopicPractice from './components/TopicPractice';
 import WritingStudio from './components/WritingStudio';
+import MemorizeStudio from './components/MemorizeStudio';
+import { buildDueSession, buildMemoSession, cardLevels, parseMemoRef } from './lib/memo';
 import { buildWarmupSession, buildWritingSession, parseWritingRef, skipWarmupToday, WARMUP_ID, warmupDue, warmupSkippedToday } from './lib/writing';
 import { LearnerContext, useAccount, type LearnerInfo } from './lib/account';
 import { saveProgress } from './lib/children';
@@ -36,6 +38,11 @@ import { loadSubject, saveSubject } from './subjects';
 import type { Attempt, QuizSession, SaveState, Subject, TopicId } from './types';
 import { EXAMS, TOPICS } from './mockData';
 
+/** Tab mở đầu tiên của mỗi môn */
+const HOME_TAB: Record<Subject, Tab> = { toan: 'exams', tv: 'write', kh: 'learn' };
+/** Tab chỉ có ở một môn */
+const ONLY_TAB: Partial<Record<Tab, Subject>> = { write: 'tv', formulas: 'toan', learn: 'kh' };
+
 type Screen =
   | { kind: 'home' }
   | { kind: 'quiz'; session: QuizSession; runId: number }
@@ -52,8 +59,8 @@ export default function App() {
   const account = useAccount();
   const { user, child, ready, replaceChild } = account;
   const [subject, setSubjectState] = useState<Subject>(loadSubject);
-  // Tiếng Việt: mở tab Viết văn trước (ưu tiên ôn đoạn văn)
-  const [tab, setTab] = useState<Tab>(() => (loadSubject() === 'tv' ? 'write' : 'exams'));
+  // Tiếng Việt: mở tab Viết văn trước (ưu tiên ôn đoạn văn); Khoa học: mở tab Học thuộc đề cương
+  const [tab, setTab] = useState<Tab>(() => HOME_TAB[loadSubject()]);
   const [warmupHidden, setWarmupHidden] = useState(false);
   const [screen, setScreen] = useState<Screen>({ kind: 'home' });
   const [attempts, setAttempts] = useState<Attempt[]>([]);
@@ -161,9 +168,9 @@ export default function App() {
   const changeSubject = (s: Subject) => {
     setSubjectState(s);
     saveSubject(s);
-    // Tiếng Việt mở tab Viết văn; Sổ tay công thức chỉ có ở Toán, Viết văn chỉ có ở Tiếng Việt
-    if (s === 'tv' && s !== subject) setTab('write');
-    if (s === 'toan' && tab === 'write') setTab('exams');
+    // Tiếng Việt mở tab Viết văn, Khoa học mở tab Học thuộc; tab riêng của môn khác (Công thức, Viết văn, Học thuộc) → về tab đầu của môn mới
+    if (s !== 'toan' && s !== subject) setTab(HOME_TAB[s]);
+    else if (ONLY_TAB[tab] && ONLY_TAB[tab] !== s) setTab(HOME_TAB[s]);
     setScreen({ kind: 'home' });
   };
 
@@ -219,6 +226,12 @@ export default function App() {
     const w = parseWritingRef(session.refId);
     if (w) return start(buildWritingSession(w.sampleId, w.level));
     if (session.refId === WARMUP_ID) return start(buildWarmupSession());
+    const m = parseMemoRef(session.refId);
+    if (m) {
+      // Ôn thẻ chưa thuộc: hết thẻ sai thì về tab Học thuộc
+      const next = m.step === 'mix' ? buildDueSession(cardLevels(attemptsRef.current)) : buildMemoSession(m.scope, m.step);
+      return next.questions.length ? start(next) : goHome('learn');
+    }
     if (session.mode === 'review') return startReview();
     if (session.refId === 'random') return start(buildRandomExamSession('toan'));
     // Đề mô phỏng mới: làm lại đúng đề đó; đề mô phỏng kiểu cũ: tạo đề mới
@@ -298,6 +311,7 @@ export default function App() {
           )}
           {screen.kind === 'home' && tab === 'rank' && <Leaderboard />}
           {screen.kind === 'home' && tab === 'write' && subject === 'tv' && <WritingStudio attempts={attempts} onStart={start} />}
+          {screen.kind === 'home' && tab === 'learn' && subject === 'kh' && <MemorizeStudio attempts={attempts} onStart={start} />}
 
           {screen.kind === 'quiz' &&
             (screen.session.mode === 'exam' ? (
