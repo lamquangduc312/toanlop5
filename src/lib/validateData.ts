@@ -10,6 +10,7 @@ import type { TopicId } from '../types';
 import { isCorrect, questionPoints } from './grading';
 import { FORM_POINTS, isPoolQuestion, MOCK_BLUEPRINT, POOL_GROUPS } from '../mockPool';
 import { DAI_KIM_QUESTION_IDS } from './session';
+import { regionNames } from '../ls/map';
 
 /** Tiền tố mã câu hỏi theo chủ đề – mã câu mới nên theo đúng quy ước này */
 export const ID_PREFIX: Record<TopicId, string> = {
@@ -53,6 +54,11 @@ export const ID_PREFIX: Record<TopicId, string> = {
   'cn-sang-che': 'cns',
   'cn-thiet-ke': 'cnt',
   'cn-dien-thoai': 'cnp',
+  // Lịch sử và Địa lí
+  'ls-dat-nuoc': 'lsd',
+  'ls-quoc-gia': 'lsq',
+  'ls-dung-nuoc': 'lsx',
+  'ls-ban-do': 'lsb',
 };
 
 export interface ValidationReport {
@@ -91,6 +97,10 @@ export function validateData(): ValidationReport {
     if (q.passage != null && !PASSAGES[q.passage]) errors.push(`${where}: không có bài đọc "${q.passage}".`);
 
     if (q.type === 'mc') {
+      if (q.map) {
+        const names = new Set(regionNames(q.map));
+        q.options.filter((o) => !names.has(o)).forEach((o) => errors.push(`${where}: câu bản đồ – "${o}" không phải tên vùng của lớp bản đồ "${q.map}" (src/ls/map.ts).`));
+      }
       if (q.options.length < 2) errors.push(`${where}: trắc nghiệm cần ít nhất 2 phương án.`);
       if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length)
         errors.push(`${where}: đáp án đúng phải là 0 (A) đến ${q.options.length - 1} (${String.fromCharCode(64 + q.options.length)}).`);

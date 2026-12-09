@@ -52,16 +52,25 @@ export const SUBJECTS: Record<Subject, SubjectInfo> = {
     submitHint: 'Em đã đọc lại từng ý Nên/Không nên chưa?',
     active: 'border-orange-700 bg-orange-500 text-white',
   },
+  ls: {
+    id: 'ls',
+    name: 'Lịch sử & Địa lí',
+    emoji: '🌏',
+    examMin: 35,
+    examTips: ['🗺️ Trung – Lào – Cam', '📅 Trưng 40 · Triệu 248 · Lý Bí 542 · Bạch Đằng 938', '🏯 1010: Hoa Lư → Thăng Long'],
+    submitHint: 'Em đã dò lại các năm và tên nhân vật chưa?',
+    active: 'border-violet-700 bg-violet-500 text-white',
+  },
 };
 
-export const SUBJECT_LIST: SubjectInfo[] = [SUBJECTS.toan, SUBJECTS.tv, SUBJECTS.kh, SUBJECTS.cn];
+export const SUBJECT_LIST: SubjectInfo[] = [SUBJECTS.toan, SUBJECTS.tv, SUBJECTS.kh, SUBJECTS.cn, SUBJECTS.ls];
 
 const SUBJECT_KEY = 'toan5-ha-ngan:subject';
 
 export function loadSubject(): Subject {
   try {
     const v = localStorage.getItem(SUBJECT_KEY);
-    return v === 'tv' || v === 'kh' || v === 'cn' ? v : 'toan';
+    return v === 'tv' || v === 'kh' || v === 'cn' || v === 'ls' ? v : 'toan';
   } catch {
     return 'toan';
   }

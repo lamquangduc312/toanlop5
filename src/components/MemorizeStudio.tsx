@@ -2,6 +2,9 @@ import { Eye, EyeOff } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { CLOZE_IDS, cardsOf, lineParts, type MemoCard } from '../kh/deCuong';
 import { buildDueSession, buildMemoSession, cardLevels, type CardLevel } from '../lib/memo';
+import { buildTopicSession } from '../lib/session';
+import { LS_MAP_COUNT } from '../lichSuDiaLy';
+import { MapExplorer } from './VnMap';
 import { topicsOf } from '../mockData';
 import type { Attempt, QuizSession, Subject } from '../types';
 import { TONES, type Tone } from './ScoreLevel';
@@ -81,7 +84,7 @@ function CardView({ card, level, cover, onStart }: { card: MemoCard; level: Card
   );
 }
 
-/** Tab "🧠 Học thuộc" (Khoa học, Công nghệ): thẻ đề cương – đọc (từ khoá tô vàng) → điền từ khoá → tự nhớ */
+/** Tab "🧠 Học thuộc" (Khoa học, Công nghệ, Lịch sử và Địa lí): thẻ đề cương – đọc (từ khoá tô vàng) → điền từ khoá → tự nhớ */
 export default function MemorizeStudio({ subject, attempts, onStart }: Props) {
   const CARDS = useMemo(() => cardsOf(subject), [subject]);
   const [cover, setCover] = useState(false);
@@ -115,8 +118,11 @@ export default function MemorizeStudio({ subject, attempts, onStart }: Props) {
         </div>
       </div>
 
+      {subject === 'ls' && <MapExplorer count={LS_MAP_COUNT} onPractice={() => onStart(buildTopicSession('ls-ban-do', []))} />}
+
       {topicsOf(subject).map((t) => {
         const cards = CARDS.filter((c) => c.topicId === t.id);
+        if (!cards.length) return null; // chủ đề không có thẻ (vd 🗺️ Bản đồ) – luyện ở khung riêng
         const cloze = cards.reduce((n, c) => n + (CLOZE_IDS[c.id]?.length ?? 0), 0);
         return (
           <section key={t.id} className="space-y-3">

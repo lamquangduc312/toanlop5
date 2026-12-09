@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FIGURES } from '../figures';
+import VnMap from './VnMap';
 import { TOPICS } from '../mockData';
 import { OPTION_LETTERS, SEP, correctAnswerText, isCorrect, questionPoints, seededShuffle, splitValue, userAnswerText } from '../lib/grading';
 import { PASSAGES } from '../tiengViet';
@@ -227,7 +228,8 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
   const correct = showFeedback ? isCorrect(q, value) : null;
   const figure = q.figure ? FIGURES[q.figure] : undefined;
   /** Hình đặt bên phải đề bài (câu có bài đọc thì bài đọc đã chiếm cột bên) */
-  const sideFigure = Boolean(figure && !q.passage);
+  const mapLayer = q.type === 'mc' ? q.map : undefined;
+  const sideFigure = Boolean((figure || mapLayer) && !q.passage);
 
   useEffect(() => {
     if (autoFocus && q.type === 'input' && !locked) inputRef.current?.focus();
@@ -263,6 +265,15 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
             <p className="whitespace-pre-line text-xl font-medium leading-relaxed text-slate-800 md:col-start-1">{q.prompt}</p>
 
             {figure && <Figure svg={figure} className={sideFigure ? 'md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0' : ''} />}
+            {/* Câu bản đồ: bấm vào vùng = chọn phương án cùng tên */}
+            {q.type === 'mc' && mapLayer && (
+              <div className="mx-auto mt-4 w-full max-w-sm overflow-hidden rounded-2xl border-2 border-slate-100 md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:self-start">
+                <VnMap
+                  layer={mapLayer}
+                  quiz={{ options: q.options, value, answer: q.answer, showFeedback, locked, onPick: (i) => onChange?.(String(i)) }}
+                />
+              </div>
+            )}
 
             <div className="md:col-start-1">
               {q.type === 'mc' && (

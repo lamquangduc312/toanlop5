@@ -67,6 +67,13 @@ Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:
 - Tab 🧠 Học thuộc dùng chung `MemorizeStudio` với Khoa học (prop `subject`): thẻ ở `src/cn/deCuong.ts` (`CN_CARDS`, id `cn-<số câu>`), gộp vào `CARDS` trong `src/kh/deCuong.ts`; `cardSubject` theo tiền tố chủ đề `cn-`. Lượt "Ôn thẻ chưa thuộc": Khoa học `dc:due:mix`, Công nghệ `dc:due-cn:mix`.
 - Header điện thoại hiện tên môn gọn Toán / TV / KH / CN.
 
+## Môn thứ năm: Lịch sử và Địa lí (thêm 09/12/2026)
+- Nguồn: `E:\HA NGAN\Toan_Lop5\Lich_su_Dia_Ly\` – 3 ảnh (.jfif) "Đề cương ôn tập cuối HK I Lịch sử Địa lí – Lớp 5A7", 3 chủ đề, 19 câu (9 + 6 + 4, đánh số lại từ 1 mỗi chủ đề), có đáp án (đã kiểm tra, đúng). Phụ huynh xác nhận không còn trang nào. Đề 35 phút (tạm – `SUBJECTS.ls.examMin`).
+- **Phùng Hưng**: đề cương ghi "766 – 779", nhiều sách ghi khoảng năm 776 → KHÔNG hỏi năm của Phùng Hưng cho tới khi cô giáo xác nhận.
+- `src/lichSuDiaLy.ts`: 4 chủ đề `ls-dat-nuoc` (lsd), `ls-quoc-gia` (lsq), `ls-dung-nuoc` (lsx), `ls-ban-do` (lsb) + câu luyện + 3 đề `ls-de-cuong-1..3`. Thẻ học thuộc `src/ls/deCuong.ts` (`LS_CARDS`, id `ls<chủ đề>-<câu>`), gộp vào `CARDS`; `cardSubject` theo tiền tố `ls-`. Lượt ôn thẻ chưa thuộc `dc:due-ls:mix`.
+- **Bản đồ bấm chọn** (phụ huynh yêu cầu): `src/ls/map.ts` (bản đồ giản lược vẽ theo kinh/vĩ độ gần đúng; 3 lớp `now` nước láng giềng – biển – Hoàng Sa/Trường Sa, `xua` Văn Lang – Âu Lạc / Chăm-pa / Phù Nam, `kinh-do` phóng to Bắc Bộ: Phong Châu, Thăng Long, Hoa Lư, sông Bạch Đằng) + `components/VnMap.tsx`. Câu trắc nghiệm có `map: '<lớp>'` → phương án = tên vùng, bấm vào vùng = chọn phương án (phím 1–4 vẫn dùng được); vùng không phải phương án luôn hiện tên, vùng là phương án ẩn tên tới khi chấm. `npm run check` báo lỗi nếu phương án không phải tên vùng. Tab Học thuộc của môn có khung 🗺️ Bản đồ (khám phá + nút Luyện bản đồ = luyện chủ đề `ls-ban-do`).
+- Header điện thoại: "LS".
+
 ## Đăng nhập, hồ sơ bé, sao, xếp hạng
 - Không bắt buộc đăng nhập: khách học bình thường, bài lưu localStorage (không có `ownerUid`); khi đăng nhập có banner chuyển bài vào hồ sơ bé.
 - Phụ huynh đăng nhập Google (Firebase Auth, popup → fallback redirect; Zalo/Facebook bị Google chặn → hướng dẫn mở Chrome/Safari).

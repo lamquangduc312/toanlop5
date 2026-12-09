@@ -1,3 +1,5 @@
+import type { MapLayer } from './ls/map';
+
 export type TopicId =
   | 'doc-viet-stp'
   | 'so-sanh-stp'
@@ -40,10 +42,15 @@ export type TopicId =
   | 'cn-doi-song'
   | 'cn-sang-che'
   | 'cn-thiet-ke'
-  | 'cn-dien-thoai';
+  | 'cn-dien-thoai'
+  // ===== Lịch sử và Địa lí =====
+  | 'ls-dat-nuoc'
+  | 'ls-quoc-gia'
+  | 'ls-dung-nuoc'
+  | 'ls-ban-do';
 
 /** Môn học: mỗi chủ đề thuộc một môn (không ghi = Toán) */
-export type Subject = 'toan' | 'tv' | 'kh' | 'cn';
+export type Subject = 'toan' | 'tv' | 'kh' | 'cn' | 'ls';
 
 export interface Topic {
   id: TopicId;
@@ -99,6 +106,8 @@ export interface MCQuestion extends BaseQuestion {
   options: string[];
   /** Chỉ số (0-based) của phương án đúng */
   answer: number;
+  /** Câu bản đồ (Lịch sử và Địa lí): phương án = tên vùng, bé bấm vào vùng trên bản đồ */
+  map?: MapLayer;
 }
 
 export interface InputQuestion extends BaseQuestion {
