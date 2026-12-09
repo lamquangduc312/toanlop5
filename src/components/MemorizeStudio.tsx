@@ -1,12 +1,13 @@
 import { Eye, EyeOff } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { CARDS, CLOZE_IDS, lineParts, type MemoCard } from '../kh/deCuong';
+import { CLOZE_IDS, cardsOf, lineParts, type MemoCard } from '../kh/deCuong';
 import { buildDueSession, buildMemoSession, cardLevels, type CardLevel } from '../lib/memo';
 import { topicsOf } from '../mockData';
-import type { Attempt, QuizSession } from '../types';
+import type { Attempt, QuizSession, Subject } from '../types';
 import { TONES, type Tone } from './ScoreLevel';
 
 interface Props {
+  subject: Subject;
   attempts: Attempt[];
   onStart: (session: QuizSession) => void;
 }
@@ -80,8 +81,9 @@ function CardView({ card, level, cover, onStart }: { card: MemoCard; level: Card
   );
 }
 
-/** Tab "🧠 Học thuộc" (môn Khoa học): thẻ đề cương – đọc (từ khoá tô vàng) → điền từ khoá → tự nhớ */
-export default function MemorizeStudio({ attempts, onStart }: Props) {
+/** Tab "🧠 Học thuộc" (Khoa học, Công nghệ): thẻ đề cương – đọc (từ khoá tô vàng) → điền từ khoá → tự nhớ */
+export default function MemorizeStudio({ subject, attempts, onStart }: Props) {
+  const CARDS = useMemo(() => cardsOf(subject), [subject]);
   const [cover, setCover] = useState(false);
   const levels = useMemo(() => cardLevels(attempts), [attempts]);
   const count = (lv: CardLevel) => CARDS.filter((c) => levels[c.id] === lv).length;
@@ -103,7 +105,7 @@ export default function MemorizeStudio({ attempts, onStart }: Props) {
         </div>
         <div className="flex w-full flex-wrap gap-2 sm:ml-auto sm:w-auto">
           {due > 0 && (
-            <button onClick={() => onStart(buildDueSession(levels))} className="btn btn-orange flex-1 sm:flex-none">
+            <button onClick={() => onStart(buildDueSession(levels, subject))} className="btn btn-orange flex-1 sm:flex-none">
               🔁 Ôn {due} thẻ chưa thuộc
             </button>
           )}
@@ -113,7 +115,7 @@ export default function MemorizeStudio({ attempts, onStart }: Props) {
         </div>
       </div>
 
-      {topicsOf('kh').map((t) => {
+      {topicsOf(subject).map((t) => {
         const cards = CARDS.filter((c) => c.topicId === t.id);
         const cloze = cards.reduce((n, c) => n + (CLOZE_IDS[c.id]?.length ?? 0), 0);
         return (

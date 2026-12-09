@@ -43,16 +43,25 @@ export const SUBJECTS: Record<Subject, SubjectInfo> = {
     submitHint: 'Em đã đọc lại từng ý Đúng/Sai chưa?',
     active: 'border-emerald-700 bg-emerald-500 text-white',
   },
+  cn: {
+    id: 'cn',
+    name: 'Công nghệ',
+    emoji: '🛠️',
+    examMin: 35,
+    examTips: ['🔎 Đọc kĩ từng ý Nên/Không nên', '☎️ 113 Bắt trộm · 114 Bốc cháy · 115 Nằm viện', '✏️ Thiết kế: Ý – Vẽ – Làm – Sửa'],
+    submitHint: 'Em đã đọc lại từng ý Nên/Không nên chưa?',
+    active: 'border-orange-700 bg-orange-500 text-white',
+  },
 };
 
-export const SUBJECT_LIST: SubjectInfo[] = [SUBJECTS.toan, SUBJECTS.tv, SUBJECTS.kh];
+export const SUBJECT_LIST: SubjectInfo[] = [SUBJECTS.toan, SUBJECTS.tv, SUBJECTS.kh, SUBJECTS.cn];
 
 const SUBJECT_KEY = 'toan5-ha-ngan:subject';
 
 export function loadSubject(): Subject {
   try {
     const v = localStorage.getItem(SUBJECT_KEY);
-    return v === 'tv' || v === 'kh' ? v : 'toan';
+    return v === 'tv' || v === 'kh' || v === 'cn' ? v : 'toan';
   } catch {
     return 'toan';
   }

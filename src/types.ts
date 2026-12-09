@@ -35,10 +35,15 @@ export type TopicId =
   // ===== Khoa học =====
   | 'kh-chat'
   | 'kh-nang-luong'
-  | 'kh-sinh-san';
+  | 'kh-sinh-san'
+  // ===== Công nghệ =====
+  | 'cn-doi-song'
+  | 'cn-sang-che'
+  | 'cn-thiet-ke'
+  | 'cn-dien-thoai';
 
 /** Môn học: mỗi chủ đề thuộc một môn (không ghi = Toán) */
-export type Subject = 'toan' | 'tv' | 'kh';
+export type Subject = 'toan' | 'tv' | 'kh' | 'cn';
 
 export interface Topic {
   id: TopicId;

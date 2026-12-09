@@ -11,7 +11,7 @@ import TopicList from './components/TopicList';
 import TopicPractice from './components/TopicPractice';
 import WritingStudio from './components/WritingStudio';
 import MemorizeStudio from './components/MemorizeStudio';
-import { buildDueSession, buildMemoSession, cardLevels, parseMemoRef } from './lib/memo';
+import { buildDueSession, buildMemoSession, cardLevels, dueSubject, parseMemoRef } from './lib/memo';
 import { buildWarmupSession, buildWritingSession, parseWritingRef, skipWarmupToday, WARMUP_ID, warmupDue, warmupSkippedToday } from './lib/writing';
 import { LearnerContext, useAccount, type LearnerInfo } from './lib/account';
 import { saveProgress } from './lib/children';
@@ -39,9 +39,9 @@ import type { Attempt, QuizSession, SaveState, Subject, TopicId } from './types'
 import { EXAMS, TOPICS } from './mockData';
 
 /** Tab mở đầu tiên của mỗi môn */
-const HOME_TAB: Record<Subject, Tab> = { toan: 'exams', tv: 'write', kh: 'learn' };
+const HOME_TAB: Record<Subject, Tab> = { toan: 'exams', tv: 'write', kh: 'learn', cn: 'learn' };
 /** Tab chỉ có ở một môn */
-const ONLY_TAB: Partial<Record<Tab, Subject>> = { write: 'tv', formulas: 'toan', learn: 'kh' };
+const ONLY_TAB: Partial<Record<Tab, Subject[]>> = { write: ['tv'], formulas: ['toan'], learn: ['kh', 'cn'] };
 
 type Screen =
   | { kind: 'home' }
@@ -170,7 +170,7 @@ export default function App() {
     saveSubject(s);
     // Tiếng Việt mở tab Viết văn, Khoa học mở tab Học thuộc; tab riêng của môn khác (Công thức, Viết văn, Học thuộc) → về tab đầu của môn mới
     if (s !== 'toan' && s !== subject) setTab(HOME_TAB[s]);
-    else if (ONLY_TAB[tab] && ONLY_TAB[tab] !== s) setTab(HOME_TAB[s]);
+    else if (ONLY_TAB[tab] && !ONLY_TAB[tab]!.includes(s)) setTab(HOME_TAB[s]);
     setScreen({ kind: 'home' });
   };
 
@@ -229,7 +229,7 @@ export default function App() {
     const m = parseMemoRef(session.refId);
     if (m) {
       // Ôn thẻ chưa thuộc: hết thẻ sai thì về tab Học thuộc
-      const next = m.step === 'mix' ? buildDueSession(cardLevels(attemptsRef.current)) : buildMemoSession(m.scope, m.step);
+      const next = m.step === 'mix' ? buildDueSession(cardLevels(attemptsRef.current), dueSubject(m.scope)) : buildMemoSession(m.scope, m.step);
       return next.questions.length ? start(next) : goHome('learn');
     }
     if (session.mode === 'review') return startReview();
@@ -311,7 +311,7 @@ export default function App() {
           )}
           {screen.kind === 'home' && tab === 'rank' && <Leaderboard />}
           {screen.kind === 'home' && tab === 'write' && subject === 'tv' && <WritingStudio attempts={attempts} onStart={start} />}
-          {screen.kind === 'home' && tab === 'learn' && subject === 'kh' && <MemorizeStudio attempts={attempts} onStart={start} />}
+          {screen.kind === 'home' && tab === 'learn' && (subject === 'kh' || subject === 'cn') && <MemorizeStudio key={subject} subject={subject} attempts={attempts} onStart={start} />}
 
           {screen.kind === 'quiz' &&
             (screen.session.mode === 'exam' ? (

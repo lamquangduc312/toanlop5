@@ -2,8 +2,8 @@
  * Học thuộc đề cương Khoa học: phiên điền từ khoá / tự nhớ theo chủ đề hoặc theo thẻ, và mức thuộc của từng thẻ.
  */
 import { QUESTION_MAP, TOPICS } from '../mockData';
-import { CARDS, CLOZE_IDS, flashId, type MemoCard } from '../kh/deCuong';
-import type { Attempt, QuizSession } from '../types';
+import { CARDS, CLOZE_IDS, cardsOf, flashId, type MemoCard } from '../kh/deCuong';
+import type { Attempt, QuizSession, Subject } from '../types';
 import { shuffle } from './session';
 
 export type MemoStep = 'k' | 'f';
@@ -65,12 +65,16 @@ export function cardLevels(attempts: Attempt[]): Record<string, CardLevel> {
   return out;
 }
 
+/** Phạm vi lượt "Ôn thẻ chưa thuộc": Khoa học giữ mã cũ `due`, môn khác `due-<môn>` */
+const dueScope = (subject: Subject) => (subject === 'kh' ? 'due' : `due-${subject}`);
+export const dueSubject = (scope: string): Subject => (scope.startsWith('due-') ? (scope.slice(4) as Subject) : 'kh');
+
 /** Ôn thẻ chưa thuộc: mọi câu (điền + tự nhớ) của các thẻ còn sai, xếp theo thẻ */
-export function buildDueSession(levels: Record<string, CardLevel>): QuizSession {
-  const cards = CARDS.filter((c) => levels[c.id] === 'weak');
+export function buildDueSession(levels: Record<string, CardLevel>, subject: Subject): QuizSession {
+  const cards = cardsOf(subject).filter((c) => levels[c.id] === 'weak');
   return {
     mode: 'review',
-    refId: memoRefId('due', 'mix'),
+    refId: memoRefId(dueScope(subject), 'mix'),
     title: '🔁 Ôn thẻ chưa thuộc',
     questions: cards.flatMap((c) => [...idsOf(c, 'k'), ...idsOf(c, 'f')]).map((id) => QUESTION_MAP[id]).filter(Boolean),
     timeLimitSec: null,

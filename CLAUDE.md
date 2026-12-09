@@ -61,6 +61,12 @@ Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:
   - Màu thẻ (lần làm gần nhất từng câu): ✅ Đã thuộc (tự nhớ đúng + mọi từ khoá đúng) · 📘 Đang học · 🔁 Chưa thuộc (còn câu sai) · trắng chưa học. Nút "🔁 Ôn N thẻ chưa thuộc" (`buildDueSession`). Mã lượt `dc:<chủ đề|thẻ|due>:<k|f|mix>`.
 - Phụ huynh gửi đề / phiếu Khoa học mới → câu luyện vào `QUESTIONS_KH`, đề vào `KH_EXAMS`; đề cương mới → thêm thẻ vào `CARDS`.
 
+## Môn thứ tư: Công nghệ (thêm 09/12/2026)
+- Nguồn: `E:\HA NGAN\Toan_Lop5\Cong_Nghe\` – 2 ảnh (.jfif) "Đề cương ôn tập cuối HK I Công nghệ – Lớp 5A7", 14 câu, có đáp án (đã kiểm tra, không lỗi). Bộ sách chưa xác nhận. Đề 35 phút (`SUBJECTS.cn.examMin` – chỉnh khi có đề trường).
+- `src/congNghe.ts`: 4 chủ đề `cn-doi-song` (cnd), `cn-sang-che` (cns), `cn-thiet-ke` (cnt), `cn-dien-thoai` (cnp) + câu luyện (factory `bank()`; câu nhiều ý dùng `match` "Là vai trò / Không phải") + 3 đề `cn-de-cuong-1..3`.
+- Tab 🧠 Học thuộc dùng chung `MemorizeStudio` với Khoa học (prop `subject`): thẻ ở `src/cn/deCuong.ts` (`CN_CARDS`, id `cn-<số câu>`), gộp vào `CARDS` trong `src/kh/deCuong.ts`; `cardSubject` theo tiền tố chủ đề `cn-`. Lượt "Ôn thẻ chưa thuộc": Khoa học `dc:due:mix`, Công nghệ `dc:due-cn:mix`.
+- Header điện thoại hiện tên môn gọn Toán / TV / KH / CN.
+
 ## Đăng nhập, hồ sơ bé, sao, xếp hạng
 - Không bắt buộc đăng nhập: khách học bình thường, bài lưu localStorage (không có `ownerUid`); khi đăng nhập có banner chuyển bài vào hồ sơ bé.
 - Phụ huynh đăng nhập Google (Firebase Auth, popup → fallback redirect; Zalo/Facebook bị Google chặn → hướng dẫn mở Chrome/Safari).

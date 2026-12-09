@@ -1,5 +1,6 @@
 /**
- * Thẻ học thuộc – Đề cương ôn tập cuối học kì I môn Khoa học lớp 5A7 (ảnh chụp trong thư mục Khoa_hoc).
+ * Thẻ học thuộc – Đề cương ôn tập cuối học kì I môn Khoa học lớp 5A7 (+ Công nghệ: src/cn/deCuong.ts)
+ * Khoa học (ảnh chụp trong thư mục Khoa_hoc).
  *
  * Mỗi thẻ = một câu trong đề cương: câu hỏi + các ý trả lời (mỗi dòng một ý).
  * Từ khoá đặt trong [ngoặc vuông]; nhiều cách viết được chấp nhận thì ngăn bằng | (chỉ cách đầu hiện ra), vd [nhụy|nhuỵ].
@@ -9,7 +10,8 @@
  *  - câu TỰ NHỚ (tự chấm): mã `dc-<thẻ>-f`.
  * KHÔNG đổi `id` thẻ và KHÔNG chèn từ khoá mới vào giữa thẻ đã có (lệch mã câu → lệch thống kê) – muốn thêm thì thêm ở CUỐI thẻ.
  */
-import type { InputQuestion, Question, SelfQuestion, TopicId } from '../types';
+import type { InputQuestion, Question, SelfQuestion, Subject, TopicId } from '../types';
+import { CN_CARDS, CN_DE_CUONG_SOURCE } from '../cn/deCuong';
 
 export interface MemoCard {
   id: string;
@@ -24,9 +26,12 @@ export interface MemoCard {
 
 export const DE_CUONG_SOURCE = 'Đề cương ôn tập CK1 Khoa học – Lớp 5A7';
 const CHU_DE: Partial<Record<TopicId, number>> = { 'kh-chat': 1, 'kh-nang-luong': 2, 'kh-sinh-san': 3 };
-const cardSource = (c: MemoCard) => `${DE_CUONG_SOURCE} – Chủ đề ${CHU_DE[c.topicId]} ${c.label.toLowerCase()}`;
+/** Môn của thẻ: chủ đề cn-… là Công nghệ, còn lại Khoa học */
+export const cardSubject = (c: MemoCard): Subject => (c.topicId.startsWith('cn-') ? 'cn' : 'kh');
+const cardSource = (c: MemoCard) =>
+  cardSubject(c) === 'cn' ? `${CN_DE_CUONG_SOURCE} – ${c.label.toLowerCase()}` : `${DE_CUONG_SOURCE} – Chủ đề ${CHU_DE[c.topicId]} ${c.label.toLowerCase()}`;
 
-export const CARDS: MemoCard[] = [
+const KH_CARDS: MemoCard[] = [
   // ===== Chủ đề 1: Chất =====
   {
     id: 'chat-1',
@@ -260,6 +265,10 @@ export const CARDS: MemoCard[] = [
     tip: 'Ong → thụ phấn → nhiều quả + mật',
   },
 ];
+
+/** Thẻ của mọi môn có tab Học thuộc (Khoa học + Công nghệ) */
+export const CARDS: MemoCard[] = [...KH_CARDS, ...CN_CARDS];
+export const cardsOf = (subject: Subject) => CARDS.filter((c) => cardSubject(c) === subject);
 
 // ---------- Từ khoá & câu sinh tự động ----------
 

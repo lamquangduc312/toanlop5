@@ -48,6 +48,11 @@ export const ID_PREFIX: Record<TopicId, string> = {
   'kh-chat': 'khc',
   'kh-nang-luong': 'khn',
   'kh-sinh-san': 'khs',
+  // Công nghệ
+  'cn-doi-song': 'cnd',
+  'cn-sang-che': 'cns',
+  'cn-thiet-ke': 'cnt',
+  'cn-dien-thoai': 'cnp',
 };
 
 export interface ValidationReport {
@@ -74,7 +79,7 @@ export function validateData(): ValidationReport {
     if (!topicIds.has(q.topicId)) errors.push(`${where}: chủ đề "${q.topicId}" không tồn tại.`);
     // Câu sinh tự động từ bài mẫu đoạn văn (src/tv/doanVan.ts) có mã dạng vd-<bài>-…
     // Câu sinh tự động cho đề mô phỏng (src/mockPool.ts) có mã dạng mp-<dạng>-<n>
-    // Câu sinh tự động từ thẻ học thuộc Khoa học (src/kh/deCuong.ts) có mã dạng dc-<thẻ>-…
+    // Câu sinh tự động từ thẻ học thuộc Khoa học / Công nghệ (src/kh/deCuong.ts, src/cn/deCuong.ts) có mã dạng dc-<thẻ>-…
     else if (!q.id.startsWith('vd-') && !q.id.startsWith('dc-') && !isPoolQuestion(q.id) && !new RegExp(`^${ID_PREFIX[q.topicId]}\\d+[a-z]?$`).test(q.id))
       warnings.push(`${where}: mã nên bắt đầu bằng "${ID_PREFIX[q.topicId]}" cho chủ đề ${q.topicId}.`);
 
