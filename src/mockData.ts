@@ -1901,6 +1901,25 @@ const TOAN_QUESTIONS: Question[] = [
     'Cả hai số gấp 2 lần: 45 × 2 = 90\nPhần dư: 108,6 – 90 = 18,6 = 3 – 2 = 1 lần số thứ hai → số thứ hai = 18,6\nSố thứ nhất: 45 – 18,6 = 26,4\nThử lại: 26,4 × 2 + 18,6 × 3 = 52,8 + 55,8 = 108,6 ✓\n(18,6 và 26,4 là đảo ngược thứ tự hai số.)', 'Bài 3 phiếu ôn – Ngân làm sai', 1),
   LV_TH.input('lv113', 'Tổng của hai số là 23,4. Nếu số thứ nhất gấp lên 4 lần và số thứ hai gấp lên 5 lần thì tổng mới là 101,8. Tìm số thứ nhất.', '15,2',
     'Cả hai số gấp 4 lần: 23,4 × 4 = 93,6\nPhần dư: 101,8 – 93,6 = 8,2 = 1 lần số thứ hai → số thứ hai = 8,2\nSố thứ nhất: 23,4 – 8,2 = 15,2\nThử lại: 15,2 × 4 + 8,2 × 5 = 60,8 + 41 = 101,8 ✓', 'Bài 3 phiếu ôn – Ngân làm sai', undefined, 1),
+  // Câu 10 đề ôn (Ngân chọn 30 cm – sai đơn vị): kéo dài đáy tam giác → diện tích tăng thêm
+  LV_KT.mc('lv114', 'Tam giác ABC có chiều cao AH là 12 cm. Nếu kéo dài đáy BC về phía C thêm 5 cm thì diện tích tam giác tăng thêm bao nhiêu xăng-ti-mét vuông?',
+    ['30 cm²', '60 cm', '30 cm', '5 cm²'], 0,
+    'Phần tăng thêm là tam giác có đáy 5 cm và chung chiều cao AH = 12 cm.\nDiện tích tăng thêm: 5 × 12 : 2 = 30 (cm²).\n(30 cm SAI ĐƠN VỊ – diện tích phải là cm²; 60 là quên chia 2.)', 'Câu 10 đề ôn – Ngân làm sai', 1.5),
+  LV_KT.mc('lv115', 'Tam giác ABC có chiều cao AH là 12 cm. Kéo dài đáy BC về phía C thêm 5 cm (đến D). Phần diện tích tăng thêm chính là diện tích hình nào?',
+    ['Tam giác ACD: đáy CD = 5 cm, chiều cao 12 cm', 'Hình chữ nhật dài 12 cm, rộng 5 cm', 'Hình vuông cạnh 5 cm', 'Tam giác có đáy 5 cm, chiều cao 5 cm'], 0,
+    'Tam giác ABD = tam giác ABC + tam giác ACD. Tam giác ACD có đáy CD = 5 cm và chung chiều cao AH = 12 cm với tam giác ABC.', 'Câu 10 đề ôn – Ngân làm sai', 1),
+  LV_KT.mc('lv116', 'Bài toán hỏi diện tích tăng thêm, số đo đáy và chiều cao tính bằng cm. Đáp số phải ghi đơn vị nào?',
+    ['cm²', 'cm', 'cm³', 'không cần đơn vị'], 0,
+    'Diện tích luôn ghi đơn vị VUÔNG: cm², dm², m²… (cm là đơn vị độ dài). Trước khi chọn đáp án, nhìn đơn vị trước!', 'Câu 10 đề ôn – Ngân làm sai', 1),
+  LV_KT.input('lv117', 'Một tam giác có chiều cao 9 cm. Nếu kéo dài đáy thêm 4 cm thì diện tích tam giác tăng thêm bao nhiêu xăng-ti-mét vuông?', '18',
+    'Phần tăng thêm là tam giác đáy 4 cm, chiều cao 9 cm: 4 × 9 : 2 = 18 (cm²).\n(36 là quên chia 2.)', 'Câu 10 đề ôn – Ngân làm sai', 'cm²', 1.5),
+  LV_KT.mc('lv118', 'Một tam giác có chiều cao 8,5 dm. Nếu kéo dài đáy thêm 6 dm thì diện tích tam giác tăng thêm:',
+    ['25,5 dm²', '51 dm²', '25,5 dm', '14,5 dm²'], 0,
+    'Diện tích tăng thêm: 6 × 8,5 : 2 = 25,5 (dm²).\n(25,5 dm sai đơn vị; 51 là quên chia 2; 14,5 là cộng 6 + 8,5.)', 'Câu 10 đề ôn – Ngân làm sai', 1.5),
+  LV_KT.input('lv119', 'Một tam giác có chiều cao 15 m. Nếu kéo dài đáy thêm 2,4 m thì diện tích tam giác tăng thêm bao nhiêu mét vuông?', '18',
+    'Diện tích tăng thêm: 2,4 × 15 : 2 = 18 (m²).', 'Câu 10 đề ôn – Ngân làm sai', 'm²', 1.5),
+  LV_KT.input('lv120', 'Kéo dài đáy của một tam giác thêm 6 cm thì diện tích tam giác tăng thêm 27 cm². Tính chiều cao của tam giác.', '9',
+    'Phần tăng thêm là tam giác đáy 6 cm, có diện tích 27 cm² và chung chiều cao.\nChiều cao = Diện tích × 2 : Đáy = 27 × 2 : 6 = 9 (cm).\n(4,5 là quên nhân 2.)', 'Câu 10 đề ôn – Ngân làm sai', 'cm', 2),
 ];
 
 /**
@@ -1936,6 +1955,8 @@ for (const [id, tags] of Object.entries(MISTAKE_TAGS)) {
 export const FOCUS_QUESTION_IDS = [
   // Bài 3 phiếu ôn: gấp mỗi số hạng lên số lần khác nhau (Ngân làm sai)
   'lv108', 'lv109', 'lv110', 'lv111', 'lv113',
+  // Câu 10 đề ôn: kéo dài đáy tam giác – chọn sai đơn vị cm thay cm²
+  'lv114', 'lv117', 'lv118', 'lv120',
   'lv32', 'lv33', 'lv34', 'lv35', 'lv36', 'lv37', 'lv38', 'lv39', 'lv40', 'lv41', 'lv42', 'lv43', 'lv44',
   // Từ bài KT tháng 11: tìm thành phần chưa biết, trừ có nhớ, chia số thập phân
   'tt47', 'tt49', 'tt51', 'tt52', 'tt53', 'tt54', 'tt55', 'tt56', 'tt57', 'tt58', 'tt59', 'tt60', 'tt61', 'tt62', 'tt63', 'tt64', 'tt65', 'tt66',
@@ -2007,6 +2028,8 @@ const TOAN_EXAMS: Exam[] = [
     ['ps11', 'ps10', 'lt17', 'ps16', 'lv21', 'dt22', 'dt20', 'dt21', 'ss19', 'lv19', 'lv20']),
   exam('chuyen-de-tang-giam-day', 'Chuyên đề: Tăng – giảm đáy, chiều cao', 'Chuyên đề ôn tập (từ Bài 7)',
     ['lv34', 'lv35', 'lv36', 'lv32', 'lv33', 'lv37', 'lv38', 'lv42', 'lv39', 'lv40', 'lv41', 'lv43', 'lv44']),
+  exam('keo-dai-day-tam-giac', 'Kéo dài đáy tam giác', 'Lớp 5A7',
+    ['lv114', 'lv115', 'lv116', 'lv117', 'lv118', 'lv119', 'lv120']),
   exam('gap-so-hang-tong-moi', 'Bài toán gấp số hạng', 'Lớp 5A7',
     ['lv106', 'lv107', 'lv108', 'lv109', 'lv110', 'lv111', 'lv112', 'lv113']),
   exam('phieu-on-ck1-so-2', 'Phiếu ôn CK1 số 2', 'Lớp 5A7',
