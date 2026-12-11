@@ -1884,6 +1884,23 @@ const TOAN_QUESTIONS: Question[] = [
     'Chiều cao: 36 × 2 : 3 = 24 (m)\nDiện tích: (36 + 14,5) × 24 : 2 = 606 (m²)\nSố rau: 606 × 1,5 = 909 (kg) = 9,09 tạ.', 'Phiếu ôn tập cuối học kì I (số 2)', 'tạ', 1.5),
   TT.input('tt146', 'Tính bằng cách thuận tiện: 42,5 × 0,4 + 42,5 × 0,6 + 350', '392,5',
     '= 42,5 × (0,4 + 0,6) + 350 = 42,5 × 1 + 350 = 392,5.', 'Phiếu ôn tập cuối học kì I (số 2)', undefined, 1),
+  // Bài 3 phiếu ôn (Ngân làm sai): tổng hai số, gấp mỗi số hạng lên số lần khác nhau → tổng mới
+  LV_TH.input('lv106', 'Bước 1 – Tổng của hai số là 26,5. Nếu CẢ HAI số đều gấp lên 4 lần thì tổng mới là bao nhiêu?', '106',
+    'Mỗi số gấp lên 4 lần thì tổng cũng gấp lên 4 lần: 26,5 × 4 = 106.', 'Bài 3 phiếu ôn – Ngân làm sai', undefined, 1),
+  LV_TH.mc('lv107', 'Bước 2 – Tổng của hai số là 26,5. Số thứ nhất gấp lên 4 lần, số thứ hai gấp lên 5 lần thì tổng mới là 120,9. Nếu cả hai số cùng gấp 4 lần thì tổng là 106. Hiệu 120,9 – 106 = 14,9 chính là:',
+    ['1 lần số thứ hai', '1 lần số thứ nhất', '4 lần số thứ hai', '5 lần số thứ hai'], 0,
+    'Số thứ hai gấp 5 lần, nhưng ở tổng 106 mới tính 4 lần → còn thiếu 5 – 4 = 1 lần số thứ hai. Vậy 14,9 = 1 lần số thứ hai → số thứ hai = 14,9.', 'Bài 3 phiếu ôn – Ngân làm sai', 1),
+  LV_TH.input('lv108', 'Tổng của hai số là 26,5. Nếu số hạng thứ nhất gấp lên 4 lần và số hạng thứ hai gấp lên 5 lần thì được tổng của hai số mới là 120,9. Tìm hai số đó.' + ' Số thứ nhất là bao nhiêu?', '11,6', 'Bước 1: Giả sử CẢ HAI số đều gấp lên 4 lần → tổng mới: 26,5 × 4 = 106\nBước 2: Tổng thật nhiều hơn: 120,9 – 106 = 14,9. Phần dư này là 5 – 4 = 1 lần số thứ hai → số thứ hai = 14,9\nBước 3: Số thứ nhất: 26,5 – 14,9 = 11,6\nThử lại: 11,6 × 4 + 14,9 × 5 = 46,4 + 74,5 = 120,9 ✓', 'Bài 3 phiếu ôn – Ngân làm sai', undefined, 1.5),
+  LV_TH.input('lv109', 'Tổng của hai số là 26,5. Nếu số hạng thứ nhất gấp lên 4 lần và số hạng thứ hai gấp lên 5 lần thì được tổng của hai số mới là 120,9. Tìm hai số đó.' + ' Số thứ hai là bao nhiêu?', '14,9', 'Bước 1: Giả sử CẢ HAI số đều gấp lên 4 lần → tổng mới: 26,5 × 4 = 106\nBước 2: Tổng thật nhiều hơn: 120,9 – 106 = 14,9. Phần dư này là 5 – 4 = 1 lần số thứ hai → số thứ hai = 14,9\nBước 3: Số thứ nhất: 26,5 – 14,9 = 11,6\nThử lại: 11,6 × 4 + 14,9 × 5 = 46,4 + 74,5 = 120,9 ✓', 'Bài 3 phiếu ôn – Ngân làm sai', undefined, 1.5),
+  LV_TH.input('lv110', 'Tổng của hai số là 18,6. Nếu số thứ nhất gấp lên 3 lần và số thứ hai gấp lên 5 lần thì tổng mới là 70,2. Tìm số thứ nhất.', '11,4',
+    'Cả hai số gấp 3 lần: 18,6 × 3 = 55,8\nPhần dư: 70,2 – 55,8 = 14,4 = 5 – 3 = 2 lần số thứ hai\nSố thứ hai: 14,4 : 2 = 7,2\nSố thứ nhất: 18,6 – 7,2 = 11,4\nThử lại: 11,4 × 3 + 7,2 × 5 = 34,2 + 36 = 70,2 ✓\n(7,2 là số thứ hai – đề hỏi số thứ nhất.)', 'Bài 3 phiếu ôn – Ngân làm sai', undefined, 1.5),
+  LV_TH.input('lv111', 'Tổng của hai số là 32,5. Nếu số thứ nhất gấp lên 6 lần và số thứ hai gấp lên 4 lần thì tổng mới là 155. Tìm số thứ hai.', '20',
+    'Lần này số thứ NHẤT gấp nhiều hơn. Cả hai số gấp 4 lần: 32,5 × 4 = 130\nPhần dư: 155 – 130 = 25 = 6 – 4 = 2 lần số thứ nhất\nSố thứ nhất: 25 : 2 = 12,5\nSố thứ hai: 32,5 – 12,5 = 20\nThử lại: 12,5 × 6 + 20 × 4 = 75 + 80 = 155 ✓', 'Bài 3 phiếu ôn – Ngân làm sai', undefined, 1.5),
+  LV_TH.mc('lv112', 'Tổng của hai số là 45. Nếu số thứ nhất gấp lên 2 lần và số thứ hai gấp lên 3 lần thì tổng mới là 108,6. Hai số đó là:',
+    ['26,4 và 18,6', '18,6 và 26,4', '21,72 và 23,28', '27 và 18'], 0,
+    'Cả hai số gấp 2 lần: 45 × 2 = 90\nPhần dư: 108,6 – 90 = 18,6 = 3 – 2 = 1 lần số thứ hai → số thứ hai = 18,6\nSố thứ nhất: 45 – 18,6 = 26,4\nThử lại: 26,4 × 2 + 18,6 × 3 = 52,8 + 55,8 = 108,6 ✓\n(18,6 và 26,4 là đảo ngược thứ tự hai số.)', 'Bài 3 phiếu ôn – Ngân làm sai', 1),
+  LV_TH.input('lv113', 'Tổng của hai số là 23,4. Nếu số thứ nhất gấp lên 4 lần và số thứ hai gấp lên 5 lần thì tổng mới là 101,8. Tìm số thứ nhất.', '15,2',
+    'Cả hai số gấp 4 lần: 23,4 × 4 = 93,6\nPhần dư: 101,8 – 93,6 = 8,2 = 1 lần số thứ hai → số thứ hai = 8,2\nSố thứ nhất: 23,4 – 8,2 = 15,2\nThử lại: 15,2 × 4 + 8,2 × 5 = 60,8 + 41 = 101,8 ✓', 'Bài 3 phiếu ôn – Ngân làm sai', undefined, 1),
 ];
 
 /**
@@ -1916,7 +1933,10 @@ for (const [id, tags] of Object.entries(MISTAKE_TAGS)) {
 }
 
 /** Dạng bài cần luyện nhiều (Ngân từng làm sai) – ưu tiên xuất hiện khi luyện chủ đề và trong đề ngẫu nhiên */
-export const FOCUS_QUESTION_IDS = ['lv32', 'lv33', 'lv34', 'lv35', 'lv36', 'lv37', 'lv38', 'lv39', 'lv40', 'lv41', 'lv42', 'lv43', 'lv44',
+export const FOCUS_QUESTION_IDS = [
+  // Bài 3 phiếu ôn: gấp mỗi số hạng lên số lần khác nhau (Ngân làm sai)
+  'lv108', 'lv109', 'lv110', 'lv111', 'lv113',
+  'lv32', 'lv33', 'lv34', 'lv35', 'lv36', 'lv37', 'lv38', 'lv39', 'lv40', 'lv41', 'lv42', 'lv43', 'lv44',
   // Từ bài KT tháng 11: tìm thành phần chưa biết, trừ có nhớ, chia số thập phân
   'tt47', 'tt49', 'tt51', 'tt52', 'tt53', 'tt54', 'tt55', 'tt56', 'tt57', 'tt58', 'tt59', 'tt60', 'tt61', 'tt62', 'tt63', 'tt64', 'tt65', 'tt66',
   'lv45', 'lv46', 'lv47',
@@ -1987,6 +2007,8 @@ const TOAN_EXAMS: Exam[] = [
     ['ps11', 'ps10', 'lt17', 'ps16', 'lv21', 'dt22', 'dt20', 'dt21', 'ss19', 'lv19', 'lv20']),
   exam('chuyen-de-tang-giam-day', 'Chuyên đề: Tăng – giảm đáy, chiều cao', 'Chuyên đề ôn tập (từ Bài 7)',
     ['lv34', 'lv35', 'lv36', 'lv32', 'lv33', 'lv37', 'lv38', 'lv42', 'lv39', 'lv40', 'lv41', 'lv43', 'lv44']),
+  exam('gap-so-hang-tong-moi', 'Bài toán gấp số hạng', 'Lớp 5A7',
+    ['lv106', 'lv107', 'lv108', 'lv109', 'lv110', 'lv111', 'lv112', 'lv113']),
   exam('phieu-on-ck1-so-2', 'Phiếu ôn CK1 số 2', 'Lớp 5A7',
     ['ps25', 'tt137', 'ps26', 'hh103', 'lv104', 'hh104', 'hh105', 'tt138', 'tt139', 'tt140', 'tt141', 'dd33', 'dd34', 'dd35', 'dt61', 'tt142', 'tt143', 'tt144', 'tt145', 'lv105', 'tt146']),
   exam('phieu-on-ck1-so-1', 'Phiếu ôn CK1 số 1', 'Lớp 5A7',
