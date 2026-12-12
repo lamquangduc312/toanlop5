@@ -11,6 +11,9 @@ const STREAK_BONUS: Record<number, number> = { 3: 3, 7: 7, 14: 15, 30: 30 };
 /** Mục tiêu số lượt luyện (chủ đề / ôn câu sai) mỗi ngày và sao thưởng khi đạt */
 export const DAILY_ROUND_GOAL = 6;
 const GOAL_BONUS = 5;
+/** Luật làm lại đề (phá kỷ lục, đề sạch lỗi) áp dụng cho bài làm từ thời điểm này – bài cũ giữ nguyên sao */
+export const REDO_RULES_FROM = 1797089400000; // 12/12/2026 22:30
+const CLEAN_EXAM_BONUS = 3;
 
 /** Lượt luyện được tính (để cộng sao, đếm mục tiêu ngày): ít nhất 3 câu, làm đủ 5 câu (lượt ngắn: làm hết) */
 export function isQualifiedRound(at: Attempt): boolean {
@@ -24,8 +27,10 @@ export const STAR_RULES: { emoji: string; text: string; stars: string }[] = [
   { emoji: '✅', text: 'Mỗi câu làm đúng (trong lượt luyện và trong đề)', stars: '+1' },
   { emoji: '🎯', text: 'Lượt luyện đúng từ 80% / đúng hết', stars: '+1 / +2' },
   { emoji: '🏁', text: `Đạt mục tiêu ${DAILY_ROUND_GOAL} lượt luyện trong ngày`, stars: `+${GOAL_BONUS}` },
-  { emoji: '⏱️', text: 'Làm xong 1 đề 40 phút (làm từ một nửa số câu)', stars: '+1' },
+  { emoji: '⏱️', text: 'Làm xong 1 đề 40 phút lần đầu (làm từ một nửa số câu)', stars: '+1' },
   { emoji: '🏅', text: 'Đề đạt từ 7 điểm / 9 điểm / 10 điểm (cùng một đề: chỉ thưởng khi vượt mức cũ)', stars: '+1 / +2 / +3' },
+  { emoji: '🔁', text: 'Làm lại đề cũ: mỗi 0,5 điểm vượt kỷ lục (không vượt: chỉ +1, không tính câu đúng)', stars: '+1' },
+  { emoji: '🧹', text: 'Sửa đúng hết các câu sai của một đề (mỗi đề một lần)', stars: `+${CLEAN_EXAM_BONUS}` },
   { emoji: '🧠', text: 'Làm đúng một câu trước đây từng sai (mỗi câu một lần)', stars: '+2' },
   { emoji: '☀️', text: 'Bài học đầu tiên trong ngày', stars: '+2' },
   { emoji: '🔥', text: 'Học liên tục 3 / 7 / 14 / 30 ngày', stars: '+3 / +7 / +15 / +30' },
@@ -97,6 +102,10 @@ export function computeStars(attempts: Attempt[], now = Date.now()): StarSummary
   const wrongOpen = new Set<string>();
   const fixedOnce = new Set<string>();
   const bestTier: Record<string, number> = {};
+  const bestScore: Record<string, number> = {};
+  /** Câu từng sai trong từng đề (để thưởng "đề sạch lỗi") và các đề đã được thưởng */
+  const examWrong: Record<string, Set<string>> = {};
+  const cleanedExams = new Set<string>();
   const examsDone = new Set<string>();
   let total = 0;
   let fixedCount = 0;
@@ -127,14 +136,24 @@ export function computeStars(attempts: Attempt[], now = Date.now()): StarSummary
 
     if (at.mode === 'exam') {
       qualified = at.total > 0 && answered >= at.total / 2;
+      // Đề ngẫu nhiên / đề mô phỏng kiểu cũ: mỗi lần là một đề mới. Đề mô phỏng mới có mã riêng từng đề
+      // (mock-ck1-…): làm lại chỉ cộng phần tiến bộ như đề thường, nhưng không tính vào số đề đã làm
+      const oneOff = at.refId === 'random' || at.refId === 'mock-ck1';
+      const fresh = oneOff || at.refId.startsWith('mock-ck1-');
+      const key = oneOff ? `${at.refId}-${at.createdAt}` : at.refId;
+      for (const r of results) {
+        if (!r.correct && String(r.userAnswer ?? '').trim() !== '') (examWrong[key] ??= new Set()).add(r.questionId);
+      }
       if (qualified) {
-        earned += 1 + at.correctCount;
+        const best = bestScore[key];
+        if (best !== undefined && at.createdAt >= REDO_RULES_FROM) {
+          // Làm lại đề cũ: chỉ thưởng phần vượt kỷ lục, không cộng lại câu đúng (chống học thuộc đáp án để cày sao)
+          earned += 1 + Math.max(0, Math.floor((at.score10 - best) * 2 + 1e-9));
+        } else {
+          earned += 1 + at.correctCount;
+        }
+        bestScore[key] = Math.max(best ?? 0, at.score10);
         const tier = examTier(at.score10);
-        // Đề ngẫu nhiên / đề mô phỏng kiểu cũ: mỗi lần là một đề mới. Đề mô phỏng mới có mã riêng từng đề
-        // (mock-ck1-…): làm lại chỉ cộng phần tiến bộ như đề thường, nhưng không tính vào số đề đã làm
-        const oneOff = at.refId === 'random' || at.refId === 'mock-ck1';
-        const fresh = oneOff || at.refId.startsWith('mock-ck1-');
-        const key = oneOff ? `${at.refId}-${at.createdAt}` : at.refId;
         earned += Math.max(0, tier - (bestTier[key] ?? 0));
         bestTier[key] = Math.max(bestTier[key] ?? 0, tier);
         if (!fresh) examsDone.add(at.refId);
@@ -169,6 +188,13 @@ export function computeStars(attempts: Attempt[], now = Date.now()): StarSummary
       } else {
         wrongOpen.add(r.questionId);
       }
+    }
+
+    // Đề sạch lỗi: mọi câu từng sai của đề nay đều đã làm đúng
+    for (const [key, ids] of Object.entries(examWrong)) {
+      if (cleanedExams.has(key) || ![...ids].every((id) => !wrongOpen.has(id))) continue;
+      cleanedExams.add(key);
+      if (at.createdAt >= REDO_RULES_FROM) earned += CLEAN_EXAM_BONUS;
     }
 
     if (qualified) {
