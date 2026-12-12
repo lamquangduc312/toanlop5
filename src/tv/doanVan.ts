@@ -7,13 +7,13 @@
  *   Học bài mẫu: 1 Nhận diện (câu thuộc ý nào) · 2 Sắp xếp · 3 Điền khuyết · 5 Viết lại theo trí nhớ.
  *   Bài thực hành: 4 Viết theo mẫu câu về truyện khác (`frameTask`) · 6 Đọc truyện → lập dàn ý → viết (`practice`).
  *
- * THÊM BÀI MẪU: thêm một phần tử vào SAMPLES (id ngắn không dấu, outline, sentences + f, cloze, frameTask, practice nếu có).
+ * THÊM BÀI MẪU: thêm một phần tử vào SAMPLES (id ngắn không dấu, outline, sentences + f, cloze, frameTask / practice / fixes nếu có).
  * THÊM BÀI THỰC HÀNH (không có bài mẫu đi kèm): thêm vào PRACTICES (truyện đọc trong PASSAGES – src/tv/viet.ts).
  * Mã câu dạng `vd-<id>-…` / `vd-th-<id>-…` – KHÔNG đổi id sau khi đã đưa lên web (thống kê gắn với mã câu).
  */
 import type { MCQuestion, OrderQuestion, InputQuestion, Question, SelfQuestion } from '../types';
 
-export type OutlineId = 'cam-xuc' | 'nhan-vat';
+export type OutlineId = 'cam-xuc' | 'nhan-vat' | 'bai-tho';
 
 /** Một ý trong dàn ý */
 export interface OutlinePart {
@@ -138,6 +138,43 @@ export const OUTLINES: Record<OutlineId, Outline> = {
       },
     ],
   },
+  'bai-tho': {
+    id: 'bai-tho',
+    name: 'Nêu tình cảm, cảm xúc về một bài thơ',
+    chant: 'Giới – Nội – Hình – Cảm – Kết',
+    parts: [
+      {
+        title: 'Giới thiệu bài thơ', key: 'Giới', part: 'Mở đoạn',
+        short: 'Giới thiệu tên bài thơ, tác giả + ấn tượng chung',
+        points: ['Tên bài thơ, tên tác giả.', 'Ấn tượng chung – có thể mở đầu bằng một hình ảnh đẹp trong bài thơ.'],
+        frames: ['Hình ảnh …… trong bài thơ “……” của tác giả …… đã để lại trong em …… .'],
+      },
+      {
+        title: 'Nội dung bài thơ', key: 'Nội', part: 'Thân đoạn',
+        short: 'Bài thơ viết về ai, về điều gì',
+        points: ['Nói ngắn gọn bài thơ viết về ai, về điều gì.'],
+        frames: ['Bài thơ mở ra trước mắt em …… , nơi …… .'],
+      },
+      {
+        title: 'Câu thơ, hình ảnh em thích', key: 'Hình', part: 'Thân đoạn',
+        short: 'Câu thơ, hình ảnh em thích + vì sao',
+        points: ['Chép 1–2 câu thơ em thích nhất.', 'Hình ảnh đẹp về nhân vật trong bài thơ và vì sao em thích.'],
+        frames: ['Em thích nhất câu thơ: “……”, vì …… .', 'Hình ảnh …… khiến em vô cùng cảm động.', 'Bên cạnh đó, em càng cảm phục …… .'],
+      },
+      {
+        title: 'Cảm xúc và bài học', key: 'Cảm', part: 'Thân đoạn',
+        short: 'Cảm xúc của em + ý nghĩa tên bài, bài học',
+        points: ['Cảm xúc: thương, cảm phục, khâm phục…', 'Ý nghĩa tên bài thơ, bài học em nhận được.'],
+        frames: ['Đọc bài thơ, em như …… .', 'Bài thơ giúp em hiểu rằng …… .'],
+      },
+      {
+        title: 'Khẳng định giá trị', key: 'Kết', part: 'Kết đoạn',
+        short: 'Khẳng định giá trị + liên hệ bản thân',
+        points: ['Khẳng định giá trị của bài thơ.', 'Nhấn mạnh cảm xúc và liên hệ bản thân.'],
+        frames: ['“……” thực sự là một bài thơ giàu ý nghĩa, …… .', 'Em tự nhủ sẽ …… .'],
+      },
+    ],
+  },
 };
 
 export interface Sample {
@@ -152,7 +189,9 @@ export interface Sample {
   /** Bài mẫu còn thiếu ý gì so với dàn ý – nhắc bé tự thêm khi viết bài của mình */
   missing: string[];
   /** Bậc 4 – bài thực hành: viết về truyện khác theo mẫu câu (`sample`: mỗi dòng một ý, thứ tự 1–5) */
-  frameTask: { story: string; sample: string };
+  frameTask?: { story: string; sample: string };
+  /** Câu bé từng viết chưa hay → câu đã sửa: sinh câu hỏi "Cách viết nào hay hơn?" ở bậc Nhận diện */
+  fixes?: { before: string; after: string; why: string }[];
   /**
    * Bậc 6 – Thực hành (có khi tài liệu cho sẵn truyện gốc): đọc truyện (mã bài đọc trong PASSAGES) →
    * lập dàn ý (mỗi ý 1 câu chọn nội dung) → viết đoạn văn → so với bài mẫu.
@@ -294,6 +333,81 @@ export const SAMPLES: Sample[] = [
         'Nhân vật chính trong câu chuyện “Bông sen trong giếng ngọc” là Mạc Đĩnh Chi. Đây là nhân vật khiến em vô cùng ngưỡng mộ.\nĐó là một cậu bé có ngoại hình đen đủi, xấu xí và nhà rất nghèo.\nThông qua hành động đứng ngoài lớp nghe giảng, bắt đom đóm bỏ vào vỏ trứng để học bài, em thấy nhân vật là người có phẩm chất ham học, vượt khó. Hơn thế nữa, cậu còn có ý chí không nản lòng, thể hiện qua việc làm bài phú “Bông sen trong giếng ngọc” dâng vua khi bị chê xấu xí.\nNhân vật Mạc Đĩnh Chi đại diện cho những người tài giỏi, có ý chí vươn lên.\nEm thực sự khâm phục Mạc Đĩnh Chi. Em sẽ noi gương ông để chăm chỉ học tập, hoàn thiện bản thân mình mỗi ngày.',
     },
   },
+  {
+    id: 'thnm',
+    title: 'Tiếng hạt nảy mầm (bài của Ngân)',
+    outline: 'bai-tho',
+    source: 'Bài kiểm tra Viết của Ngân 03/12/2026 – đã sửa',
+    sentences: [
+      { t: 'Hình ảnh những đôi bàn tay nhỏ bé miệt mài học từng con chữ, những ánh mắt chăm chú hướng về cô giáo trong bài thơ “Tiếng hạt nảy mầm” của tác giả Tô Hà đã để lại trong em niềm xúc động khó tả.', f: 0 },
+      { t: 'Bài thơ mở ra trước mắt em một lớp học đặc biệt, nơi những bạn học sinh khiếm thính ngày ngày chăm chỉ học tập và chăm chú dõi theo từng cử chỉ của cô giáo.', f: 1 },
+      { t: 'Dù không nghe được, các bạn vẫn kiên trì khám phá và chạm tới những chân trời tri thức.', f: 1 },
+      { t: 'Hình ảnh các bạn say sưa tập đọc từng con chữ khiến em vô cùng cảm động.', f: 2 },
+      { t: 'Tuy không thể cất lên tiếng nói rõ ràng như bao người, các bạn vẫn giao tiếp bằng ánh mắt, đôi bàn tay và cả trái tim của mình.', f: 2 },
+      { t: 'Mỗi cử chỉ tưởng như bình thường lại chứa đựng biết bao cố gắng và khát khao được hòa nhập với thế giới.', f: 2 },
+      { t: 'Bên cạnh đó, em càng cảm phục cô giáo – người đã dành trọn tình yêu thương và sự kiên nhẫn để dìu dắt những học trò nhỏ.', f: 2 },
+      { t: 'Cô nhẹ nhàng chỉ bảo từng động tác, ân cần dạy từng con chữ, cách đọc và luôn động viên các bạn vượt qua khó khăn.', f: 2 },
+      { t: 'Có lẽ, mỗi bài học ở lớp học ấy đều được đánh đổi bằng rất nhiều mồ hôi, công sức và tình thương của cô.', f: 2 },
+      { t: 'Đọc bài thơ, em như nghe thấy “tiếng hạt nảy mầm” – đó là những hạt mầm tri thức đang âm thầm nảy nở trong tâm hồn các bạn.', f: 3 },
+      { t: 'Em thương các bạn vì những thiệt thòi phải trải qua, nhưng lại vô cùng khâm phục nghị lực vươn lên của các bạn.', f: 3 },
+      { t: 'Bài thơ giúp em hiểu rằng sự kiên trì, chăm chỉ và niềm tin vào bản thân sẽ giúp ta vượt qua mọi khó khăn.', f: 3 },
+      { t: '“Tiếng hạt nảy mầm” thực sự là một bài thơ giàu ý nghĩa, gieo vào em một cảm xúc đẹp sẽ còn đọng lại trong trái tim em mãi mãi.', f: 4 },
+      { t: 'Em tự nhủ sẽ chăm chỉ học tập hơn để không phụ công thầy cô.', f: 4 },
+    ],
+    cloze: [
+      [0, 'niềm xúc động khó tả'],
+      [2, 'chân trời tri thức'],
+      [5, 'khát khao được hòa nhập', ['khát khao được hoà nhập', 'khát khao hòa nhập', 'khát khao hoà nhập']],
+      [6, 'dìu dắt'],
+      [8, 'mồ hôi, công sức', ['mồ hôi công sức']],
+      [9, 'hạt mầm tri thức'],
+      [10, 'nghị lực vươn lên'],
+      [12, 'giàu ý nghĩa'],
+    ],
+    missing: ['Ý 3 còn thiếu câu thơ dẫn chứng – khi viết, em chép thêm 1–2 câu thơ em thích nhất trong SGK: “Em thích nhất câu thơ: “……”, vì …… .”'],
+    fixes: [
+      {
+        before: 'Những học sinh khiếm thính đang ngày ngày chăm chỉ học tập và kiên trì nghe cô giáo giảng.',
+        after: 'Những bạn học sinh khiếm thính ngày ngày chăm chỉ học tập và chăm chú dõi theo từng cử chỉ của cô giáo.',
+        why: 'Các bạn khiếm thính không nghe được, nên viết “nghe cô giáo giảng” là mâu thuẫn.',
+      },
+      {
+        before: 'Nhưng em càng cảm phục hơn khi nghĩ đến cô giáo.',
+        after: 'Bên cạnh đó, em càng cảm phục cô giáo.',
+        why: '“Nhưng” dùng khi hai ý trái ngược nhau. Ở đây là nói thêm một ý mới → dùng “Bên cạnh đó” (cô giáo đã chữa).',
+      },
+      {
+        before: 'Cô dành trọn tình yêu thương để dìu dắt, hướng dẫn các học trò nhỏ. Cô nhẹ nhàng hướng dẫn từng động tác.',
+        after: 'Cô dành trọn tình yêu thương để dìu dắt những học trò nhỏ. Cô nhẹ nhàng chỉ bảo từng động tác.',
+        why: 'Hai câu liền nhau đều có “hướng dẫn” → lặp từ. Thay bằng từ cùng nghĩa: chỉ bảo.',
+      },
+      {
+        before: 'Bài thơ giúp em hiểu về sự kiên trì. Bài thơ đã mở ra trước mắt em một lớp học đặc biệt.',
+        after: 'Bài thơ mở ra trước mắt em một lớp học đặc biệt. (Câu bài học để ở ý 4, gần cuối bài.)',
+        why: 'Hai câu liền nhau cùng bắt đầu bằng “Bài thơ”, và bài học phải đặt ở ý 4 – sau khi đã nói về hình ảnh em thích.',
+      },
+      {
+        before: 'Dù không nghe được nhưng các em học sinh luôn chăm chú khám phá.',
+        after: 'Dù không nghe được, các bạn vẫn kiên trì khám phá.',
+        why: 'Cả bài em gọi là “các bạn” thì gọi thống nhất, không lúc “các bạn” lúc “các em học sinh”.',
+      },
+      {
+        before: 'Sau khi đọc bài thơ, em cảm nhận được những hạt mầm tri thức đang âm thầm nảy nở.',
+        after: 'Đọc bài thơ, em như nghe thấy “tiếng hạt nảy mầm” – đó là những hạt mầm tri thức đang âm thầm nảy nở.',
+        why: 'Nhắc lại đúng tên bài thơ cho thấy em hiểu ý nghĩa nhan đề – được điểm cao hơn.',
+      },
+      {
+        before: 'Chỉ kể lại các hình ảnh trong bài thơ.',
+        after: 'Chép 1–2 câu thơ em thích nhất rồi nói vì sao em thích.',
+        why: 'Viết về bài thơ thì phải có câu thơ làm dẫn chứng – đây là chỗ bài của em còn thiếu.',
+      },
+      {
+        before: 'Kết đoạn chỉ khen bài thơ hay.',
+        after: 'Kết đoạn khen bài thơ + liên hệ bản thân: “Em tự nhủ sẽ chăm chỉ học tập hơn…”',
+        why: 'Kết đoạn cần cả khẳng định giá trị bài thơ và điều em sẽ làm.',
+      },
+    ],
+  },
 ];
 
 export const SAMPLE_MAP: Record<string, Sample> = Object.fromEntries(SAMPLES.map((s) => [s.id, s]));
@@ -400,6 +514,14 @@ function buildSampleQuestions(s: Sample): { questions: Question[]; levels: Recor
     levels[1].push(id);
   });
 
+  // Bậc 1 (tiếp) – Cách viết nào hay hơn: từ chính lỗi trong bài của bé; đổi chỗ đáp án xen kẽ
+  (s.fixes ?? []).forEach((x, k) => {
+    const id = `vd-${s.id}-s${k + 1}`;
+    const options = k % 2 === 0 ? [x.after, x.before] : [x.before, x.after];
+    q.push(mc(id, `Bài “${s.title}”: cách viết nào hay hơn, đúng hơn?`, options, k % 2 === 0 ? 0 : 1, `${x.why}\nNên viết: “${x.after}”`, s.source));
+    levels[1].push(id);
+  });
+
   // Bậc 2 – Sắp xếp các khúc theo đúng thứ tự bài mẫu (không gợi ý số ý), rồi các câu của phần kể / dẫn chứng
   const ck = chunks(s);
   const items = ck.map((c) => cut(c.text));
@@ -410,11 +532,12 @@ function buildSampleQuestions(s: Sample): { questions: Question[]; levels: Recor
     levels[2].push(id);
   }
   const bodyF = s.outline === 'cam-xuc' ? 1 : 2;
+  const bodyHint = s.outline === 'cam-xuc' ? 'Các sự việc kể theo thứ tự xảy ra trong câu chuyện: trước → sau.' : 'Các câu nối tiếp nhau theo đúng thứ tự trong bài mẫu.';
   const body = s.sentences.filter((x) => x.f === bodyF).map((x) => cut(x.t, 90));
   if (body.length >= 3) {
     const id = `vd-${s.id}-x2`;
     q.push({ id, topicId: TOPIC, type: 'order', prompt: `${partName(o, bodyF)} của bài mẫu “${s.title}”: sắp xếp các câu theo đúng thứ tự.`, items: body.slice(0, 8),
-      explanation: 'Các sự việc kể theo thứ tự xảy ra trong câu chuyện: trước → sau.', source: s.source, points: 1 } as OrderQuestion);
+      explanation: bodyHint, source: s.source, points: 1 } as OrderQuestion);
     levels[2].push(id);
   }
 
@@ -428,7 +551,7 @@ function buildSampleQuestions(s: Sample): { questions: Question[]; levels: Recor
   });
 
   // Bậc 4 – Bài thực hành: viết về truyện khác bằng mẫu câu của dàn ý
-  {
+  if (s.frameTask) {
     const id = `vd-${s.id}-k`;
     const frames = o.parts.map((p, i) => `${i + 1}. ${p.title}: ${p.frames[0]}`).join('\n');
     q.push({ id, topicId: TOPIC, type: 'self', points: 2, source: s.source,
@@ -479,7 +602,7 @@ export function writingTitle(key: string): string {
 function warmupQuestions(): Question[] {
   const out: Question[] = [];
   for (const o of Object.values(OUTLINES)) {
-    const code = o.id === 'cam-xuc' ? 'cx' : 'nv';
+    const code = ({ 'cam-xuc': 'cx', 'nhan-vat': 'nv', 'bai-tho': 'bt' } as const)[o.id];
     const shorts = o.parts.map((p) => p.short);
     const names = o.parts.map((p, i) => `${i + 1}. ${p.title}`);
     o.parts.forEach((p, i) => {

@@ -181,7 +181,7 @@ interface PracticeItem {
 /** ③ Bài thực hành: viết theo mẫu câu về truyện khác + đọc truyện → lập dàn ý → viết */
 function practicesOf(outlineId: OutlineId): PracticeItem[] {
   const fromSamples = SAMPLES.filter((s) => s.outline === outlineId).flatMap((s) => [
-    ...((LEVEL_IDS[s.id]?.[4] ?? []).length ? [{ key: s.id, level: 4, emoji: '📝', title: `Viết về “${s.frameTask.story}” theo mẫu câu` }] : []),
+    ...(s.frameTask && (LEVEL_IDS[s.id]?.[4] ?? []).length ? [{ key: s.id, level: 4, emoji: '📝', title: `Viết về “${s.frameTask.story}” theo mẫu câu` }] : []),
     ...((LEVEL_IDS[s.id]?.[6] ?? []).length ? [{ key: s.id, level: 6, emoji: '📖', title: `Đọc “${s.title}” → lập dàn ý → viết` }] : []),
   ]);
   const own = PRACTICES.filter((p) => p.outline === outlineId).map((p) => ({ key: `th-${p.id}`, level: 6, emoji: '📖', title: `Đọc “${p.title}” → lập dàn ý → viết` }));
