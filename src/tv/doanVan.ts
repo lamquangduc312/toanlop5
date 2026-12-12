@@ -197,6 +197,11 @@ export interface Sample {
   /** Bài của bé – hiện lên đầu mục Viết văn để ôn trước */
   priority?: boolean;
   /**
+   * Bài bé đã làm (chép nguyên văn) kèm chữa lỗi như cô giáo: đoạn `[[chữ sai|chữ sửa|lời chữa]]`
+   * (chữ sửa để trống = bỏ đi; chữ sai để trống = thêm vào; lời chữa để trống = không đánh số).
+   */
+  original?: { date: string; text: string; praise: string[]; improve: string[] };
+  /**
    * Bậc 6 – Thực hành (có khi tài liệu cho sẵn truyện gốc): đọc truyện (mã bài đọc trong PASSAGES) →
    * lập dàn ý (mỗi ý 1 câu chọn nội dung) → viết đoạn văn → so với bài mẫu.
    */
@@ -412,6 +417,21 @@ export const SAMPLES: Sample[] = [
     source: 'Bài kiểm tra Viết của Ngân 03/12/2026 – đã sửa',
     passage: 'tieng-hat-nay-mam',
     priority: true,
+    original: {
+      date: '03/12/2026',
+      text: 'Hình ảnh những đôi bàn tay nhỏ bé miệt mài học từng con chữ, những ánh mắt chăm chú hướng về cô giáo đã để lại trong em niềm xúc động khó tả. Đó chính là những hình ảnh đẹp trong bài thơ “Tiếng hạt nảy mầm” của tác giả Tô Hà. [[Bài thơ giúp em hiểu về sự kiên trì, chăm chỉ và niềm tin vào bản thân mình.||Câu bài học đặt quá sớm – chuyển xuống ý 4 (Cảm xúc và bài học).]] Bài thơ đã mở ra trước mắt em một lớp học đặc biệt, nơi những [[học sinh|bạn học sinh|]] khiếm thính đang ngày ngày chăm chỉ học tập và [[kiên trì nghe cô giáo giảng|chăm chú dõi theo từng cử chỉ của cô|Ý mâu thuẫn: các bạn khiếm thính không nghe được.]]. Dù không nghe được nhưng [[các em học sinh|các bạn|Cả bài gọi “các bạn” thì gọi thống nhất.]] luôn chăm chú khám phá và chạm tới những chân trời tri thức. [[|Em thích nhất hai câu thơ: “Sau ngón tay cô đấy / Là tiếng hạt nảy mầm”, vì đôi bàn tay cô giáo đã mang cả thế giới âm thanh đến với các bạn.|Thiếu câu thơ dẫn chứng – viết về bài thơ thì phải trích thơ.]] Hình ảnh các bạn nhỏ say sưa tập đọc từng con chữ khiến em vô cùng cảm động. Các bạn mặc dù không thể cất lên tiếng nói rõ ràng như bao người nhưng lại giao tiếp bằng ánh mắt, đôi bàn tay và cả trái tim của mình. Mỗi cử chỉ, ánh mắt tưởng như bình thường mà lại chứa đựng biết bao cố gắng và khát khao được hòa nhập với thế giới. [[Nhưng|Bên cạnh đó,|“Nhưng” dùng cho hai ý trái ngược; ở đây là thêm ý (cô đã chữa).]] em càng cảm phục hơn khi nghĩ đến cô giáo – người đã dành trọn tình yêu thương của mình và sự kiên nhẫn để dìu dắt, [[hướng dẫn|chỉ bảo|Lặp từ: câu sau lại có “hướng dẫn”.]] các học trò nhỏ. Cô nhẹ nhàng hướng dẫn từng động tác, ân cần dạy các bạn từng con chữ, cách đọc và luôn động viên để các bạn vượt qua [[Khó khăn|khó khăn|Không viết hoa chữ K giữa câu.]]. Có lẽ, mỗi bài học ở lớp học ấy đều được đánh đổi bằng rất nhiều mồ hôi, công sức và tình yêu thương [[của giáo|của cô giáo|Thiếu chữ “cô” (cô giáo đã chữa).]] dành cho các bạn nhỏ. [[Sau khi đọc bài thơ, em cảm nhận được|Đọc bài thơ, em như nghe thấy “tiếng hạt nảy mầm” – đó là|Nhắc lại tên bài thơ cho thấy em hiểu ý nghĩa nhan đề.]] những hạt mầm tri thức đang âm thầm nảy nở trong tâm hồn của các bạn học sinh. Những hạt mầm ấy dù bé nhỏ nhưng chứa đựng [[bao nhiêu|biết bao|“Biết bao” hợp với văn bộc lộ cảm xúc hơn.]] niềm tin, niềm hi vọng về một tương lai tươi sáng dành cho [[các bạn nhỏ|các bạn|“Các bạn nhỏ” lặp lại quá nhiều lần.]]. Em thấy rất thương các bạn nhỏ vì những thiệt thòi mà các bạn ấy phải trải qua, nhưng em lại vô cùng khâm phục nghị lực vươn lên của các bạn. [[|Bài thơ giúp em hiểu rằng sự kiên trì, chăm chỉ và niềm tin vào bản thân sẽ giúp ta vượt qua mọi khó khăn.|Câu bài học đặt ở đây (ý 4) mới đúng dàn ý.]] “Tiếng hạt nảy mầm” thực sự là một bài thơ giàu ý nghĩa, gieo vào em một cảm xúc [[đẹp để sẽ|đẹp sẽ|Thừa chữ “để”.]] còn đọng lại trong trái tim em mãi mãi. [[|Em tự nhủ sẽ chăm chỉ học tập hơn để không phụ công thầy cô.|Kết đoạn thiếu liên hệ bản thân.]]',
+      praise: [
+        'Mở đoạn sáng tạo: bắt đầu bằng một hình ảnh đẹp rồi mới giới thiệu tên bài thơ, tác giả.',
+        'Từ ngữ giàu cảm xúc: khát khao hòa nhập, chân trời tri thức, hạt mầm tri thức.',
+        'Có cảm xúc với cả các bạn học sinh lẫn cô giáo; câu kết đoạn hay.',
+      ],
+      improve: [
+        'Bắt buộc có 1–2 câu thơ dẫn chứng ở ý 3.',
+        'Không viết ý mâu thuẫn với bài thơ (bạn khiếm thính “nghe cô giảng”).',
+        'Câu bài học đặt ở ý 4; kết đoạn thêm liên hệ bản thân.',
+        'Tránh lặp từ (hướng dẫn, các bạn nhỏ). Bài dài khoảng 400 chữ, khoảng 15 chỗ gạch xóa → viết gọn còn khoảng 280 chữ để trình bày sạch đẹp.',
+      ],
+    },
     sentences: [
       { t: 'Hình ảnh những đôi bàn tay nhỏ bé miệt mài học từng con chữ, những ánh mắt chăm chú hướng về cô giáo trong bài thơ “Tiếng hạt nảy mầm” của tác giả Tô Hà đã để lại trong em niềm xúc động khó tả.', f: 0 },
       { t: 'Bài thơ mở ra trước mắt em một lớp học đặc biệt, nơi những bạn học sinh khiếm thính ngày ngày chăm chỉ học tập và chăm chú dõi theo từng cử chỉ của cô giáo.', f: 1 },
@@ -491,61 +511,78 @@ export const SAMPLES: Sample[] = [
     source: 'Bài kiểm tra Viết của Ngân 26/11/2026 – đã sửa',
     passage: 'hoa-cuc-trang',
     priority: true,
+    original: {
+      date: '26/11/2026',
+      text: 'Trong kho tàng truyện cổ tích [[Việt Nam|Nhật Bản|“Sự tích hoa cúc trắng” là truyện cổ tích Nhật Bản (theo bài đọc ở lớp).]], em đã được đọc rất nhiều câu chuyện hay và ý nghĩa, nhưng câu chuyện để lại trong em [[nhiều ấn tượng sâu sắc nhất|ấn tượng sâu sắc nhất|“Nhiều” và “nhất” không dùng cùng nhau.]] là “[[Hoa cúc trắng|Sự tích hoa cúc trắng|Viết đúng, đủ tên truyện.]]”. Câu chuyện kể về hai mẹ con nhà nghèo sống trong một [[túp lều|ngôi nhà nhỏ|Bài đọc ghi “ngôi nhà nhỏ”.]]. Một hôm, mẹ cô bé lâm bệnh nặng [[và ốm||“Bệnh nặng” đã là ốm → thừa, lặp ý.]], khó mà chữa [[được|khỏi|Dùng “chữa khỏi” mới đúng nghĩa.]]. [[Cô bé Khóc rất lâu, bỗng nhiên có một ông già tới và hỏi. Biết chuyện, ông bảo cô gái đi tìm hoa cúc. Nhưng sau khi tìm thấy, ông nói: “Bông hoa có bao nhiêu cánh thì mẹ cháu sống được bấy nhiêu ngày”.|Thương mẹ, người con đi khắp nơi tìm thầy. Cảm động trước tấm lòng hiếu thảo ấy, Đức Phật hóa thân thành nhà sư, tặng em một bông hoa trắng và dặn: bông hoa có bao nhiêu cánh thì mẹ sống được bấy nhiêu năm.|Kể chưa đúng bài đọc: người tặng hoa là Đức Phật hóa thân thành nhà sư, mỗi cánh hoa là một NĂM. Câu “tới và hỏi” bị cụt; viết hoa sai chữ “Khóc”; lúc gọi “cô bé”, lúc gọi “cô gái”.]] Sau đó, cô nhìn bông hoa nhưng nó chỉ có [[5|năm|Trong bài văn, viết số bằng chữ.]] cánh. [[Mặc dù vậy, cô đã xé nó ra thành từng cánh và trở lên nhiều cánh tới mức không đếm được.|Người con liền xé nhỏ mỗi cánh hoa thành nhiều cánh, nhiều đến mức không đếm được.|Sai chính tả “trở lên” → “trở nên”. “Mặc dù vậy” không hợp nghĩa. Hoa vốn đã có từng cánh nên phải là “xé nhỏ mỗi cánh”.]] Nhờ vậy, [[mẹ cô khoẻ mạnh và sống với nhau|người mẹ khỏi bệnh và hai mẹ con sống bên nhau|Thiếu chủ ngữ: “sống với nhau” phải có “hai mẹ con”.]] thật hạnh phúc. [[Câu chuyện chứa đựng bài học có ý nghĩa về lòng hiếu thảo, sự thông minh để làm cho mẹ khoẻ mạnh và sống với mình lâu và thật hạnh phúc.||Câu dài, lủng củng, lặp “khoẻ mạnh”, “hạnh phúc” → bỏ; bài học viết gọn ở phía sau.]] Em rất yêu mến [[cô bé|người con|]] trong câu chuyện bởi vì [[cô rất thông minh và hiếu thảo để cứu mẹ mình|bạn ấy vừa hiếu thảo, vừa nhanh trí|“Thông minh và hiếu thảo để cứu mẹ” chưa rõ nghĩa.]]. [[|Đặc biệt, chi tiết người con xé nhỏ từng cánh hoa để mẹ được sống lâu hơn khiến em thật bất ngờ và xúc động.|Thiếu ý 3: phải nêu chi tiết em thích nhất.]] [[Đồng thời, em nhận ra rằng chỉ cần có ý chí, nghị lực và lòng tốt, con người sẽ có thể vượt qua những thử thách trong cuộc sống.|Câu chuyện giúp em hiểu rằng lòng hiếu thảo là tình cảm vô cùng đáng quý.|Bài học chưa đúng trọng tâm: truyện ca ngợi lòng hiếu thảo, không nói về ý chí, nghị lực.]] “[[Hoa cúc trắng|Sự tích hoa cúc trắng|]]” sẽ mãi là câu chuyện cổ tích mà em yêu thích, bởi câu chuyện đã gieo vào lòng em niềm tin rằng [[chỉ cần ý chí, sự thông minh và lòng hiếu thảo sẽ mang lại sự vui vẻ và những người tốt bụng xứng đáng được hưởng hạnh phúc|những người con hiếu thảo sẽ luôn được hưởng hạnh phúc|Câu quá dài, ý rối, lặp “ý chí”, “thông minh”.]]. [[Em rất yêu thích câu chuyện này, em|Em|Lặp ý “yêu thích” với câu trước.]] sẽ học [[hỏi sự hiếu thảo của cô bé và sẽ giữ gìn cuốn truyện thật sạch sẽ|tập lòng hiếu thảo của người con, luôn yêu thương và chăm sóc mẹ mỗi ngày|Liên hệ bản thân phải gắn với bài học hiếu thảo; “giữ gìn cuốn truyện” bị lạc ý.]].',
+      praise: [
+        'Câu mở đoạn hay, có ấn tượng chung (“ấn tượng sâu sắc nhất”).',
+        'Kể tóm tắt có đủ mở đầu – diễn biến – kết thúc.',
+        'Có nêu tình cảm với nhân vật và có liên hệ bản thân.',
+      ],
+      improve: [
+        'Kể đúng bài đọc ở lớp: Đức Phật hóa thân thành nhà sư tặng hoa; mỗi cánh hoa là một năm.',
+        'Ý 3 phải nêu chi tiết em thích nhất (xé nhỏ cánh hoa).',
+        'Bài học đúng trọng tâm: lòng hiếu thảo.',
+        'Chính tả: “trở lên” → “trở nên”; không viết hoa chữ K giữa câu (Khó, Khóc, Khoẻ, Không).',
+        'Câu ngắn gọn, tránh lặp “hạnh phúc”, “thông minh”, “yêu thích”.',
+      ],
+    },
     sentences: [
-      { t: 'Trong kho tàng truyện cổ tích, em đã được đọc rất nhiều câu chuyện hay và ý nghĩa, nhưng câu chuyện để lại trong em ấn tượng sâu sắc nhất là “Sự tích hoa cúc trắng”.', f: 0 },
-      { t: 'Câu chuyện kể về hai mẹ con nhà nghèo sống trong một túp lều nhỏ.', f: 1 },
-      { t: 'Một hôm, người mẹ lâm bệnh nặng, khó mà chữa khỏi.', f: 1 },
-      { t: 'Cô bé khóc rất nhiều thì bỗng có một ông lão hiện ra hỏi chuyện.', f: 1 },
-      { t: 'Biết chuyện, ông bảo cô bé đi tìm một bông hoa và dặn: “Bông hoa có bao nhiêu cánh thì mẹ cháu sống được bấy nhiêu năm.”', f: 1 },
-      { t: 'Tìm được hoa, cô bé buồn bã vì bông hoa chỉ có năm cánh.', f: 1 },
-      { t: 'Thương mẹ, cô liền xé mỗi cánh hoa thành nhiều cánh nhỏ, nhiều đến mức không đếm được.', f: 1 },
-      { t: 'Nhờ vậy, mẹ cô khỏi bệnh và hai mẹ con sống bên nhau thật hạnh phúc.', f: 1 },
-      { t: 'Em rất yêu mến cô bé trong câu chuyện vì cô vừa hiếu thảo, vừa thông minh.', f: 2 },
-      { t: 'Đặc biệt, chi tiết cô bé xé nhỏ từng cánh hoa để mẹ được sống lâu hơn khiến em thật bất ngờ và xúc động.', f: 2 },
+      { t: 'Trong kho tàng truyện cổ tích, em đã được đọc rất nhiều câu chuyện hay, nhưng câu chuyện để lại trong em ấn tượng sâu sắc nhất là “Sự tích hoa cúc trắng” – một truyện cổ tích Nhật Bản.', f: 0 },
+      { t: 'Câu chuyện kể về hai mẹ con nhà nghèo sống nương tựa vào nhau trong một ngôi nhà nhỏ.', f: 1 },
+      { t: 'Một ngày kia, người mẹ lâm bệnh nặng, thầy lang giỏi trong vùng cũng không chữa khỏi.', f: 1 },
+      { t: 'Thương mẹ, người con đi khắp nơi tìm thầy, ăn đói mặc rách vẫn không nản lòng.', f: 1 },
+      { t: 'Cảm động trước tấm lòng hiếu thảo ấy, Đức Phật hóa thân thành nhà sư, tặng em một bông hoa trắng và dặn: bông hoa có bao nhiêu cánh thì mẹ sống được bấy nhiêu năm.', f: 1 },
+      { t: 'Thấy bông hoa chỉ có năm cánh, người con liền xé nhỏ mỗi cánh hoa thành nhiều cánh, nhiều đến mức không đếm được.', f: 1 },
+      { t: 'Nhờ vậy, người mẹ khỏi bệnh và hai mẹ con sống bên nhau thật hạnh phúc.', f: 1 },
+      { t: 'Em rất yêu mến người con trong câu chuyện vì bạn ấy vừa hiếu thảo, vừa nhanh trí.', f: 2 },
+      { t: 'Đặc biệt, chi tiết người con xé nhỏ từng cánh hoa để mẹ được sống lâu hơn khiến em thật bất ngờ và xúc động.', f: 2 },
+      { t: 'Em vô cùng cảm phục tấm lòng yêu thương mẹ sâu sắc của người con.', f: 3 },
       { t: 'Câu chuyện giúp em hiểu rằng lòng hiếu thảo là tình cảm vô cùng đáng quý.', f: 3 },
-      { t: 'Em cũng tin rằng những người con hiếu thảo, tốt bụng sẽ luôn xứng đáng được hưởng hạnh phúc.', f: 3 },
+      { t: 'Em cũng tin rằng những người con hiếu thảo sẽ luôn xứng đáng được hưởng hạnh phúc.', f: 3 },
       { t: '“Sự tích hoa cúc trắng” thật sự là một câu chuyện cổ tích giàu ý nghĩa, sẽ còn ở mãi trong trái tim em.', f: 4 },
-      { t: 'Em sẽ học tập lòng hiếu thảo của cô bé, luôn yêu thương và chăm sóc mẹ mỗi ngày.', f: 4 },
+      { t: 'Em sẽ học tập lòng hiếu thảo của người con, luôn yêu thương và chăm sóc mẹ mỗi ngày.', f: 4 },
     ],
     cloze: [
       [0, 'ấn tượng sâu sắc nhất'],
       [2, 'lâm bệnh nặng'],
-      [6, 'không đếm được'],
-      [9, 'thật bất ngờ và xúc động'],
+      [3, 'không nản lòng'],
+      [5, 'không đếm được'],
+      [8, 'thật bất ngờ và xúc động'],
       [10, 'vô cùng đáng quý'],
       [11, 'xứng đáng được hưởng hạnh phúc'],
       [12, 'giàu ý nghĩa'],
     ],
-    missing: ['Mở đoạn: truyện cổ tích không có tên tác giả – theo tài liệu ôn ở lớp ghi “truyện cổ tích Nhật Bản”, không phải “Việt Nam”.'],
+    missing: [],
     fixes: [
       {
         before: 'Một hôm, mẹ cô bé lâm bệnh nặng và ốm, khó mà chữa được.',
-        after: 'Một hôm, người mẹ lâm bệnh nặng, khó mà chữa khỏi.',
+        after: 'Một ngày kia, người mẹ lâm bệnh nặng, thầy lang giỏi trong vùng cũng không chữa khỏi.',
         why: '“Lâm bệnh nặng” đã có nghĩa là ốm → viết thêm “và ốm” là thừa, lặp ý.',
       },
       {
-        before: 'Cô đã xé nó ra thành từng cánh và trở lên nhiều cánh tới mức không đếm được.',
-        after: 'Cô xé mỗi cánh hoa thành nhiều cánh nhỏ, nhiều đến mức không đếm được.',
+        before: 'Mặc dù vậy, cô đã xé nó ra thành từng cánh và trở lên nhiều cánh tới mức không đếm được.',
+        after: 'Người con liền xé nhỏ mỗi cánh hoa thành nhiều cánh, nhiều đến mức không đếm được.',
         why: 'Sai chính tả: “trở lên” → “trở nên”. Bông hoa vốn đã có từng cánh, nên phải là xé nhỏ mỗi cánh.',
       },
       {
         before: 'Nhờ vậy, mẹ cô khoẻ mạnh và sống với nhau thật hạnh phúc.',
-        after: 'Nhờ vậy, mẹ cô khỏi bệnh và hai mẹ con sống bên nhau thật hạnh phúc.',
+        after: 'Nhờ vậy, người mẹ khỏi bệnh và hai mẹ con sống bên nhau thật hạnh phúc.',
         why: '“Sống với nhau” phải có hai người → thêm “hai mẹ con” cho câu rõ nghĩa.',
       },
       {
         before: 'Cô bé khóc rất lâu, bỗng nhiên có một ông già tới và hỏi.',
-        after: 'Cô bé khóc rất nhiều thì bỗng có một ông lão hiện ra hỏi chuyện.',
-        why: '“Hỏi” mà không nói hỏi gì thì câu bị cụt. Gọi người già là “ông lão”, “ông cụ” thì lễ phép hơn “ông già”.',
+        after: 'Cảm động trước tấm lòng hiếu thảo ấy, Đức Phật hóa thân thành nhà sư, tặng em một bông hoa trắng.',
+        why: 'Kể đúng theo bài đọc: người tặng hoa là Đức Phật hóa thân thành nhà sư. Câu “tới và hỏi” còn cụt – hỏi gì?',
       },
       {
-        before: 'Biết chuyện, ông bảo cô gái đi tìm hoa cúc.',
-        after: 'Biết chuyện, ông bảo cô bé đi tìm một bông hoa.',
-        why: 'Trước gọi “cô bé” thì sau cũng gọi “cô bé”. Lúc đó hoa chưa có tên – cuối truyện mới được gọi là hoa cúc trắng.',
+        before: '…bông hoa có bao nhiêu cánh thì mẹ cháu sống được bấy nhiêu ngày.',
+        after: '…bông hoa có bao nhiêu cánh thì mẹ sống được bấy nhiêu năm.',
+        why: 'Theo bài đọc, mỗi cánh hoa là một NĂM, không phải một ngày.',
       },
       {
         before: 'Em rất yêu mến cô bé trong câu chuyện bởi vì cô rất thông minh và hiếu thảo để cứu mẹ mình.',
-        after: 'Đặc biệt, chi tiết cô bé xé nhỏ từng cánh hoa để mẹ được sống lâu hơn khiến em thật bất ngờ và xúc động.',
+        after: 'Đặc biệt, chi tiết người con xé nhỏ từng cánh hoa để mẹ được sống lâu hơn khiến em thật bất ngờ và xúc động.',
         why: 'Ý 3 “Điều em thích” phải nêu một chi tiết cụ thể em thích nhất, không chỉ khen chung chung.',
       },
       {
@@ -555,8 +592,13 @@ export const SAMPLES: Sample[] = [
       },
       {
         before: 'Em sẽ học hỏi sự hiếu thảo của cô bé và sẽ giữ gìn cuốn truyện thật sạch sẽ.',
-        after: 'Em sẽ học tập lòng hiếu thảo của cô bé, luôn yêu thương và chăm sóc mẹ mỗi ngày.',
+        after: 'Em sẽ học tập lòng hiếu thảo của người con, luôn yêu thương và chăm sóc mẹ mỗi ngày.',
         why: 'Liên hệ bản thân phải gắn với bài học (hiếu thảo với mẹ). “Giữ gìn cuốn truyện” bị lạc ý.',
+      },
+      {
+        before: 'Trong kho tàng truyện cổ tích Việt Nam, … câu chuyện để lại trong em nhiều ấn tượng sâu sắc nhất là “Hoa cúc trắng”.',
+        after: 'Trong kho tàng truyện cổ tích, … câu chuyện để lại trong em ấn tượng sâu sắc nhất là “Sự tích hoa cúc trắng” – một truyện cổ tích Nhật Bản.',
+        why: 'Viết đúng, đủ tên truyện; đây là truyện cổ tích Nhật Bản. “Nhiều” và “nhất” không dùng cùng nhau.',
       },
     ],
   },
