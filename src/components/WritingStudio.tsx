@@ -341,7 +341,7 @@ function practicesOf(outlineId: OutlineId): PracticeItem[] {
   const fromSamples = SAMPLES.filter((s) => s.outline === outlineId).flatMap(
     (s) =>
       s.frameTask &&
-      !SAMPLES.some((x) => x.title === s.frameTask?.story) &&
+      !SAMPLES.some((x) => s.frameTask?.story.startsWith(x.title)) &&
       (LEVEL_IDS[s.id]?.[4] ?? []).length
         ? [
             {
