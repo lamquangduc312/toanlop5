@@ -51,9 +51,9 @@ export function Figure({ svg, className = '' }: { svg: string; className?: strin
 const collapsedPassages = new Set<string>();
 
 /** Bài đọc của câu đọc hiểu – thu gọn / mở rộng được */
-export function PassageBox({ id }: { id: string }) {
+export function PassageBox({ id, startClosed = false }: { id: string; startClosed?: boolean }) {
   const p = PASSAGES[id];
-  const [open, setOpenState] = useState(() => !collapsedPassages.has(id));
+  const [open, setOpenState] = useState(() => !startClosed && !collapsedPassages.has(id));
   const setOpen = (f: (o: boolean) => boolean) =>
     setOpenState((o) => {
       const next = f(o);
@@ -77,13 +77,23 @@ export function PassageBox({ id }: { id: string }) {
       </button>
       {open && (
         <div className="max-h-[50vh] overflow-y-auto border-t-2 lg:max-h-[calc(100vh-17rem)] border-sky-100 px-4 pb-4 pt-3">
-          <div className="space-y-2 text-[17px] leading-relaxed text-slate-700">
-            {p.text.split('\n').map((para, i) => (
-              <p key={i} className="whitespace-pre-line indent-6">
-                {para}
-              </p>
-            ))}
-          </div>
+          {p.poem ? (
+            <div className="space-y-4 text-center text-[17px] leading-relaxed text-slate-700">
+              {p.text.split('\n\n').map((stanza, i) => (
+                <p key={i} className="whitespace-pre-line">
+                  {stanza}
+                </p>
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-2 text-[17px] leading-relaxed text-slate-700">
+              {p.text.split('\n').map((para, i) => (
+                <p key={i} className="whitespace-pre-line indent-6">
+                  {para}
+                </p>
+              ))}
+            </div>
+          )}
           {p.author && <p className="mt-2 text-right text-sm italic text-slate-500">{p.author}</p>}
         </div>
       )}

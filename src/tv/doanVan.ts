@@ -192,6 +192,10 @@ export interface Sample {
   frameTask?: { story: string; sample: string };
   /** Câu bé từng viết chưa hay → câu đã sửa: sinh câu hỏi "Cách viết nào hay hơn?" ở bậc Nhận diện */
   fixes?: { before: string; after: string; why: string }[];
+  /** Mã bài đọc gốc (PASSAGES) – hiện trên thẻ bài mẫu và trong từng câu luyện để bé đọc lại khi quên */
+  passage?: string;
+  /** Bài của bé – hiện lên đầu mục Viết văn để ôn trước */
+  priority?: boolean;
   /**
    * Bậc 6 – Thực hành (có khi tài liệu cho sẵn truyện gốc): đọc truyện (mã bài đọc trong PASSAGES) →
    * lập dàn ý (mỗi ý 1 câu chọn nội dung) → viết đoạn văn → so với bài mẫu.
@@ -247,6 +251,7 @@ export const SAMPLES: Sample[] = [
     title: 'Sự tích hoa cúc trắng',
     outline: 'cam-xuc',
     source: SRC,
+    passage: 'hoa-cuc-trang',
     sentences: [
       { t: 'Mỗi một câu chuyện khơi gợi cho người đọc một cảm xúc khác nhau, riêng em, em đặc biệt yêu thích câu chuyện “Sự tích hoa cúc trắng”.', f: 0 },
       { t: 'Câu chuyện kể về một người con hiếu thảo, hết lòng yêu thương mẹ.', f: 1 },
@@ -338,6 +343,8 @@ export const SAMPLES: Sample[] = [
     title: 'Tiếng hạt nảy mầm (bài của Ngân)',
     outline: 'bai-tho',
     source: 'Bài kiểm tra Viết của Ngân 03/12/2026 – đã sửa',
+    passage: 'tieng-hat-nay-mam',
+    priority: true,
     sentences: [
       { t: 'Hình ảnh những đôi bàn tay nhỏ bé miệt mài học từng con chữ, những ánh mắt chăm chú hướng về cô giáo trong bài thơ “Tiếng hạt nảy mầm” của tác giả Tô Hà đã để lại trong em niềm xúc động khó tả.', f: 0 },
       { t: 'Bài thơ mở ra trước mắt em một lớp học đặc biệt, nơi những bạn học sinh khiếm thính ngày ngày chăm chỉ học tập và chăm chú dõi theo từng cử chỉ của cô giáo.', f: 1 },
@@ -415,6 +422,8 @@ export const SAMPLES: Sample[] = [
     title: 'Sự tích hoa cúc trắng (bài của Ngân)',
     outline: 'cam-xuc',
     source: 'Bài kiểm tra Viết của Ngân 26/11/2026 – đã sửa',
+    passage: 'hoa-cuc-trang',
+    priority: true,
     sentences: [
       { t: 'Trong kho tàng truyện cổ tích, em đã được đọc rất nhiều câu chuyện hay và ý nghĩa, nhưng câu chuyện để lại trong em ấn tượng sâu sắc nhất là “Sự tích hoa cúc trắng”.', f: 0 },
       { t: 'Câu chuyện kể về hai mẹ con nhà nghèo sống trong một túp lều nhỏ.', f: 1 },
@@ -653,6 +662,7 @@ function buildSampleQuestions(s: Sample): { questions: Question[]; levels: Recor
     q.push(...pq);
     levels[6].push(...pq.map((x) => x.id));
   }
+  if (s.passage) for (const x of q) x.passage ??= s.passage;
   return { questions: q, levels };
 }
 

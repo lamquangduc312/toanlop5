@@ -8,6 +8,40 @@ const SRC = 'Buổi 22 – Ôn tập HK I (Đoạn văn)';
 
 export const VIET: TvSet = {
   passages: {
+    'tieng-hat-nay-mam': {
+      title: 'Tiếng hạt nảy mầm',
+      author: 'Tô Hà',
+      poem: true,
+      text: `Mắt sáng, nhìn lên bảng
+Lớp mươi nụ môi hồng
+Đôi tay cô cụp mở
+Báo tưng bừng thanh âm.
+
+Cánh sẻ vụt qua song
+Hót nắng vàng ánh ỏi
+Các bé vẫn lặng chăm
+Nhìn theo cô mấp máy.
+
+Sau ngón tay cô đấy
+Là tiếng hạt nảy mầm
+Tiếng lá động trong vườn
+Tiếng sớm mai mẹ gọi.
+
+Tiếng cuộc đời sâu vợi
+Con tàu biển buông neo
+Ngôi sao mọc rừng chiều
+Vó ngựa ran vách đá.
+
+Bao nghĩ suy vất vả
+Trong mắt người lo toan
+Để từng âm có nghĩa
+Bật lên từ môi em.
+
+Nghe cánh vỗ chim non
+Trước diệu kì tiếng hót
+Giữa hồn nhiên lớp học
+Ai nụ cười rưng rưng.`,
+    },
     'hoa-cuc-trang': {
       title: 'Sự tích hoa cúc trắng',
       author: 'Phỏng theo Truyện cổ tích Nhật Bản',

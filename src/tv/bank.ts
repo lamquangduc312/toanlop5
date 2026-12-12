@@ -4,8 +4,10 @@ import type { InputQuestion, MatchQuestion, MCQuestion, OrderQuestion, Question,
 export interface Passage {
   title: string;
   author?: string;
-  /** Các đoạn văn cách nhau bằng \n */
+  /** Các đoạn văn cách nhau bằng \n (thơ: các khổ cách nhau bằng một dòng trống, mỗi câu thơ một dòng) */
   text: string;
+  /** Bài thơ – hiện theo khổ, không thụt đầu dòng */
+  poem?: boolean;
 }
 
 /** Một nhóm đề: bài đọc + câu hỏi + danh sách đề [mã, tên, các mã câu] */

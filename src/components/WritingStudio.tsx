@@ -15,6 +15,7 @@ import {
   type Sample,
 } from '../tv/doanVan';
 import type { Attempt, QuizSession } from '../types';
+import { PassageBox } from './QuestionCard';
 import { scoreLevel, TONES } from './ScoreLevel';
 
 interface Props {
@@ -141,6 +142,12 @@ function SampleCard({ sample, best, onStart }: { sample: Sample; best: Record<nu
         })}
       </p>
 
+      {sample.passage && (
+        <div className="mt-3">
+          <PassageBox id={sample.passage} startClosed />
+        </div>
+      )}
+
       {sample.missing.length > 0 && (
         <ul className="mt-3 space-y-1 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900">
           {sample.missing.map((m) => (
@@ -192,7 +199,8 @@ export default function WritingStudio({ attempts, onStart }: Props) {
   const [outlineId, setOutlineId] = useState<OutlineId>('cam-xuc');
   const progress = useMemo(() => writingProgress(attempts), [attempts]);
   const outline = OUTLINES[outlineId];
-  const samples = SAMPLES.filter((s) => s.outline === outlineId);
+  const samples = SAMPLES.filter((s) => s.outline === outlineId && !s.priority);
+  const mine = SAMPLES.filter((s) => s.priority);
   const practices = practicesOf(outlineId);
 
   return (
@@ -200,6 +208,18 @@ export default function WritingStudio({ attempts, onStart }: Props) {
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-extrabold text-slate-800 sm:text-4xl">✍️ Viết đoạn văn</h1>
       </div>
+
+      {mine.length > 0 && (
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold text-slate-800">⭐ Ôn trước – bài em đã làm</h2>
+          {mine.map((s) => (
+            <div key={s.id}>
+              <p className="mb-1 text-sm font-semibold text-slate-500">{OUTLINES[s.outline].name} · {OUTLINES[s.outline].chant}</p>
+              <SampleCard sample={s} best={progress[s.id] ?? {}} onStart={onStart} />
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="flex w-full flex-wrap gap-2 rounded-2xl bg-slate-100 p-1 sm:w-auto" role="tablist" aria-label="Dạng đoạn văn">
         {(Object.values(OUTLINES) as Outline[]).map((o) => (
