@@ -8,6 +8,24 @@ const SRC = 'Buổi 22 – Ôn tập HK I (Đoạn văn)';
 
 export const VIET: TvSet = {
   passages: {
+    'giu-vung-uoc-mo': {
+      title: 'Hãy giữ vững ước mơ',
+      author: 'Theo Quà tặng cuộc sống',
+      text: `Một ngày nọ, một gia đình quý tộc giàu có nước Anh đã đưa con về miền quê nghỉ mát. Trong khi nô đùa, tai nạn đã xảy ra, cậu con trai nhỏ của họ sa chân ngã xuống vực nước sâu. Tất cả tưởng chừng như vô vọng, không còn phương cách nào cứu sống cậu bé không biết bơi. Thế rồi, từ xa, nghe tiếng kêu thất thanh, một chú bé nhem nhuốc, con của một nông dân nghèo trong vùng đã chạy đến tiếp cứu.
+Nhà quý tộc đã hết sức biết ơn cậu bé nhà nghèo. Thay vì chỉ nói lời cảm ơn và kèm theo một ít tiền hậu tạ, ông ân cần hỏi cậu bé:
+– Khi lớn lên, cháu muốn làm gì?
+Cậu bé nhỏ nhẹ thưa:
+– Thưa bác, chắc cháu sẽ tiếp tục nghề làm ruộng của cha cháu.
+Nhà quý tộc lại gặng hỏi:
+– Thế cháu không còn ước mơ nào lớn hơn nữa sao?
+Cậu bé im lặng cúi đầu một lúc rồi mới trả lời:
+– Dạ thưa bác, nhà cháu nghèo thế này thì cháu còn biết ước mơ điều gì nữa đây?
+Lại tiếp tục một câu hỏi chân tình:
+– Nhưng bác muốn biết, nếu cháu được phép mơ ước thì cháu sẽ ước mơ điều gì?
+– Thưa bác, cháu muốn được đi học, cháu muốn trở thành một bác sĩ!
+Nhà quý tộc tiếp lời: “Đừng bận tâm cháu ạ. Hãy giữ vững ước mơ, lên kế hoạch cho bản thân và bác sẽ chi trả mọi chi phí học tập”.
+Sau này, cậu bé quê nhà nghèo đã không còn chỉ biết đặt ước mơ đời mình nơi cụm cỏ bờ đê. Cậu đã trở thành một bác sĩ lừng danh thế giới, cũng đồng thời là ân nhân của cả nhân loại khi tìm ra được thần dược pe-ni-xi-lin. Tên của ông là A-lếch-xan-đơ Fle-minh.`,
+    },
     'tieng-hat-nay-mam': {
       title: 'Tiếng hạt nảy mầm',
       author: 'Tô Hà',
