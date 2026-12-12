@@ -101,7 +101,7 @@ function OutlineCard({ outline }: { outline: Outline }) {
 function SampleCard({ sample, best, onStart }: { sample: Sample; best: Record<number, number>; onStart: (s: QuizSession) => void }) {
   const [colored, setColored] = useState(true);
   const outline = OUTLINES[sample.outline];
-  const levels = LEVELS.filter((l) => (SAMPLE_LEVELS as readonly number[]).includes(l.n) && (LEVEL_IDS[sample.id]?.[l.n] ?? []).length > 0);
+  const levels = LEVELS.filter((l) => ([...SAMPLE_LEVELS, 6] as number[]).includes(l.n) && (LEVEL_IDS[sample.id]?.[l.n] ?? []).length > 0);
   const next = levels.find((l) => (best[l.n] ?? 0) < PASS_SCORE)?.n;
 
   return (
@@ -187,10 +187,12 @@ interface PracticeItem {
 
 /** ③ Bài thực hành: viết theo mẫu câu về truyện khác + đọc truyện → lập dàn ý → viết */
 function practicesOf(outlineId: OutlineId): PracticeItem[] {
-  const fromSamples = SAMPLES.filter((s) => s.outline === outlineId).flatMap((s) => [
-    ...(s.frameTask && (LEVEL_IDS[s.id]?.[4] ?? []).length ? [{ key: s.id, level: 4, emoji: '📝', title: `Viết về “${s.frameTask.story}” theo mẫu câu` }] : []),
-    ...((LEVEL_IDS[s.id]?.[6] ?? []).length ? [{ key: s.id, level: 6, emoji: '📖', title: `Đọc “${s.title}” → lập dàn ý → viết` }] : []),
-  ]);
+  // Truyện đã có bài mẫu đầy đủ thì không hiện thêm thẻ "viết theo mẫu câu"; bậc 6 nằm ngay trong thẻ bài mẫu
+  const fromSamples = SAMPLES.filter((s) => s.outline === outlineId).flatMap((s) =>
+    s.frameTask && !SAMPLES.some((x) => x.title === s.frameTask?.story) && (LEVEL_IDS[s.id]?.[4] ?? []).length
+      ? [{ key: s.id, level: 4, emoji: '📝', title: `Viết về “${s.frameTask.story}” theo mẫu câu` }]
+      : [],
+  );
   const own = PRACTICES.filter((p) => p.outline === outlineId).map((p) => ({ key: `th-${p.id}`, level: 6, emoji: '📖', title: `Đọc “${p.title}” → lập dàn ý → viết` }));
   return [...fromSamples, ...own];
 }

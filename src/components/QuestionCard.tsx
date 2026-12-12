@@ -78,9 +78,9 @@ export function PassageBox({ id, startClosed = false }: { id: string; startClose
       {open && (
         <div className="max-h-[50vh] overflow-y-auto border-t-2 lg:max-h-[calc(100vh-17rem)] border-sky-100 px-4 pb-4 pt-3">
           {p.poem ? (
-            <div className="space-y-4 text-center text-[17px] leading-relaxed text-slate-700">
+            <div className="columns-2 gap-6 text-[15px] leading-relaxed text-slate-700 sm:gap-10 sm:text-[17px]">
               {p.text.split('\n\n').map((stanza, i) => (
-                <p key={i} className="whitespace-pre-line">
+                <p key={i} className="mb-4 break-inside-avoid whitespace-pre-line">
                   {stanza}
                 </p>
               ))}
