@@ -118,7 +118,7 @@ function TopicCard({
             </p>
           ))}
         {moreTips.length > 0 && (
-          <button onClick={() => setShowTips((s) => !s)} className={`mt-2 inline-flex items-center gap-1 text-xs font-bold ${topic.text}`}>
+          <button onClick={() => setShowTips((s) => !s)} className={`mt-1 inline-flex min-h-[44px] items-center gap-1 text-xs font-bold ${topic.text}`}>
             {showTips ? 'Thu gọn' : `Xem thêm ${moreTips.length} mẹo`}
             <ChevronDown className={`h-3.5 w-3.5 transition ${showTips ? 'rotate-180' : ''}`} />
           </button>
@@ -194,7 +194,7 @@ export default function TopicList({ subject, stats, roundsDone, onStart, onRevie
               {stars.streak > 0 && <span className="chip bg-white px-3 py-1 text-sm text-orange-600">🔥 {stars.streak} ngày liên tiếp</span>}
             </>
           ) : (
-            <button onClick={openAccount} className="chip bg-amber-400 px-3 py-1 text-sm text-white hover:bg-amber-500">
+            <button onClick={openAccount} className="chip min-h-[44px] bg-amber-400 px-4 py-2 text-sm text-white hover:bg-amber-500">
               ⭐ Đăng nhập để tích sao & xếp hạng
             </button>
           )}

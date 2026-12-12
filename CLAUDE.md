@@ -9,6 +9,8 @@ Người dùng là phụ huynh, giao tiếp bằng **tiếng Việt**.
 - Nếu `git` không có trong PATH: thêm `C:\Program Files\Git\cmd`. PowerShell chặn npm.ps1 → luôn gọi `npm.cmd`.
 - Không bao giờ commit `.env.local` (repo public).
 - Không đổi/xoá mã câu hỏi đã có – thống kê `attempts` trên Firestore gắn với mã câu.
+- **Thiết bị chính của bé là iPad (Safari)** – phụ huynh 12/12/2026. MỌI thay đổi giao diện phải kiểm tra theo `docs/KIEM-TRA-IPAD.md` trước khi sync. Cần thử iPad dọc 820×1180, iPad ngang 1180×820, và preset `mobile` để bật màn cảm ứng. Tiêu chí: không tràn ngang; nút ≥ 44 px; ô nhập chữ ≥ 16 px; không thông tin nào chỉ hiện khi rê chuột. Quy tắc chung nằm ở `src/index.css` (`@media (pointer: coarse)`) và `tailwind.config.js` (`hoverOnlyWhenSupported`) – không xoá.
+- Không chạy `prettier` với cấu hình mặc định (repo không có file cấu hình). Nếu cần, dùng `npx prettier --single-quote --print-width 160`.
 
 ## Kịch bản: thêm đề thi mới (người dùng nói "thêm đề mới từ file …")
 Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:

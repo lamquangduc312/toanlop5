@@ -10,5 +10,7 @@ export default {
       },
     },
   },
+  // iPad / màn cảm ứng: hover chỉ áp dụng khi thiết bị thật sự có chuột – tránh nút "dính" màu sau khi chạm
+  future: { hoverOnlyWhenSupported: true },
   plugins: [],
 };

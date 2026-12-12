@@ -83,7 +83,7 @@ export default function Leaderboard() {
             <button
               key={v.id}
               onClick={() => setView(v.id)}
-              className={`btn px-3 py-1.5 text-sm ${view === v.id ? 'border-amber-600 bg-amber-400 text-white' : 'btn-white'}`}
+              className={`btn px-3 py-2 text-sm ${view === v.id ? 'border-amber-600 bg-amber-400 text-white' : 'btn-white'}`}
             >
               {v.label}
             </button>
