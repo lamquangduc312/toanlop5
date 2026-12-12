@@ -211,6 +211,7 @@ export const SAMPLES: Sample[] = [
     title: 'Bộ sưu tập độc đáo',
     outline: 'cam-xuc',
     source: SRC,
+    passage: 'bo-suu-tap-doc-dao',
     sentences: [
       { t: '“Bộ sưu tập độc đáo” là một câu chuyện tôi rất thích, vì nó nhẹ nhàng, phù hợp với lứa học trò cuối cấp như chúng tôi.', f: 0 },
       { t: 'Câu chuyện xảy ra ở một lớp học, cũng gần giống như lớp chúng tôi.', f: 1 },

@@ -8,6 +8,25 @@ const SRC = 'Buổi 22 – Ôn tập HK I (Đoạn văn)';
 
 export const VIET: TvSet = {
   passages: {
+    'bo-suu-tap-doc-dao': {
+      title: 'Bộ sưu tập độc đáo',
+      author: 'Theo Trương Chi Lộ, Ngọc Khánh dịch',
+      text: `Vào một buổi học dịp gần Tết, thầy Dương nói:
+– Sắp nghỉ Tết, thầy muốn lớp có một hoạt động vui và ý nghĩa. Mỗi bạn sẽ sưu tầm một món đồ. Ra Tết, chúng ta tổ chức triển lãm.
+Cả lớp ồ lên. Long cười rất “oách” vì cậu ấy là “vua” tem trong lớp. Khánh cũng đắc ý vì cậu ấy chuyên sưu tầm kẹp sách. Còn Loan hơi lo vì chưa biết sưu tầm gì. Thầy bảo:
+– Quan trọng là ý nghĩa chứ đừng chú trọng giá trị vật chất của món đồ.
+Về nhà, Loan cứ nghĩ mãi: “Sưu tầm cái gì thật ý nghĩa được nhỉ?”. Thấy bố vốn là một giáo viên nghe lại băng ghi âm các bài giảng, Loan chợt nảy ra ý tưởng sưu tầm giọng nói của cả lớp. Loan mượn bố chiếc máy ghi âm. Gặp bạn nào, Loan cũng bảo:
+– Cậu nói một câu chúc lớp mình đi!
+– Chúc gì được chứ?
+– Gì cũng được. Chúng mình sắp chuyển cấp rồi.
+Thế là mỗi bạn một câu. Trong vài ngày, Loan đã ghi âm xong.
+Ngày triển lãm, lớp học như một cửa hiệu tạp hoá vui nhộn. Đến lượt mình, Loan trịnh trọng cắm máy ghi âm vào loa rồi hồi hộp bật lên. Cả lớp tò mò nhìn chiếc loa.
+– Chúc tình bạn của chúng mình thật lâu bền!
+Phượng giật mình. Chính là giọng của bạn ấy. Giọng Phượng mềm mại như phát thanh viên. Cả lớp vỗ tay như pháo ran. Vài bạn chồm hẳn người lên. Ai cũng háo hức chờ đến mình.
+– Chúc ai có tật thì sửa, không có thì bỏ qua.
+Cả lớp cười lăn. Long – chủ nhân của giọng nói liến thoắng vừa vang lên – cũng ôm bụng cười. Cứ thế, mỗi giọng nói cất lên đều thật thân thương và quen thuộc. Ai đi qua lớp Loan cũng ngạc nhiên vì những tiếng vỗ tay liên tiếp vọng ra. Thỉnh thoảng, lại có tràng cười lớn, xen lẫn tiếng thầy Dương:
+– Độc đáo quá, ý nghĩa quá!`,
+    },
     'giu-vung-uoc-mo': {
       title: 'Hãy giữ vững ước mơ',
       author: 'Theo Quà tặng cuộc sống',
