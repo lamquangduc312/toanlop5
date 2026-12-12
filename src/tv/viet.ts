@@ -8,6 +8,18 @@ const SRC = 'Buổi 22 – Ôn tập HK I (Đoạn văn)';
 
 export const VIET: TvSet = {
   passages: {
+    // Truyền thuyết dân gian – kể lại bằng lời mới (không chép nguyên văn sách giáo khoa)
+    'thanh-giong': {
+      title: 'Thánh Gióng',
+      author: 'Truyền thuyết dân gian Việt Nam – kể lại',
+      text: `Vào đời Hùng Vương thứ sáu, ở làng Gióng có hai vợ chồng ông lão chăm chỉ làm ăn, sống phúc đức nhưng mãi chưa có con. Một hôm, bà lão ra đồng, thấy một vết chân rất to, liền đặt bàn chân mình vào ướm thử. Về nhà, bà có mang, mười hai tháng sau sinh ra một cậu bé khôi ngô.
+Lạ thay, cậu bé lên ba tuổi vẫn không biết nói, biết cười, cũng chẳng biết đi, đặt đâu thì nằm đấy.
+Bấy giờ, giặc Ân kéo đến xâm lược nước ta. Thế giặc rất mạnh, nhà vua sai sứ giả đi khắp nơi tìm người tài giỏi cứu nước. Nghe tiếng sứ giả rao, cậu bé bỗng cất tiếng nói, bảo mẹ mời sứ giả vào. Cậu nói với sứ giả: “Ông về tâu vua sắm cho ta một con ngựa sắt, một cái roi sắt và một tấm áo giáp sắt, ta sẽ đánh tan lũ giặc này.”
+Từ hôm đó, cậu bé lớn nhanh như thổi. Cơm ăn bao nhiêu cũng không no, áo vừa mặc xong đã chật. Cha mẹ làm lụng vất vả mà không đủ nuôi, bà con trong làng vui lòng góp gạo nuôi cậu, ai cũng mong cậu đánh giặc cứu nước.
+Khi sứ giả mang ngựa sắt, roi sắt, áo giáp sắt đến, cậu bé vùng dậy, vươn vai một cái bỗng trở thành một tráng sĩ cao lớn, oai phong lẫm liệt. Tráng sĩ mặc áo giáp, cầm roi, nhảy lên lưng ngựa. Ngựa hí vang, phun lửa, lao thẳng đến nơi có giặc. Giặc chết như rạ. Bỗng roi sắt gãy, tráng sĩ liền nhổ những cụm tre bên đường quật vào giặc. Quân giặc tan vỡ, bỏ chạy tán loạn.
+Đánh tan giặc, tráng sĩ một mình một ngựa lên đỉnh núi Sóc, cởi áo giáp sắt để lại rồi cả người lẫn ngựa từ từ bay lên trời. Tráng sĩ không về nhận thưởng.
+Nhớ công ơn ấy, vua phong Gióng là Phù Đổng Thiên Vương và lập đền thờ ở quê nhà. Ngày nay, làng Phù Đổng vẫn còn đền thờ Gióng, hằng năm mở hội Gióng để tưởng nhớ người anh hùng.`,
+    },
     'bo-suu-tap-doc-dao': {
       title: 'Bộ sưu tập độc đáo',
       author: 'Theo Trương Chi Lộ, Ngọc Khánh dịch',

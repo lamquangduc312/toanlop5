@@ -379,6 +379,7 @@ export const SAMPLES: Sample[] = [
     title: 'Thánh Gióng',
     outline: 'nhan-vat',
     source: SRC,
+    passage: 'thanh-giong',
     sentences: [
       { t: 'Trong kho tàng truyền thuyết dân gian Việt Nam, nhân vật Thánh Gióng trong truyện “Thánh Gióng” luôn khiến tôi ngưỡng mộ và tự hào.', f: 0 },
       { t: 'Đây là một hình tượng kì vĩ, tượng trưng cho sức mạnh, lòng yêu nước và tinh thần bất khuất của dân tộc ta.', f: 0 },
