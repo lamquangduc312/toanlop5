@@ -51,9 +51,9 @@ export function Figure({ svg, className = '' }: { svg: string; className?: strin
 const collapsedPassages = new Set<string>();
 
 /** Bài đọc của câu đọc hiểu – thu gọn / mở rộng được */
-export function PassageBox({ id, startClosed = false }: { id: string; startClosed?: boolean }) {
+export function PassageBox({ id }: { id: string }) {
   const p = PASSAGES[id];
-  const [open, setOpenState] = useState(() => !startClosed && !collapsedPassages.has(id));
+  const [open, setOpenState] = useState(() => !collapsedPassages.has(id));
   const setOpen = (f: (o: boolean) => boolean) =>
     setOpenState((o) => {
       const next = f(o);

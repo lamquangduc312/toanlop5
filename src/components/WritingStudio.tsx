@@ -220,7 +220,7 @@ function SampleCard({ sample, best, onStart }: { sample: Sample; best: Record<nu
 
       {sample.passage && (
         <div className="mt-3">
-          <PassageBox id={sample.passage} startClosed />
+          <PassageBox id={sample.passage} />
         </div>
       )}
 
