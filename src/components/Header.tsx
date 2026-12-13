@@ -63,14 +63,15 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
     <header ref={ref} className="sticky top-0 z-20 border-b-2 border-orange-100 bg-white/90 backdrop-blur">
       <div className="h-1.5 bg-[linear-gradient(90deg,#f472b6,#fb923c,#facc15,#34d399,#38bdf8,#a78bfa)]" />
       <div className={`mx-auto flex w-full max-w-[1800px] flex-wrap items-center gap-2 px-4 sm:gap-3 sm:px-6 sm:py-3 lg:px-8 ${c ? 'py-1.5' : 'py-3'}`}>
-        <div className={`order-1 flex min-w-0 items-center gap-2 sm:flex-1 sm:flex-none sm:basis-auto sm:gap-3 ${c ? 'flex-none' : 'flex-1 basis-0'}`}>
+        <div className={`order-1 flex min-w-0 items-center gap-2 sm:flex-1 sm:flex-none sm:shrink-0 sm:basis-auto sm:gap-3 ${c ? 'flex-none' : 'flex-1 basis-0'}`}>
           <span
             className={`grid shrink-0 place-items-center rounded-2xl border-b-4 border-pink-700 bg-gradient-to-br from-orange-400 to-pink-500 font-display font-extrabold text-white shadow-sm sm:h-12 sm:w-12 sm:text-3xl ${c ? 'h-9 w-9 text-xl' : 'h-10 w-10 text-2xl'}`}
           >
             5
           </span>
-          <div className={`min-w-0 leading-tight ${c ? 'hidden sm:block' : ''}`}>
-            <p className="whitespace-nowrap font-display text-lg font-extrabold leading-none text-slate-800 sm:text-2xl">
+          {/* iPad dọc (640–1023 px): chỉ giữ logo – nhường chỗ cho môn + sao + loa trên một hàng */}
+          <div className={`min-w-0 leading-tight sm:hidden lg:block ${c ? 'max-sm:hidden' : ''}`}>
+            <p className="whitespace-nowrap font-display text-lg font-extrabold leading-none text-slate-800 sm:text-xl xl:text-2xl">
               {subject === 'toan' ? 'Chuyên Toán' : SUBJECTS[subject].name}{' '}
               <span className={subject === 'toan' ? 'text-pink-500' : subject === 'tv' ? 'text-sky-500' : subject === 'cn' ? 'text-orange-500' : subject === 'ls' ? 'text-violet-500' : 'text-emerald-500'}>lớp 5</span>
             </p>
@@ -80,7 +81,7 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
           </div>
         </div>
 
-        <div className={`ml-auto flex items-center gap-1.5 sm:order-3 sm:gap-2 ${c && showNav ? 'order-3' : 'order-2'}`}>
+        <div className={`ml-auto flex shrink-0 items-center gap-1.5 sm:order-3 sm:gap-2 ${c && showNav ? 'order-3' : 'order-2'}`}>
           {/* Chỉ báo khi KHÔNG lưu được online (để phụ huynh biết mà kiểm tra) */}
           {dataSource === 'local' && (
             <span className="chip bg-amber-100 text-amber-800" title="Không kết nối được mạng – kết quả lưu tạm trên trình duyệt này">
@@ -118,7 +119,7 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
 
         {showNav && (
           <div
-            className={`flex items-center gap-1.5 rounded-2xl bg-slate-100 sm:order-2 sm:w-auto sm:flex-none sm:p-1 ${c ? 'order-2 min-w-0 flex-1 p-0.5' : 'order-3 w-full p-1'}`}
+            className={`flex items-center gap-1.5 rounded-2xl bg-slate-100 sm:order-2 sm:w-auto sm:min-w-0 sm:flex-1 sm:basis-0 sm:overflow-x-auto sm:p-1 min-[1150px]:flex-none min-[1150px]:basis-auto ${c ? 'order-2 min-w-0 flex-1 p-0.5' : 'order-3 w-full p-1'}`}
             role="tablist"
             aria-label="Chọn môn học"
           >
@@ -128,14 +129,14 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
                 role="tab"
                 aria-selected={subject === s.id}
                 onClick={() => onSubject(s.id)}
-                className={`flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-b-4 font-display font-bold transition sm:flex-none sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-base ${
+                className={`flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-b-4 font-display font-bold transition sm:flex-none sm:gap-1.5 sm:px-2 sm:py-1.5 sm:text-sm min-[1150px]:px-3 min-[1150px]:text-base ${
                   c ? 'px-2 py-1 text-sm' : 'px-1.5 py-1.5 text-[15px]'
                 } ${subject === s.id ? s.active : 'border-transparent text-slate-500 hover:bg-white'}`}
               >
                 <span aria-hidden>{s.emoji}</span>
-                {/* Điện thoại: "TV", "KH", "CN" thay cho tên đầy đủ (4 môn không vừa một hàng) */}
-                <span className="sm:hidden">{s.id === 'tv' ? 'TV' : s.id === 'kh' ? 'KH' : s.id === 'cn' ? 'CN' : s.id === 'ls' ? 'LS' : s.name}</span>
-                <span className="hidden sm:inline">{s.name}</span>
+                {/* < 1150 px (điện thoại, iPad dọc, iPad ngang nhỏ): "TV", "KH", "CN", "LS" thay cho tên đầy đủ – giữ logo, môn, sao, loa trên MỘT hàng */}
+                <span className="min-[1150px]:hidden">{s.id === 'tv' ? 'TV' : s.id === 'kh' ? 'KH' : s.id === 'cn' ? 'CN' : s.id === 'ls' ? 'LS' : s.name}</span>
+                <span className="hidden min-[1150px]:inline">{s.name}</span>
               </button>
             ))}
           </div>
