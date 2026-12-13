@@ -8,6 +8,17 @@ const SRC = 'Buổi 22 – Ôn tập HK I (Đoạn văn)';
 
 export const VIET: TvSet = {
   passages: {
+    // Bản cổ tích Việt Nam mà bé học (phụ huynh gửi ảnh 13/12/2026) – kể lại bằng lời mới. Bài mẫu của cô (`hct`) dùng bản 'hoa-cuc-trang'.
+    'hoa-cuc-trang-vn': {
+      title: 'Sự tích hoa cúc trắng',
+      author: 'Truyện cổ tích Việt Nam – kể lại',
+      text: `Ngày xưa, có hai mẹ con nhà nghèo sống trong một túp lều nhỏ. Cô bé rất ngoan và thương mẹ.
+Một hôm, người mẹ bị ốm nặng. Thương mẹ, cô bé vội lên đường đi tìm thầy thuốc. Đi được một quãng, cô gặp một cụ già râu tóc bạc phơ, tự xưng là thầy thuốc. Nghe cô kể, cụ bảo:
+– Ở đầu rừng, gần gốc cây đa cổ thụ, có một bông hoa màu trắng rất đẹp. Cháu hãy tìm bông hoa ấy mang về. Bông hoa có bao nhiêu cánh thì mẹ cháu sẽ sống thêm được bấy nhiêu ngày.
+Cô bé vượt qua bao khó khăn, nguy hiểm trong rừng và tìm được bông hoa trắng. Nhưng nhìn hoa, cô buồn bã vì hoa chỉ có vài cánh. Nghĩ rằng mẹ chỉ sống thêm được ngần ấy ngày là quá ít, cô bé liền nhẹ nhàng xé từng cánh hoa thành vô số sợi nhỏ.
+Kì diệu thay, mỗi sợi nhỏ ấy đều biến thành một cánh hoa dài mượt. Bông hoa trắng bỗng xòe rộng với muôn vàn cánh, nhiều đến mức không ai đếm được.
+Cô bé mang hoa về nhà. Người mẹ dần khỏe lại và sống rất lâu bên con. Từ đó, loài hoa ấy được gọi là hoa cúc trắng, nở rộ mỗi mùa thu, trở thành biểu tượng đẹp của lòng hiếu thảo.`,
+    },
     // Truyền thuyết dân gian – kể lại bằng lời mới (không chép nguyên văn sách giáo khoa)
     'thanh-giong': {
       title: 'Thánh Gióng',
