@@ -388,6 +388,7 @@ const TOAN_TOPICS: Topic[] = [
       'Biết thêm hiệu hai đáy: đáy lớn = (tổng + hiệu) : 2; đáy bé = (tổng – hiệu) : 2.',
       'Hình thang vuông: cạnh bên vuông góc với hai đáy chính là chiều cao.',
       'Kéo dài đáy bé thành hình chữ nhật: phần thêm là tam giác vuông có đáy = hiệu hai đáy, CÙNG chiều cao.',
+      'Cẩn thận từ khóa: "gấp rưỡi" là gấp 1,5 lần (× 1,5), không phải gấp đôi (× 2).',
     ],
     emoji: '🔷',
     accent: 'bg-amber-100 text-amber-800',
@@ -1920,6 +1921,16 @@ const TOAN_QUESTIONS: Question[] = [
     'Diện tích tăng thêm: 2,4 × 15 : 2 = 18 (m²).', 'Câu 10 đề ôn – Ngân làm sai', 'm²', 1.5),
   LV_KT.input('lv120', 'Kéo dài đáy của một tam giác thêm 6 cm thì diện tích tam giác tăng thêm 27 cm². Tính chiều cao của tam giác.', '9',
     'Phần tăng thêm là tam giác đáy 6 cm, có diện tích 27 cm² và chung chiều cao.\nChiều cao = Diện tích × 2 : Đáy = 27 × 2 : 6 = 9 (cm).\n(4,5 là quên nhân 2.)', 'Câu 10 đề ôn – Ngân làm sai', 'cm', 2),
+
+  // ===== Bổ sung từ bài kiểm tra: Hình thang gấp rưỡi & Toán công + thưởng theo nhóm =====
+  LV_DS.input('lv121', 'Một khu đất dạng hình thang có đáy bé là 125 m, đáy lớn gấp rưỡi đáy bé và chiều cao là 100 m. Bác Nam trồng hoa màu trên đó, trung bình cứ 100 m² thu hoạch được 6 000 000 đồng tiền hoa. Hỏi bác Nam thu hoạch được bao nhiêu tiền hoa trên khu đất đó?', '937 500 000',
+    'Cẩn thận: "gấp rưỡi" là gấp 1,5 lần (không phải gấp 2!).\nĐáy lớn khu đất: 125 × 1,5 = 187,5 (m).\nDiện tích khu đất: (187,5 + 125) × 100 : 2 = 15 625 (m²).\nSố tiền thu hoạch: 6 000 000 × (15 625 : 100) = 6 000 000 × 156,25 = 937 500 000 (đồng).', 'Bài 3 – Đề kiểm tra (Ngân làm sai)', 'đồng', 2),
+  LV_DS.input('lv122', 'Một thửa ruộng hình thang có đáy bé là 80 m, đáy lớn gấp rưỡi đáy bé và chiều cao là 50 m. Trung bình cứ 100 m² thu hoạch được 4 500 000 đồng tiền rau. Hỏi trên thửa ruộng đó thu hoạch được bao nhiêu tiền rau?', '225 000 000',
+    'Đáy lớn thửa ruộng: 80 × 1,5 = 120 (m).\nDiện tích thửa ruộng: (120 + 80) × 50 : 2 = 5 000 (m²).\nSố tiền thu hoạch: 4 500 000 × (5 000 : 100) = 4 500 000 × 50 = 225 000 000 (đồng).', 'Luyện thêm – Hình thang gấp rưỡi', 'đồng', 2),
+  LV_RV.input('lv123', 'Huy nhận được 2000 đồng khi bán được một cuốn sách. Cứ bán được 4 cuốn sách, Huy được tặng 2000 đồng. Hỏi Huy phải bán bao nhiêu cuốn sách để kiếm được 60 000 đồng?', '24',
+    'Nhớ cộng cả tiền bán sách và tiền được tặng!\nBán 4 cuốn sách, Huy nhận được tiền bán là: 2000 × 4 = 8000 (đồng).\nCứ bán 4 cuốn, tổng số tiền Huy kiếm được là: 8000 + 2000 = 10 000 (đồng).\nSố lần bán (mỗi lần 4 cuốn): 60 000 : 10 000 = 6 (lần).\nSố cuốn sách phải bán: 4 × 6 = 24 (cuốn sách).\n(Thử lại: 24 × 2000 + 6 × 2000 = 48 000 + 12 000 = 60 000 đồng.)', 'Bài 4 – Đề kiểm tra (Ngân làm sai)', 'cuốn sách', 1),
+  LV_RV.input('lv124', 'Mỗi lần giao thành công 1 đơn hàng, chú Minh nhận được 5000 đồng. Cứ giao đủ 5 đơn hàng, chú được thưởng thêm 5000 đồng. Hỏi chú Minh phải giao bao nhiêu đơn hàng để kiếm được 90 000 đồng?', '15',
+    'Giao 5 đơn hàng, chú Minh nhận được tiền công là: 5000 × 5 = 25 000 (đồng).\nCứ giao 5 đơn, tổng số tiền chú kiếm được là: 25 000 + 5000 = 30 000 (đồng).\nSố nhóm 5 đơn hàng: 90 000 : 30 000 = 3 (nhóm).\nSố đơn hàng phải giao: 5 × 3 = 15 (đơn hàng).', 'Luyện thêm – Toán công & thưởng', 'đơn hàng', 1),
 ];
 
 /**
@@ -1966,7 +1977,9 @@ export const FOCUS_QUESTION_IDS = [
   // Phiếu ôn tập CK1 số 1: nhân với 0,01, đổi km² → ha (lần 2 sai), dấu phẩy khi đặt tính, thứ tự phép tính, "dài hơn", tăng đáy tam giác
   'tt130', 'dt39', 'tt132', 'tt133', 'tt135', 'lv101', 'lv102', 'lv103',
   // Phiếu ôn tập CK1 số 2: thứ tự phép tính / chia sai, diện tích hình tròn (r × r × 3,14), × 0,01 (lần 2 sai), cộng có nhớ
-  'tt137', 'hh105', 'tt140', 'tt142'];
+  'tt137', 'hh105', 'tt140', 'tt142',
+  // Bài kiểm tra: hình thang gấp rưỡi & toán công + thưởng theo nhóm
+  'lv121', 'lv122', 'lv123', 'lv124'];
 
 export const QUESTION_MAP: Record<string, Question> = Object.fromEntries(QUESTIONS.map((q) => [q.id, q]));
 
@@ -2028,10 +2041,14 @@ const TOAN_EXAMS: Exam[] = [
     ['ps11', 'ps10', 'lt17', 'ps16', 'lv21', 'dt22', 'dt20', 'dt21', 'ss19', 'lv19', 'lv20']),
   exam('chuyen-de-tang-giam-day', 'Chuyên đề: Tăng – giảm đáy, chiều cao', 'Chuyên đề ôn tập (từ Bài 7)',
     ['lv34', 'lv35', 'lv36', 'lv32', 'lv33', 'lv37', 'lv38', 'lv42', 'lv39', 'lv40', 'lv41', 'lv43', 'lv44']),
+  exam('hinh-thang-gap-ruoi', 'Hình thang gấp rưỡi', 'Lớp 5A7',
+    ['lv121', 'lv122']),
+  exam('toan-cong-thuong-nhom', 'Toán công & thưởng theo nhóm', 'Lớp 5A7',
+    ['lv123', 'lv124']),
   exam('keo-dai-day-tam-giac', 'Kéo dài đáy tam giác', 'Lớp 5A7',
     ['lv114', 'lv115', 'lv116', 'lv117', 'lv118', 'lv119', 'lv120']),
   exam('gap-so-hang-tong-moi', 'Bài toán gấp số hạng', 'Lớp 5A7',
-    ['lv106', 'lv107', 'lv108', 'lv109', 'lv110', 'lv111', 'lv112', 'lv113']),
+    ['lv108', 'lv110']),
   exam('phieu-on-ck1-so-2', 'Phiếu ôn CK1 số 2', 'Lớp 5A7',
     ['ps25', 'tt137', 'ps26', 'hh103', 'lv104', 'hh104', 'hh105', 'tt138', 'tt139', 'tt140', 'tt141', 'dd33', 'dd34', 'dd35', 'dt61', 'tt142', 'tt143', 'tt144', 'tt145', 'lv105', 'tt146']),
   exam('phieu-on-ck1-so-1', 'Phiếu ôn CK1 số 1', 'Lớp 5A7',
