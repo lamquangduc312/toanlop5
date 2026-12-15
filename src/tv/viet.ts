@@ -68,6 +68,16 @@ Lại tiếp tục một câu hỏi chân tình:
 Nhà quý tộc tiếp lời: “Đừng bận tâm cháu ạ. Hãy giữ vững ước mơ, lên kế hoạch cho bản thân và bác sẽ chi trả mọi chi phí học tập”.
 Sau này, cậu bé quê nhà nghèo đã không còn chỉ biết đặt ước mơ đời mình nơi cụm cỏ bờ đê. Cậu đã trở thành một bác sĩ lừng danh thế giới, cũng đồng thời là ân nhân của cả nhân loại khi tìm ra được thần dược pe-ni-xi-lin. Tên của ông là A-lếch-xan-đơ Fle-minh.`,
     },
+    'ma-ri-quy-ri': {
+      title: 'Ma-ri Quy-ri – nhà khoa học hai lần đoạt giải Nô-ben',
+      author: 'Tóm tắt tiểu sử để em đối chiếu',
+      text: `Ma-ri Quy-ri sinh năm 1867 tại Vác-sa-va, nước Ba Lan. Từ nhỏ, cô bé Ma-ri đã ham đọc sách, học rất giỏi toán và vật lí. Thời ấy, phụ nữ ở Ba Lan không được vào học đại học.
+Năm 24 tuổi, Ma-ri sang Pa-ri (nước Pháp) học ở trường Đại học Xoóc-bon. Cô sống trong một căn gác nhỏ, thiếu ăn, thiếu áo ấm, có lúc ngất đi vì đói, nhưng vẫn miệt mài học tập và tốt nghiệp xuất sắc.
+Ma-ri kết hôn với nhà khoa học Pi-e Quy-ri. Hai vợ chồng làm việc ngày đêm trong một nhà kho cũ và năm 1898 tìm ra hai nguyên tố hóa học mới là pô-lô-ni (đặt theo tên nước Ba Lan) và ra-đi. Chất ra-đi phát ra ánh sáng xanh mờ trong bóng tối.
+Năm 1903, bà cùng chồng nhận giải Nô-ben Vật lí; bà là người phụ nữ đầu tiên nhận giải Nô-ben. Năm 1911, bà nhận thêm giải Nô-ben Hóa học, trở thành người đầu tiên hai lần đoạt giải Nô-ben.
+Trong Chiến tranh thế giới thứ nhất, bà cho ra đời những chiếc xe chụp X-quang lưu động, tự mình lái xe ra mặt trận để giúp các bác sĩ cứu chữa hàng nghìn người lính bị thương.
+Do nhiều năm làm việc với chất phóng xạ, bà mắc bệnh nặng và qua đời năm 1934. Những phát minh của bà vẫn giúp ích cho y học và khoa học đến ngày nay.`,
+    },
     'mam-non': {
       title: 'Mầm non',
       author: 'Võ Quảng',
