@@ -68,6 +68,40 @@ Lại tiếp tục một câu hỏi chân tình:
 Nhà quý tộc tiếp lời: “Đừng bận tâm cháu ạ. Hãy giữ vững ước mơ, lên kế hoạch cho bản thân và bác sẽ chi trả mọi chi phí học tập”.
 Sau này, cậu bé quê nhà nghèo đã không còn chỉ biết đặt ước mơ đời mình nơi cụm cỏ bờ đê. Cậu đã trở thành một bác sĩ lừng danh thế giới, cũng đồng thời là ân nhân của cả nhân loại khi tìm ra được thần dược pe-ni-xi-lin. Tên của ông là A-lếch-xan-đơ Fle-minh.`,
     },
+    'mam-non': {
+      title: 'Mầm non',
+      author: 'Võ Quảng',
+      poem: true,
+      text: `Dưới vỏ một cành bàng
+Còn một vài lá đỏ
+Một mầm non nho nhỏ
+Còn nằm nép lặng im…
+
+Mầm non mắt lim dim
+Cố nhìn qua kẽ lá
+Thấy mây bay hối hả
+Thấy lất phất mưa phùn.
+Rào rào trận lá tuôn
+Rải vàng đầy mặt đất
+Rừng cây trông thưa thớt
+Thấy chỉ cội với cành.
+Một chú thỏ phóng nhanh
+Chạy nấp vào bụi vắng.
+Và tất cả im ắng
+Từ ngọn cỏ làn rêu…
+
+Chợt một tiếng chim kêu:
+– Chíp chiu chiu! Xuân đến.
+Tức thì trăm ngọn suối
+Nổi róc rách reo mừng,
+Tức thì ngàn chim muông
+Nổi hát ca vang dậy.
+
+Mầm non vừa nghe thấy
+Vội bật chiếc vỏ rơi
+Nó đứng dậy giữa trời
+Khoác áo màu xanh biếc.`,
+    },
     'tieng-hat-nay-mam': {
       title: 'Tiếng hạt nảy mầm',
       author: 'Tô Hà',
