@@ -21,12 +21,20 @@ export function parseMemoRef(refId: string): { scope: string; step: MemoStep | '
 
 const idsOf = (card: MemoCard, step: MemoStep) => (step === 'k' ? CLOZE_IDS[card.id] ?? [] : [flashId(card.id)]);
 
-/** Lượt học thuộc của một chủ đề hoặc một thẻ; điền từ khoá giữ thứ tự (đọc lần lượt), tự nhớ xáo thẻ */
+/** Phạm vi "câu cô dặn" (thẻ `focus`) của một môn: focus-<môn> */
+export const focusScope = (subject: Subject) => `focus-${subject}`;
+
+/** Lượt học thuộc của một chủ đề, một thẻ hoặc các câu cô dặn; điền từ khoá giữ thứ tự (đọc lần lượt), tự nhớ xáo thẻ */
 export function buildMemoSession(scope: string, step: MemoStep): QuizSession {
   const card = CARDS.find((c) => c.id === scope);
-  const cards = card ? [card] : CARDS.filter((c) => c.topicId === scope);
+  const focus = scope.startsWith('focus-') ? cardsOf(scope.slice(6) as Subject).filter((c) => c.focus) : null;
+  const cards = card ? [card] : focus ?? CARDS.filter((c) => c.topicId === scope);
   const ids = step === 'f' && !card ? shuffle(cards).flatMap((c) => idsOf(c, step)) : cards.flatMap((c) => idsOf(c, step));
-  const where = card ? `${TOPICS.find((t) => t.id === card.topicId)?.emoji ?? ''} ${card.label}` : TOPICS.find((t) => t.id === scope)?.name ?? scope;
+  const where = card
+    ? `${TOPICS.find((t) => t.id === card.topicId)?.emoji ?? ''} ${card.label}`
+    : focus
+      ? '⭐ Câu cô dặn'
+      : TOPICS.find((t) => t.id === scope)?.name ?? scope;
   const st = MEMO_STEPS.find((s) => s.id === step)!;
   return {
     mode: 'review',

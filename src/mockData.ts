@@ -13,6 +13,7 @@ import { TV_EXAMS, TV_LEARNING_PATH, TV_QUESTIONS, TV_TOPICS } from './tiengViet
 import { KH_EXAMS, KH_LEARNING_PATH, KH_QUESTIONS, KH_TOPICS } from './khoaHoc';
 import { CN_EXAMS, CN_LEARNING_PATH, CN_QUESTIONS, CN_TOPICS } from './congNghe';
 import { LS_EXAMS, LS_LEARNING_PATH, LS_QUESTIONS, LS_TOPICS } from './lichSuDiaLy';
+import { TH_EXAMS, TH_LEARNING_PATH, TH_QUESTIONS, TH_TOPICS } from './tinHoc';
 import { MOCK_POOL } from './mockPool';
 import type { Exam, InputQuestion, MCQuestion, MistakeId, Question, Subject, Topic, TopicId } from './types';
 
@@ -474,7 +475,7 @@ export interface LearningPart {
 }
 
 /** Mọi chủ đề của mọi môn (Toán trước, Tiếng Việt sau) */
-export const TOPICS: Topic[] = [...TOAN_TOPICS, ...TV_TOPICS, ...KH_TOPICS, ...CN_TOPICS, ...LS_TOPICS];
+export const TOPICS: Topic[] = [...TOAN_TOPICS, ...TV_TOPICS, ...KH_TOPICS, ...CN_TOPICS, ...LS_TOPICS, ...TH_TOPICS];
 
 const TOAN_LEARNING_PATH: LearningPart[] = [
   {
@@ -515,7 +516,7 @@ const TOAN_LEARNING_PATH: LearningPart[] = [
 ];
 
 /** Lộ trình học của mọi môn – lọc theo môn bằng pathOf(subject) */
-export const LEARNING_PATH: LearningPart[] = [...TOAN_LEARNING_PATH, ...TV_LEARNING_PATH, ...KH_LEARNING_PATH, ...CN_LEARNING_PATH, ...LS_LEARNING_PATH];
+export const LEARNING_PATH: LearningPart[] = [...TOAN_LEARNING_PATH, ...TV_LEARNING_PATH, ...KH_LEARNING_PATH, ...CN_LEARNING_PATH, ...LS_LEARNING_PATH, ...TH_LEARNING_PATH];
 
 // ---------- Môn học ----------
 const TOPIC_SUBJECT = new Map<TopicId, Subject>(TOPICS.map((t) => [t.id, t.subject ?? 'toan']));
@@ -1940,7 +1941,7 @@ const TOAN_QUESTIONS: Question[] = [
  */
 /** Ngân hàng câu hỏi của mọi môn */
 // MOCK_POOL: câu sinh tự động cho Đề mô phỏng cuối kì I (mã mp-…), không vào luyện chủ đề / đề ngẫu nhiên
-export const QUESTIONS: Question[] = [...TOAN_QUESTIONS, ...MOCK_POOL, ...TV_QUESTIONS, ...KH_QUESTIONS, ...CN_QUESTIONS, ...LS_QUESTIONS];
+export const QUESTIONS: Question[] = [...TOAN_QUESTIONS, ...MOCK_POOL, ...TV_QUESTIONS, ...KH_QUESTIONS, ...CN_QUESTIONS, ...LS_QUESTIONS, ...TH_QUESTIONS];
 
 export const MISTAKE_TAGS: Record<string, Record<string, MistakeId>> = {
   tt130: { '0': 'dau-phay', '1': 'dau-phay', '3': 'dau-phay' }, // dời dấu phẩy sai chiều / sai số chữ số
@@ -2068,4 +2069,4 @@ const TOAN_EXAMS: Exam[] = [
 ];
 
 /** Đề của mọi môn – lọc theo môn bằng examSubject(exam) */
-export const EXAMS: Exam[] = [...TOAN_EXAMS, ...TV_EXAMS, ...KH_EXAMS, ...CN_EXAMS, ...LS_EXAMS];
+export const EXAMS: Exam[] = [...TOAN_EXAMS, ...TV_EXAMS, ...KH_EXAMS, ...CN_EXAMS, ...LS_EXAMS, ...TH_EXAMS];

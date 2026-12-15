@@ -2,6 +2,7 @@ import { ChevronDown } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FIGURES } from '../figures';
 import VnMap from './VnMap';
+import PcScreen from './PcScreen';
 import { TOPICS } from '../mockData';
 import { OPTION_LETTERS, SEP, correctAnswerText, isCorrect, questionPoints, seededShuffle, splitValue, userAnswerText } from '../lib/grading';
 import { PASSAGES } from '../tiengViet';
@@ -239,7 +240,8 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
   const figure = q.figure ? FIGURES[q.figure] : undefined;
   /** Hình đặt bên phải đề bài (câu có bài đọc thì bài đọc đã chiếm cột bên) */
   const mapLayer = q.type === 'mc' ? q.map : undefined;
-  const sideFigure = Boolean((figure || mapLayer) && !q.passage);
+  const pcScreen = q.type === 'mc' ? q.screen : undefined;
+  const sideFigure = Boolean((figure || mapLayer || pcScreen) && !q.passage);
 
   useEffect(() => {
     if (autoFocus && q.type === 'input' && !locked) inputRef.current?.focus();
@@ -283,6 +285,15 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
                   quiz={{ options: q.options, value, answer: q.answer, showFeedback, locked, onPick: (i) => onChange?.(String(i)) }}
                 />
               </div>
+            )}
+
+            {/* Câu màn hình máy tính (Tin học): bấm vào nút = chọn phương án cùng tên */}
+            {q.type === 'mc' && pcScreen && (
+              <PcScreen
+                screen={pcScreen}
+                quiz={{ options: q.options, value, answer: q.answer, showFeedback, locked, onPick: (i) => onChange?.(String(i)) }}
+                className="mx-auto mt-4 w-full max-w-sm md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:self-start"
+              />
             )}
 
             <div className="md:col-start-1">
@@ -337,7 +348,7 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
                   </div>
                   {!locked && (
                     <p className="mt-2 text-sm text-slate-400">
-                      {q.topicId.startsWith('tv-') || q.topicId.startsWith('kh-') ?'✍️ Gõ đúng dấu thanh, ví dụ: chăm chỉ.' : '✍️ Số thập phân dùng dấu phẩy, ví dụ 0,75. Phân số viết dạng 3/4.'}
+                      {topic?.subject && topic.subject !== 'toan' ?'✍️ Gõ đúng dấu thanh, ví dụ: chăm chỉ.' : '✍️ Số thập phân dùng dấu phẩy, ví dụ 0,75. Phân số viết dạng 3/4.'}
                     </p>
                   )}
                 </div>

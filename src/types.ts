@@ -1,4 +1,5 @@
 import type { MapLayer } from './ls/map';
+import type { PcScreenId } from './th/screens';
 
 export type TopicId =
   | 'doc-viet-stp'
@@ -47,10 +48,16 @@ export type TopicId =
   | 'ls-dat-nuoc'
   | 'ls-quoc-gia'
   | 'ls-dung-nuoc'
-  | 'ls-ban-do';
+  | 'ls-ban-do'
+  // ===== Tin học =====
+  | 'th-may-tinh'
+  | 'th-tim-kiem'
+  | 'th-thu-muc'
+  | 'th-ban-quyen'
+  | 'th-soan-thao';
 
 /** Môn học: mỗi chủ đề thuộc một môn (không ghi = Toán) */
-export type Subject = 'toan' | 'tv' | 'kh' | 'cn' | 'ls';
+export type Subject = 'toan' | 'tv' | 'kh' | 'cn' | 'ls' | 'th';
 
 export interface Topic {
   id: TopicId;
@@ -108,6 +115,8 @@ export interface MCQuestion extends BaseQuestion {
   answer: number;
   /** Câu bản đồ (Lịch sử và Địa lí): phương án = tên vùng, bé bấm vào vùng trên bản đồ */
   map?: MapLayer;
+  /** Câu màn hình máy tính (Tin học): phương án = tên nút, bé bấm vào nút trên màn hình giả */
+  screen?: PcScreenId;
 }
 
 export interface InputQuestion extends BaseQuestion {

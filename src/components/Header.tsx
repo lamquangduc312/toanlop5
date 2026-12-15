@@ -18,7 +18,7 @@ interface Props {
 }
 
 const TABS: { id: Tab; label: string; short: string; emoji: string; active: string; only?: Subject[] }[] = [
-  { id: 'learn', label: 'Học thuộc đề cương', short: 'Học thuộc', emoji: '🧠', active: 'bg-teal-500 border-teal-700 text-white', only: ['kh', 'cn', 'ls'] },
+  { id: 'learn', label: 'Học thuộc đề cương', short: 'Học thuộc', emoji: '🧠', active: 'bg-teal-500 border-teal-700 text-white', only: ['kh', 'cn', 'ls', 'th'] },
   { id: 'write', label: 'Viết đoạn văn – dàn ý, mẫu câu, bài mẫu', short: 'Viết văn', emoji: '✍️', active: 'bg-orange-500 border-orange-700 text-white', only: ['tv'] },
   { id: 'exams', label: 'Làm cả đề có giờ', short: 'Làm đề', emoji: '⏱️', active: 'bg-indigo-500 border-indigo-700 text-white' },
   { id: 'topics', label: 'Học theo chủ đề', short: 'Chủ đề', emoji: '📚', active: 'bg-pink-500 border-pink-700 text-white' },
@@ -73,7 +73,7 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
           <div className={`min-w-0 leading-tight sm:hidden lg:block ${c ? 'max-sm:hidden' : ''}`}>
             <p className="whitespace-nowrap font-display text-lg font-extrabold leading-none text-slate-800 sm:text-xl xl:text-2xl">
               {subject === 'toan' ? 'Chuyên Toán' : SUBJECTS[subject].name}{' '}
-              <span className={subject === 'toan' ? 'text-pink-500' : subject === 'tv' ? 'text-sky-500' : subject === 'cn' ? 'text-orange-500' : subject === 'ls' ? 'text-violet-500' : 'text-emerald-500'}>lớp 5</span>
+              <span className={subject === 'toan' ? 'text-pink-500' : subject === 'tv' ? 'text-sky-500' : subject === 'cn' ? 'text-orange-500' : subject === 'ls' ? 'text-violet-500' : subject === 'th' ? 'text-indigo-500' : 'text-emerald-500'}>lớp 5</span>
             </p>
             <p className="mt-1 truncate text-xs text-slate-500">
               {child ? `Đang học: ${child.nickname} · Lớp ${child.className}` : 'Học ngay – không cần đăng nhập'}
@@ -119,7 +119,7 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
 
         {showNav && (
           <div
-            className={`flex items-center gap-1.5 rounded-2xl bg-slate-100 sm:order-2 sm:w-auto sm:min-w-0 sm:flex-1 sm:basis-0 sm:overflow-x-auto sm:p-1 min-[1150px]:flex-none min-[1150px]:basis-auto ${c ? 'order-2 min-w-0 flex-1 p-0.5' : 'order-3 w-full p-1'}`}
+            className={`flex items-center gap-1.5 rounded-2xl bg-slate-100 sm:order-2 sm:w-auto sm:min-w-0 sm:flex-1 sm:basis-0 sm:overflow-x-auto sm:p-1 min-[1440px]:flex-none min-[1440px]:basis-auto ${c ? 'order-2 min-w-0 flex-1 p-0.5' : 'order-3 w-full p-1'}`}
             role="tablist"
             aria-label="Chọn môn học"
           >
@@ -129,14 +129,14 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
                 role="tab"
                 aria-selected={subject === s.id}
                 onClick={() => onSubject(s.id)}
-                className={`flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-b-4 font-display font-bold transition sm:flex-none sm:gap-1.5 sm:px-2 sm:py-1.5 sm:text-sm min-[1150px]:px-3 min-[1150px]:text-base ${
+                className={`flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-b-4 font-display font-bold transition sm:flex-none sm:gap-1.5 sm:px-2 sm:py-1.5 sm:text-sm min-[1440px]:px-3 min-[1440px]:text-base ${
                   c ? 'px-2 py-1 text-sm' : 'px-1.5 py-1.5 text-[15px]'
                 } ${subject === s.id ? s.active : 'border-transparent text-slate-500 hover:bg-white'}`}
               >
                 <span aria-hidden>{s.emoji}</span>
-                {/* < 1150 px (điện thoại, iPad dọc, iPad ngang nhỏ): "TV", "KH", "CN", "LS" thay cho tên đầy đủ – giữ logo, môn, sao, loa trên MỘT hàng */}
-                <span className="min-[1150px]:hidden">{s.id === 'tv' ? 'TV' : s.id === 'kh' ? 'KH' : s.id === 'cn' ? 'CN' : s.id === 'ls' ? 'LS' : s.name}</span>
-                <span className="hidden min-[1150px]:inline">{s.name}</span>
+                {/* < 1440 px (điện thoại, iPad dọc + ngang): "TV", "KH", "CN", "LS", "TH" thay cho tên đầy đủ – giữ logo, môn, sao, loa trên MỘT hàng */}
+                <span className="min-[1440px]:hidden">{s.id === 'tv' ? 'TV' : s.id === 'kh' ? 'KH' : s.id === 'cn' ? 'CN' : s.id === 'ls' ? 'LS' : s.id === 'th' ? 'TH' : s.name}</span>
+                <span className="hidden min-[1440px]:inline">{s.name}</span>
               </button>
             ))}
           </div>

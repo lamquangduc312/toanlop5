@@ -1,10 +1,12 @@
 import { Eye, EyeOff } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { CLOZE_IDS, cardsOf, lineParts, type MemoCard } from '../kh/deCuong';
-import { buildDueSession, buildMemoSession, cardLevels, type CardLevel } from '../lib/memo';
+import { buildDueSession, buildMemoSession, cardLevels, focusScope, type CardLevel } from '../lib/memo';
 import { buildTopicSession } from '../lib/session';
 import { LS_MAP_COUNT } from '../lichSuDiaLy';
 import { MapExplorer } from './VnMap';
+import PcScreen from './PcScreen';
+import WordPractice from './WordPractice';
 import { topicsOf } from '../mockData';
 import type { Attempt, QuizSession, Subject } from '../types';
 import { TONES, type Tone } from './ScoreLevel';
@@ -32,7 +34,23 @@ function CardView({ card, level, cover, onStart }: { card: MemoCard; level: Card
       <div className="flex items-start gap-2">
         <span className={`chip shrink-0 border-b-2 text-white ${tone.badge}`}>{card.label}</span>
         <p className="font-display text-lg font-bold leading-snug text-slate-800">{card.q}</p>
+        {card.focus && <span className="chip ml-auto shrink-0 bg-yellow-300 text-yellow-900">⭐ Cô dặn</span>}
       </div>
+
+      {/* Hình minh hoạ: màn hình giả (khi che đáp án thì bỏ số thứ tự) hoặc dãy biểu tượng */}
+      {card.screen && <PcScreen screen={card.screen.id} marks={hidden ? undefined : card.screen.marks} className="mt-3" />}
+      {card.icons && !hidden && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {card.icons.map(([icon, text], i) => (
+            <span key={i} className="flex min-w-[4.5rem] flex-col items-center rounded-2xl border-2 border-white bg-white/80 px-2 py-1.5 text-center">
+              <span className="text-3xl leading-tight" aria-hidden>
+                {icon}
+              </span>
+              {text && <span className="text-xs font-bold text-slate-600">{text}</span>}
+            </span>
+          ))}
+        </div>
+      )}
 
       {hidden ? (
         <button
@@ -91,6 +109,7 @@ export default function MemorizeStudio({ subject, attempts, onStart }: Props) {
   const levels = useMemo(() => cardLevels(attempts), [attempts]);
   const count = (lv: CardLevel) => CARDS.filter((c) => levels[c.id] === lv).length;
   const due = count('weak');
+  const focusCards = CARDS.filter((c) => c.focus);
 
   return (
     <div className="space-y-6">
@@ -107,6 +126,11 @@ export default function MemorizeStudio({ subject, attempts, onStart }: Props) {
           ))}
         </div>
         <div className="flex w-full flex-wrap gap-2 sm:ml-auto sm:w-auto">
+          {focusCards.length > 0 && (
+            <button onClick={() => onStart(buildMemoSession(focusScope(subject), 'k'))} className="btn flex-1 border-yellow-500 bg-yellow-300 text-yellow-950 hover:bg-yellow-200 sm:flex-none">
+              ⭐ Cô dặn · {focusCards.filter((c) => levels[c.id] === 'good').length}/{focusCards.length}
+            </button>
+          )}
           {due > 0 && (
             <button onClick={() => onStart(buildDueSession(levels, subject))} className="btn btn-orange flex-1 sm:flex-none">
               🔁 Ôn {due} thẻ chưa thuộc
@@ -118,10 +142,13 @@ export default function MemorizeStudio({ subject, attempts, onStart }: Props) {
         </div>
       </div>
 
+      {subject === 'th' && <WordPractice />}
+
       {subject === 'ls' && <MapExplorer count={LS_MAP_COUNT} onPractice={() => onStart(buildTopicSession('ls-ban-do', []))} />}
 
       {topicsOf(subject).map((t) => {
-        const cards = CARDS.filter((c) => c.topicId === t.id);
+        // Câu cô dặn (⭐) lên đầu chủ đề
+        const cards = CARDS.filter((c) => c.topicId === t.id).sort((a, b) => Number(!!b.focus) - Number(!!a.focus));
         if (!cards.length) return null; // chủ đề không có thẻ (vd 🗺️ Bản đồ) – luyện ở khung riêng
         const cloze = cards.reduce((n, c) => n + (CLOZE_IDS[c.id]?.length ?? 0), 0);
         return (

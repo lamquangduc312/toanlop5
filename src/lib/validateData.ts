@@ -11,6 +11,7 @@ import { isCorrect, questionPoints } from './grading';
 import { FORM_POINTS, isPoolQuestion, MOCK_BLUEPRINT, POOL_GROUPS } from '../mockPool';
 import { DAI_KIM_QUESTION_IDS } from './session';
 import { regionNames } from '../ls/map';
+import { SCREEN_ELEMENTS } from '../th/screens';
 
 /** Tiền tố mã câu hỏi theo chủ đề – mã câu mới nên theo đúng quy ước này */
 export const ID_PREFIX: Record<TopicId, string> = {
@@ -59,6 +60,12 @@ export const ID_PREFIX: Record<TopicId, string> = {
   'ls-quoc-gia': 'lsq',
   'ls-dung-nuoc': 'lsx',
   'ls-ban-do': 'lsb',
+  // Tin học
+  'th-may-tinh': 'thm',
+  'th-tim-kiem': 'thk',
+  'th-thu-muc': 'tht',
+  'th-ban-quyen': 'thb',
+  'th-soan-thao': 'ths',
 };
 
 export interface ValidationReport {
@@ -100,6 +107,10 @@ export function validateData(): ValidationReport {
       if (q.map) {
         const names = new Set(regionNames(q.map));
         q.options.filter((o) => !names.has(o)).forEach((o) => errors.push(`${where}: câu bản đồ – "${o}" không phải tên vùng của lớp bản đồ "${q.map}" (src/ls/map.ts).`));
+      }
+      if (q.screen) {
+        const names = new Set(SCREEN_ELEMENTS[q.screen] ?? []);
+        q.options.filter((o) => !names.has(o)).forEach((o) => errors.push(`${where}: câu màn hình – "${o}" không phải tên nút của màn hình "${q.screen}" (src/th/screens.ts).`));
       }
       if (q.options.length < 2) errors.push(`${where}: trắc nghiệm cần ít nhất 2 phương án.`);
       if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length)

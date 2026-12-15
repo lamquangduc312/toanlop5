@@ -13,6 +13,8 @@
 import type { InputQuestion, Question, SelfQuestion, Subject, TopicId } from '../types';
 import { CN_CARDS, CN_DE_CUONG_SOURCE } from '../cn/deCuong';
 import { LS_CARDS, LS_DE_CUONG_SOURCE } from '../ls/deCuong';
+import { TH_CARDS, TH_DE_CUONG_SOURCE } from '../th/deCuong';
+import type { PcScreenId } from '../th/screens';
 
 export interface MemoCard {
   id: string;
@@ -23,14 +25,22 @@ export interface MemoCard {
   lines: string[];
   /** Mẹo nhớ ngắn (chip) */
   tip?: string;
+  /** Câu cô giáo tô màu trong đề cương – nhãn ⭐ Cô dặn, xếp lên đầu chủ đề */
+  focus?: boolean;
+  /** Hình minh hoạ: màn hình máy tính giả (Tin học), `marks` = các nút cần nhớ theo thứ tự bấm */
+  screen?: { id: PcScreenId; marks?: string[] };
+  /** Hình minh hoạ: dãy biểu tượng [emoji, chữ ngắn] */
+  icons?: [string, string][];
 }
 
 export const DE_CUONG_SOURCE = 'Đề cương ôn tập CK1 Khoa học – Lớp 5A7';
 const CHU_DE: Partial<Record<TopicId, number>> = { 'kh-chat': 1, 'kh-nang-luong': 2, 'kh-sinh-san': 3 };
 /** Môn của thẻ: chủ đề cn-… là Công nghệ, ls-… là Lịch sử và Địa lí, còn lại Khoa học */
-export const cardSubject = (c: MemoCard): Subject => (c.topicId.startsWith('cn-') ? 'cn' : c.topicId.startsWith('ls-') ? 'ls' : 'kh');
+export const cardSubject = (c: MemoCard): Subject =>
+  c.topicId.startsWith('cn-') ? 'cn' : c.topicId.startsWith('ls-') ? 'ls' : c.topicId.startsWith('th-') ? 'th' : 'kh';
 const cardSource = (c: MemoCard) => {
   const s = cardSubject(c);
+  if (s === 'th') return `${TH_DE_CUONG_SOURCE} – ${c.label.toLowerCase()}`;
   if (s === 'cn') return `${CN_DE_CUONG_SOURCE} – ${c.label.toLowerCase()}`;
   // Thẻ Lịch sử và Địa lí: mã ls<chủ đề>-<câu>
   if (s === 'ls') return `${LS_DE_CUONG_SOURCE} – chủ đề ${c.id.slice(2, c.id.indexOf('-'))} ${c.label.toLowerCase()}`;
@@ -272,8 +282,8 @@ const KH_CARDS: MemoCard[] = [
   },
 ];
 
-/** Thẻ của mọi môn có tab Học thuộc (Khoa học + Công nghệ + Lịch sử và Địa lí) */
-export const CARDS: MemoCard[] = [...KH_CARDS, ...CN_CARDS, ...LS_CARDS];
+/** Thẻ của mọi môn có tab Học thuộc (Khoa học + Công nghệ + Lịch sử và Địa lí + Tin học) */
+export const CARDS: MemoCard[] = [...KH_CARDS, ...CN_CARDS, ...LS_CARDS, ...TH_CARDS];
 export const cardsOf = (subject: Subject) => CARDS.filter((c) => cardSubject(c) === subject);
 
 // ---------- Từ khoá & câu sinh tự động ----------
