@@ -386,6 +386,9 @@ export default function ExamList({ subject, stats, attempts, mocks, mockPriority
         </div>
       </div>
 
+      {/* Đề kiểm tra / phiếu ôn của trường: đầu tab, trên Đề mô phỏng (phụ huynh 15/12/2026) */}
+      {group('school', '🏫 Đề kiểm tra của trường', schoolExams, 1)}
+
       {subject === 'toan' && (
         <div className="space-y-3 rounded-3xl border-2 border-indigo-200 bg-indigo-50/60 p-3 sm:p-5">
           <button
@@ -449,9 +452,6 @@ export default function ExamList({ subject, stats, attempts, mocks, mockPriority
           <ExamGrid exams={daiKimExams} stats={stats} attempts={attempts} compact onStart={onStart} onFixExam={onFixExam} />
         </div>
       )}
-
-      {/* Đề kiểm tra / phiếu ôn của trường: ngay sau đề Đại Kim, trên đề ngẫu nhiên */}
-      {group('school', '🏫 Đề kiểm tra của trường', schoolExams, 1)}
 
       {randomSize > 0 && (
       <button
