@@ -1932,6 +1932,23 @@ const TOAN_QUESTIONS: Question[] = [
     'Nhớ cộng cả tiền bán sách và tiền được tặng!\nBán 4 cuốn sách, Huy nhận được tiền bán là: 2000 × 4 = 8000 (đồng).\nCứ bán 4 cuốn, tổng số tiền Huy kiếm được là: 8000 + 2000 = 10 000 (đồng).\nSố lần bán (mỗi lần 4 cuốn): 60 000 : 10 000 = 6 (lần).\nSố cuốn sách phải bán: 4 × 6 = 24 (cuốn sách).\n(Thử lại: 24 × 2000 + 6 × 2000 = 48 000 + 12 000 = 60 000 đồng.)', 'Bài 4 – Đề kiểm tra (Ngân làm sai)', 'cuốn sách', 1),
   LV_RV.input('lv124', 'Mỗi lần giao thành công 1 đơn hàng, chú Minh nhận được 5000 đồng. Cứ giao đủ 5 đơn hàng, chú được thưởng thêm 5000 đồng. Hỏi chú Minh phải giao bao nhiêu đơn hàng để kiếm được 90 000 đồng?', '15',
     'Giao 5 đơn hàng, chú Minh nhận được tiền công là: 5000 × 5 = 25 000 (đồng).\nCứ giao 5 đơn, tổng số tiền chú kiếm được là: 25 000 + 5000 = 30 000 (đồng).\nSố nhóm 5 đơn hàng: 90 000 : 30 000 = 3 (nhóm).\nSố đơn hàng phải giao: 5 × 3 = 15 (đơn hàng).', 'Luyện thêm – Toán công & thưởng', 'đơn hàng', 1),
+
+  // ===== Bài 3 đề kiểm tra (Ngân làm sai): số trừ đi là thừa số chung "ẩn" (26,5 = 2,65 × 10) =====
+  TT.input('tt147', 'Tính bằng cách thuận tiện nhất: 2,65 × 73,4 + 2,65 × 36,6 – 26,5', '265',
+    'Nhìn kĩ số trừ: 26,5 = 2,65 × 10 → cả ba số hạng đều có thừa số chung 2,65.\n= 2,65 × 73,4 + 2,65 × 36,6 – 2,65 × 10\n= 2,65 × (73,4 + 36,6 – 10)\n= 2,65 × 100\n= 265.\n(Sai thường gặp: viết 2,65 × 110 = 265 – nhân với 110 chứ không phải 100; đúng là 2,65 × 110 = 291,5.)', 'Bài 3 – Đề kiểm tra (Ngân làm sai)', undefined, 1),
+  TT.mc('tt148', 'Bước 1 – Trong biểu thức 2,65 × 73,4 + 2,65 × 36,6 – 26,5, số 26,5 viết thành tích có thừa số 2,65 là:',
+    ['2,65 × 10', '2,65 × 0,1', '2,65 × 100', '2,65 + 10'], 0,
+    '2,65 × 10 = 26,5 (dời dấu phẩy sang phải 1 chữ số).\n2,65 × 0,1 = 0,265; 2,65 × 100 = 265.', 'Bài 3 – Đề kiểm tra (Ngân làm sai)', 1),
+  TT.input('tt149', 'Tính: 2,65 × 110 = …', '291,5',
+    '2,65 × 110 = 2,65 × 100 + 2,65 × 10 = 265 + 26,5 = 291,5.\n(265 là 2,65 × 100 – nhân 110 khác nhân 100!)', 'Bài 3 – Đề kiểm tra (Ngân làm sai)', undefined, 1),
+  TT.input('tt150', 'Tính bằng cách thuận tiện nhất: 4,35 × 56,7 + 4,35 × 53,3 – 43,5', '435',
+    '43,5 = 4,35 × 10\n= 4,35 × (56,7 + 53,3 – 10) = 4,35 × 100 = 435.', 'Luyện thêm – Thừa số chung ẩn', undefined, 1),
+  TT.input('tt151', 'Tính bằng cách thuận tiện nhất: 3,46 × 67,5 + 3,46 × 33,5 – 3,46', '346',
+    '3,46 = 3,46 × 1\n= 3,46 × (67,5 + 33,5 – 1) = 3,46 × 100 = 346.', 'Luyện thêm – Thừa số chung ẩn', undefined, 1),
+  TT.input('tt152', 'Tính bằng cách thuận tiện nhất: 9,7 × 48 + 9,7 × 62 – 97', '970',
+    '97 = 9,7 × 10\n= 9,7 × (48 + 62 – 10) = 9,7 × 100 = 970.', 'Luyện thêm – Thừa số chung ẩn', undefined, 1),
+  TT.input('tt153', 'Tính bằng cách thuận tiện nhất: 6,8 × 125,4 – 6,8 × 15,4 – 68', '680',
+    '68 = 6,8 × 10\n= 6,8 × (125,4 – 15,4 – 10) = 6,8 × 100 = 680.', 'Luyện thêm – Thừa số chung ẩn', undefined, 1),
 ];
 
 /**
@@ -1980,7 +1997,9 @@ export const FOCUS_QUESTION_IDS = [
   // Phiếu ôn tập CK1 số 2: thứ tự phép tính / chia sai, diện tích hình tròn (r × r × 3,14), × 0,01 (lần 2 sai), cộng có nhớ
   'tt137', 'hh105', 'tt140', 'tt142',
   // Bài kiểm tra: hình thang gấp rưỡi & toán công + thưởng theo nhóm
-  'lv121', 'lv122', 'lv123', 'lv124'];
+  'lv121', 'lv122', 'lv123', 'lv124',
+  // Bài 3 đề kiểm tra: tính thuận tiện – số trừ là thừa số chung ẩn (26,5 = 2,65 × 10), 2,65 × 110 ≠ 265
+  'tt147', 'tt149', 'tt150', 'tt151', 'tt152', 'tt153'];
 
 export const QUESTION_MAP: Record<string, Question> = Object.fromEntries(QUESTIONS.map((q) => [q.id, q]));
 
@@ -2042,6 +2061,8 @@ const TOAN_EXAMS: Exam[] = [
     ['ps11', 'ps10', 'lt17', 'ps16', 'lv21', 'dt22', 'dt20', 'dt21', 'ss19', 'lv19', 'lv20']),
   exam('chuyen-de-tang-giam-day', 'Chuyên đề: Tăng – giảm đáy, chiều cao', 'Chuyên đề ôn tập (từ Bài 7)',
     ['lv34', 'lv35', 'lv36', 'lv32', 'lv33', 'lv37', 'lv38', 'lv42', 'lv39', 'lv40', 'lv41', 'lv43', 'lv44']),
+  exam('tinh-thuan-tien-thua-so-an', 'Tính thuận tiện nhất', 'Lớp 5A7',
+    ['tt147', 'tt148', 'tt149', 'tt150', 'tt151', 'tt152', 'tt153']),
   exam('hinh-thang-gap-ruoi', 'Hình thang gấp rưỡi', 'Lớp 5A7',
     ['lv121', 'lv122']),
   exam('toan-cong-thuong-nhom', 'Toán công & thưởng theo nhóm', 'Lớp 5A7',
