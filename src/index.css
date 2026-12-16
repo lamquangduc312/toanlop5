@@ -15,6 +15,13 @@
     scroll-padding-bottom: 1rem;
   }
 
+  /* Chế độ toàn màn hình làm bài (iPad): khóa cuộn nảy (overscroll) và ổn định chiều cao dvh chống giật khung hình */
+  html.quiz-fullscreen,
+  html.quiz-fullscreen body {
+    overscroll-behavior: none;
+    min-height: 100dvh;
+  }
+
   body {
     @apply font-sans text-slate-700 antialiased;
     /* Nền kem ấm với chấm bi nhẹ */

@@ -32,6 +32,7 @@ import {
 } from './lib/session';
 import { buildMockSession, isMockRef, mockExams, mockPriority } from './lib/mock';
 import { computeStars, DAILY_ROUND_GOAL } from './lib/stars';
+import { useQuizFullscreen } from './lib/fullscreen';
 import { computeStats } from './lib/stats';
 import { countGuestAttempts, importGuestAttempts, loadAttempts, saveAttempt, type DataSource, type Owner } from './lib/storage';
 import { loadSubject, saveSubject } from './subjects';
@@ -70,6 +71,7 @@ export default function App() {
   const [guestCount, setGuestCount] = useState(0);
   const [importing, setImporting] = useState(false);
   const [importHidden, setImportHidden] = useState(false);
+  const { fullscreen: quizFullscreen, toggle: toggleQuizFullscreen } = useQuizFullscreen(screen.kind === 'quiz');
 
   const owner: Owner | null = useMemo(
     () => (user && child ? { uid: user.uid, childId: child.id, nickname: child.nickname } : null),
@@ -242,17 +244,19 @@ export default function App() {
 
   return (
     <LearnerContext.Provider value={learner}>
-      <div className="min-h-screen">
-        <Header
-          tab={tab}
-          onTab={(t) => goHome(t)}
-          subject={subject}
-          onSubject={changeSubject}
-          showNav={screen.kind === 'home'}
-          dataSource={dataSource}
-        />
+      <div className={quizFullscreen ? 'min-h-[100dvh] overscroll-y-none' : 'min-h-screen'}>
+        {!quizFullscreen && (
+          <Header
+            tab={tab}
+            onTab={(t) => goHome(t)}
+            subject={subject}
+            onSubject={changeSubject}
+            showNav={screen.kind === 'home'}
+            dataSource={dataSource}
+          />
+        )}
 
-        <main className="mx-auto w-full max-w-[1800px] px-4 py-6 sm:px-6 lg:px-8">
+        <main className={`mx-auto w-full ${quizFullscreen ? 'max-w-none px-3 py-3 sm:px-6 sm:py-4' : 'max-w-[1800px] px-4 py-6 sm:px-6 lg:px-8'}`}>
           {screen.kind === 'home' && owner && guestCount > 0 && !importHidden && (
             <div className="card mb-6 flex flex-wrap items-center gap-3 border-2 border-amber-200 bg-amber-50 p-4">
               <span className="text-3xl" aria-hidden>
@@ -317,6 +321,8 @@ export default function App() {
               <ExamRunner
                 key={screen.runId}
                 session={screen.session}
+                fullscreen={quizFullscreen}
+                onToggleFullscreen={toggleQuizFullscreen}
                 onFinish={(a) => handleFinish(screen.session, a)}
                 onExit={() => goHome('exams')}
               />
@@ -324,6 +330,8 @@ export default function App() {
               <TopicPractice
                 key={screen.runId}
                 session={screen.session}
+                fullscreen={quizFullscreen}
+                onToggleFullscreen={toggleQuizFullscreen}
                 onFinish={(a) => handleFinish(screen.session, a)}
                 onExit={() => goHome()}
               />

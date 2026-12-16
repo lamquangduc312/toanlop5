@@ -7,6 +7,7 @@ import { playCorrect, playStart, playStreak, playWrong } from '../lib/sound';
 import type { Attempt, QuizSession } from '../types';
 import { hasHint } from '../lib/hints';
 import FormulaBook from './FormulaBook';
+import FullscreenButton from './FullscreenButton';
 import HintPanel from './HintPanel';
 import { useNudge } from './Nudge';
 import { optionKey, typingTarget } from './keys';
@@ -15,12 +16,14 @@ import QuestionCard from './QuestionCard';
 
 interface Props {
   session: QuizSession;
+  fullscreen?: boolean;
+  onToggleFullscreen?: () => void;
   onFinish: (attempt: Attempt) => void;
   onExit: () => void;
 }
 
 /** Chế độ luyện chủ đề / ôn câu sai: làm từng câu, chấm ngay, xem hướng dẫn giải rồi sang câu tiếp */
-export default function TopicPractice({ session, onFinish, onExit }: Props) {
+export default function TopicPractice({ session, fullscreen = false, onToggleFullscreen, onFinish, onExit }: Props) {
   const startedAt = useRef(Date.now());
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -104,7 +107,16 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
       setShowHint(false);
       return;
     }
+    if (e.key === 'Escape' && fullscreen && onToggleFullscreen) {
+      onToggleFullscreen();
+      return;
+    }
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || typingTarget(e.target)) return;
+    if (e.key.toLowerCase() === 'f' && onToggleFullscreen) {
+      e.preventDefault();
+      onToggleFullscreen();
+      return;
+    }
     if (e.key.toLowerCase() === 'g' && hasHint(q)) {
       e.preventDefault();
       setShowHint((v) => !v);
@@ -131,7 +143,7 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
   const wide = session.questions.some((x) => x.passage);
 
   return (
-    <section className={`mx-auto space-y-4 ${wide ? 'max-w-4xl xl:max-w-6xl' : 'max-w-3xl xl:max-w-4xl'}`}>
+    <section className={`mx-auto space-y-4 transition-[max-width] duration-200 ${fullscreen ? 'max-w-6xl xl:max-w-7xl' : wide ? 'max-w-4xl xl:max-w-6xl' : 'max-w-3xl xl:max-w-4xl'}`}>
       {nudge.node}
       {/* Thanh trên cùng, dính dưới đầu trang: tiến độ + nút Kiểm tra / Câu tiếp luôn ở trên, không phải kéo xuống */}
       <div className="card sticky top-[var(--header-h)] z-10 flex items-center gap-3 p-3">
@@ -168,6 +180,7 @@ export default function TopicPractice({ session, onFinish, onExit }: Props) {
             📐 <span className="hidden md:inline">Công thức</span>
           </button>
         )}
+        {onToggleFullscreen && <FullscreenButton fullscreen={fullscreen} onToggle={onToggleFullscreen} />}
         {!isChecked ? (
           <button onClick={check} disabled={!isAnswered(q, value)} className="btn btn-pink shrink-0 px-4 py-3 text-xl sm:px-6">
             <CheckCheck className="h-6 w-6" /> Kiểm tra

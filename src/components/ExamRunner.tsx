@@ -8,18 +8,21 @@ import { SUBJECTS } from '../subjects';
 import { useNudge } from './Nudge';
 import { optionKey, typingTarget } from './keys';
 import type { Attempt, QuizSession } from '../types';
+import FullscreenButton from './FullscreenButton';
 import HintPanel from './HintPanel';
 import QuestionCard from './QuestionCard';
 import Timer from './Timer';
 
 interface Props {
   session: QuizSession;
+  fullscreen?: boolean;
+  onToggleFullscreen?: () => void;
   onFinish: (attempt: Attempt) => void;
   onExit: () => void;
 }
 
 /** Chế độ làm cả đề: đếm ngược, làm tự do theo thứ tự bất kì, chỉ chấm khi nộp bài / hết giờ */
-export default function ExamRunner({ session, onFinish, onExit }: Props) {
+export default function ExamRunner({ session, fullscreen = false, onToggleFullscreen, onFinish, onExit }: Props) {
   const totalSec = session.timeLimitSec ?? 40 * 60;
   const startedAt = useRef(Date.now());
   const deadline = useRef(startedAt.current + totalSec * 1000);
@@ -140,8 +143,15 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
       setShowHint(false);
       return;
     }
+    if (e.key === 'Escape' && fullscreen && onToggleFullscreen && !confirm) {
+      onToggleFullscreen();
+      return;
+    }
     if (confirm || e.repeat || e.ctrlKey || e.metaKey || e.altKey || typingTarget(e.target)) return;
-    if (e.key.toLowerCase() === 'g' && hintOn) {
+    if (e.key.toLowerCase() === 'f' && onToggleFullscreen) {
+      e.preventDefault();
+      onToggleFullscreen();
+    } else if (e.key.toLowerCase() === 'g' && hintOn) {
       e.preventDefault();
       setShowHint((v) => !v);
     } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
@@ -162,7 +172,7 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
   }, []);
 
   return (
-    <section className={`mx-auto space-y-4 ${wide ? 'max-w-5xl xl:max-w-6xl' : 'max-w-4xl xl:max-w-5xl'}`}>
+    <section className={`mx-auto space-y-4 transition-[max-width] duration-200 ${fullscreen ? 'max-w-6xl xl:max-w-7xl' : wide ? 'max-w-5xl xl:max-w-6xl' : 'max-w-4xl xl:max-w-5xl'}`}>
       {nudge.node}
       {/* Thanh trên cùng, dính dưới đầu trang: giờ + chuyển câu + nộp bài luôn ở trên, không phải kéo xuống */}
       <div className="card sticky top-[var(--header-h)] z-10 flex flex-wrap items-center gap-2 p-3 sm:gap-3">
@@ -180,6 +190,7 @@ export default function ExamRunner({ session, onFinish, onExit }: Props) {
             💡 <span className="hidden md:inline">Gợi ý</span>
           </button>
         )}
+        {onToggleFullscreen && <FullscreenButton fullscreen={fullscreen} onToggle={onToggleFullscreen} />}
         <Timer remainingSec={remaining} totalSec={totalSec} />
         <div className="order-last flex w-full items-center gap-2 sm:order-none sm:w-auto">
           <button onClick={() => go(index - 1)} disabled={index === 0} className="btn btn-white px-3" title="Câu trước (←)" aria-label="Câu trước">
