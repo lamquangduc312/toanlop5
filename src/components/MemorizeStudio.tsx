@@ -142,8 +142,6 @@ export default function MemorizeStudio({ subject, attempts, onStart }: Props) {
         </div>
       </div>
 
-      {subject === 'th' && <WordPractice />}
-
       {subject === 'ls' && <MapExplorer count={LS_MAP_COUNT} onPractice={() => onStart(buildTopicSession('ls-ban-do', []))} />}
 
       {topicsOf(subject).map((t) => {
@@ -177,6 +175,9 @@ export default function MemorizeStudio({ subject, attempts, onStart }: Props) {
           </section>
         );
       })}
+
+      {/* Thực hành Word ở cuối tab (phụ huynh 16/12/2026) */}
+      {subject === 'th' && <WordPractice />}
     </div>
   );
 }
