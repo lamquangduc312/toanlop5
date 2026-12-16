@@ -16,6 +16,7 @@ import { DE_14_17 } from './tv/de14-17';
 import { VIET } from './tv/viet';
 import { WRITING_QUESTIONS } from './tv/doanVan';
 import type { Passage, TvSet } from './tv/bank';
+import { TA_PASSAGES } from './tiengAnh';
 
 export const TV_EXAM_MIN = 30;
 
@@ -162,7 +163,7 @@ const SETS: TvSet[] = [DE_1_5, DE_6_9, DE_10_13, DE_14_17, VIET, { passages: {},
 export type { Passage };
 
 /** Bài đọc, theo mã */
-export const PASSAGES: Record<string, Passage> = Object.assign({}, ...SETS.map((s) => s.passages));
+export const PASSAGES: Record<string, Passage> = Object.assign({}, ...SETS.map((s) => s.passages), TA_PASSAGES);
 
 export const TV_QUESTIONS: Question[] = SETS.flatMap((s) => s.questions);
 

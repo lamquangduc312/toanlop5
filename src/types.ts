@@ -54,10 +54,20 @@ export type TopicId =
   | 'th-tim-kiem'
   | 'th-thu-muc'
   | 'th-ban-quyen'
-  | 'th-soan-thao';
+  | 'th-soan-thao'
+  // ===== Tiếng Anh =====
+  | 'ta-tu-vung'
+  | 'ta-mau-cau'
+  | 'ta-dong-tu'
+  | 'ta-trong-am'
+  | 'ta-sap-xep'
+  | 'ta-sua-loi'
+  | 'ta-doc-hieu'
+  | 'ta-nghe'
+  | 'ta-noi';
 
 /** Môn học: mỗi chủ đề thuộc một môn (không ghi = Toán) */
-export type Subject = 'toan' | 'tv' | 'kh' | 'cn' | 'ls' | 'th';
+export type Subject = 'toan' | 'tv' | 'kh' | 'cn' | 'ls' | 'th' | 'ta';
 
 export interface Topic {
   id: TopicId;
@@ -103,6 +113,8 @@ interface BaseQuestion {
   mistakes?: Record<string, MistakeId>;
   /** Mã bài đọc (PASSAGES) – hiện trong khung thu gọn được phía trên đề bài */
   passage?: string;
+  /** Câu nghe (Tiếng Anh): đoạn tiếng Anh máy đọc khi bé bấm 🔊 – không hiện chữ tới khi chấm */
+  audio?: string;
 }
 
 /** Các loại lỗi hay gặp */

@@ -87,7 +87,8 @@ export function correctAnswerText(q: Question): string {
     case 'input':
       return q.unit ? `${q.answers[0]} ${q.unit}` : q.answers[0];
     case 'order':
-      return q.items.join(' → ');
+      // Tiếng Anh: thẻ là từ của một câu → nối bằng dấu cách
+      return q.items.join(q.topicId.startsWith('ta-') ? ' ' : ' → ');
     case 'match':
       return q.pairs.map(([l, r]) => `${l} – ${r}`).join('; ');
     case 'self':
@@ -106,7 +107,7 @@ export function userAnswerText(q: Question, value: string | undefined): string {
     case 'input':
       return q.unit ? `${v} ${q.unit}` : v;
     case 'order':
-      return splitValue(v).join(' → ');
+      return splitValue(v).join(q.topicId.startsWith('ta-') ? ' ' : ' → ');
     case 'match':
       return splitValue(v)
         .map((r, i) => `${q.pairs[i][0]} – ${r}`)

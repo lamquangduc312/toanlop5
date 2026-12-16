@@ -66,6 +66,16 @@ export const ID_PREFIX: Record<TopicId, string> = {
   'th-thu-muc': 'tht',
   'th-ban-quyen': 'thb',
   'th-soan-thao': 'ths',
+  // Tiếng Anh
+  'ta-tu-vung': 'tav',
+  'ta-mau-cau': 'tam',
+  'ta-dong-tu': 'tad',
+  'ta-trong-am': 'tat',
+  'ta-sap-xep': 'tas',
+  'ta-sua-loi': 'tal',
+  'ta-doc-hieu': 'tah',
+  'ta-nghe': 'tag',
+  'ta-noi': 'tak',
 };
 
 export interface ValidationReport {

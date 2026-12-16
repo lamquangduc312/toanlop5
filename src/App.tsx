@@ -40,9 +40,9 @@ import type { Attempt, QuizSession, SaveState, Subject, TopicId } from './types'
 import { EXAMS, TOPICS } from './mockData';
 
 /** Tab mở đầu tiên của mỗi môn */
-const HOME_TAB: Record<Subject, Tab> = { toan: 'exams', tv: 'write', kh: 'learn', cn: 'learn', ls: 'learn', th: 'learn' };
+const HOME_TAB: Record<Subject, Tab> = { toan: 'exams', tv: 'write', kh: 'learn', cn: 'learn', ls: 'learn', th: 'learn', ta: 'learn' };
 /** Tab chỉ có ở một môn */
-const ONLY_TAB: Partial<Record<Tab, Subject[]>> = { write: ['tv'], formulas: ['toan'], learn: ['kh', 'cn', 'ls', 'th'] };
+const ONLY_TAB: Partial<Record<Tab, Subject[]>> = { write: ['tv'], formulas: ['toan'], learn: ['kh', 'cn', 'ls', 'th', 'ta'] };
 
 type Screen =
   | { kind: 'home' }
@@ -314,7 +314,7 @@ export default function App() {
           )}
           {screen.kind === 'home' && tab === 'rank' && <Leaderboard />}
           {screen.kind === 'home' && tab === 'write' && subject === 'tv' && <WritingStudio attempts={attempts} onStart={start} />}
-          {screen.kind === 'home' && tab === 'learn' && (subject === 'kh' || subject === 'cn' || subject === 'ls' || subject === 'th') && <MemorizeStudio key={subject} subject={subject} attempts={attempts} onStart={start} />}
+          {screen.kind === 'home' && tab === 'learn' && (subject === 'kh' || subject === 'cn' || subject === 'ls' || subject === 'th' || subject === 'ta') && <MemorizeStudio key={subject} subject={subject} attempts={attempts} onStart={start} />}
 
           {screen.kind === 'quiz' &&
             (screen.session.mode === 'exam' ? (

@@ -1,6 +1,8 @@
 import { Eye, EyeOff } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { CLOZE_IDS, cardsOf, lineParts, type MemoCard } from '../kh/deCuong';
+import { CLOZE_IDS, cardsOf, lineParts, plainLine, type MemoCard } from '../kh/deCuong';
+import SpeakButton from './SpeakButton';
+import { speakable } from '../lib/speech';
 import { buildDueSession, buildMemoSession, cardLevels, focusScope, type CardLevel } from '../lib/memo';
 import { buildTopicSession } from '../lib/session';
 import { LS_MAP_COUNT } from '../lichSuDiaLy';
@@ -34,6 +36,7 @@ function CardView({ card, level, cover, onStart }: { card: MemoCard; level: Card
       <div className="flex items-start gap-2">
         <span className={`chip shrink-0 border-b-2 text-white ${tone.badge}`}>{card.label}</span>
         <p className="font-display text-lg font-bold leading-snug text-slate-800">{card.q}</p>
+        {card.sayQ && <SpeakButton text={card.q} className="-my-1" />}
         {card.focus && <span className="chip ml-auto shrink-0 bg-yellow-300 text-yellow-900">⭐ Cô dặn</span>}
       </div>
 
@@ -62,9 +65,11 @@ function CardView({ card, level, cover, onStart }: { card: MemoCard; level: Card
       ) : (
         <ul className="mt-3 space-y-1.5 text-[16px] leading-relaxed text-slate-700">
           {card.lines.map((line) => (
-            <li key={line} className="flex gap-2">
+            <li key={line} className={`flex gap-2 ${card.say ? 'items-center' : ''}`}>
+              {/* Tiếng Anh: 🔊 đọc từ (thẻ từ vựng) hoặc cả câu */}
+              {card.say && <SpeakButton text={card.say === 'keys' ? lineParts(line).filter((p) => p.key).map((p) => p.text).join(', ') : speakable(plainLine(line))} />}
               {/* Dòng đã có biểu tượng đầu (✅ ❌ 🛡️ 💡) thì không thêm chấm */}
-              {/^[\p{L}\d(]/u.test(line.replace(/^\[/, '')) && (
+              {!card.say && /^[\p{L}\d(]/u.test(line.replace(/^\[/, '')) && (
                 <span className="text-slate-400" aria-hidden>
                   •
                 </span>

@@ -18,7 +18,7 @@ interface Props {
 }
 
 const TABS: { id: Tab; label: string; short: string; emoji: string; active: string; only?: Subject[] }[] = [
-  { id: 'learn', label: 'Học thuộc đề cương', short: 'Học thuộc', emoji: '🧠', active: 'bg-teal-500 border-teal-700 text-white', only: ['kh', 'cn', 'ls', 'th'] },
+  { id: 'learn', label: 'Học thuộc đề cương', short: 'Học thuộc', emoji: '🧠', active: 'bg-teal-500 border-teal-700 text-white', only: ['kh', 'cn', 'ls', 'th', 'ta'] },
   { id: 'write', label: 'Viết đoạn văn – dàn ý, mẫu câu, bài mẫu', short: 'Viết văn', emoji: '✍️', active: 'bg-orange-500 border-orange-700 text-white', only: ['tv'] },
   { id: 'exams', label: 'Làm cả đề có giờ', short: 'Làm đề', emoji: '⏱️', active: 'bg-indigo-500 border-indigo-700 text-white' },
   { id: 'topics', label: 'Học theo chủ đề', short: 'Chủ đề', emoji: '📚', active: 'bg-pink-500 border-pink-700 text-white' },
@@ -73,7 +73,7 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
           <div className={`min-w-0 leading-tight sm:hidden lg:block ${c ? 'max-sm:hidden' : ''}`}>
             <p className="whitespace-nowrap font-display text-lg font-extrabold leading-none text-slate-800 sm:text-xl xl:text-2xl">
               {subject === 'toan' ? 'Chuyên Toán' : SUBJECTS[subject].name}{' '}
-              <span className={subject === 'toan' ? 'text-pink-500' : subject === 'tv' ? 'text-sky-500' : subject === 'cn' ? 'text-orange-500' : subject === 'ls' ? 'text-violet-500' : subject === 'th' ? 'text-indigo-500' : 'text-emerald-500'}>lớp 5</span>
+              <span className={subject === 'toan' ? 'text-pink-500' : subject === 'tv' ? 'text-sky-500' : subject === 'cn' ? 'text-orange-500' : subject === 'ls' ? 'text-violet-500' : subject === 'th' ? 'text-indigo-500' : subject === 'ta' ? 'text-red-500' : 'text-emerald-500'}>lớp 5</span>
             </p>
             <p className="mt-1 truncate text-xs text-slate-500">
               {child ? `Đang học: ${child.nickname} · Lớp ${child.className}` : 'Học ngay – không cần đăng nhập'}
@@ -135,7 +135,7 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
               >
                 <span aria-hidden>{s.emoji}</span>
                 {/* < 1440 px (điện thoại, iPad dọc + ngang): "TV", "KH", "CN", "LS", "TH" thay cho tên đầy đủ – giữ logo, môn, sao, loa trên MỘT hàng */}
-                <span className="min-[1440px]:hidden">{s.id === 'tv' ? 'TV' : s.id === 'kh' ? 'KH' : s.id === 'cn' ? 'CN' : s.id === 'ls' ? 'LS' : s.id === 'th' ? 'TH' : s.name}</span>
+                <span className="min-[1440px]:hidden">{s.id === 'tv' ? 'TV' : s.id === 'kh' ? 'KH' : s.id === 'cn' ? 'CN' : s.id === 'ls' ? 'LS' : s.id === 'th' ? 'TH' : s.id === 'ta' ? 'TA' : s.name}</span>
                 <span className="hidden min-[1440px]:inline">{s.name}</span>
               </button>
             ))}

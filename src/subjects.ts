@@ -70,16 +70,25 @@ export const SUBJECTS: Record<Subject, SubjectInfo> = {
     submitHint: 'Em đã dò lại các bước và tên nút lệnh chưa?',
     active: 'border-indigo-700 bg-indigo-500 text-white',
   },
+  ta: {
+    id: 'ta',
+    name: 'Tiếng Anh',
+    emoji: '🔤',
+    examMin: 35,
+    examTips: ['🎧 Bấm 🔊 nghe lại được', '✏️ He / She + V-s · like + V-ing', '⏪ yesterday, last … → V-ed, was / were'],
+    submitHint: 'Em đã dò lại chính tả và đuôi -s, -ing, -ed chưa?',
+    active: 'border-red-700 bg-red-500 text-white',
+  },
 };
 
-export const SUBJECT_LIST: SubjectInfo[] = [SUBJECTS.toan, SUBJECTS.tv, SUBJECTS.kh, SUBJECTS.cn, SUBJECTS.ls, SUBJECTS.th];
+export const SUBJECT_LIST: SubjectInfo[] = [SUBJECTS.toan, SUBJECTS.tv, SUBJECTS.kh, SUBJECTS.cn, SUBJECTS.ls, SUBJECTS.th, SUBJECTS.ta];
 
 const SUBJECT_KEY = 'toan5-ha-ngan:subject';
 
 export function loadSubject(): Subject {
   try {
     const v = localStorage.getItem(SUBJECT_KEY);
-    return v === 'tv' || v === 'kh' || v === 'cn' || v === 'ls' || v === 'th' ? v : 'toan';
+    return v === 'tv' || v === 'kh' || v === 'cn' || v === 'ls' || v === 'th' || v === 'ta' ? v : 'toan';
   } catch {
     return 'toan';
   }

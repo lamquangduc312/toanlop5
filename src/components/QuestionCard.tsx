@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { FIGURES } from '../figures';
 import VnMap from './VnMap';
 import PcScreen from './PcScreen';
+import SpeakButton from './SpeakButton';
 import { TOPICS } from '../mockData';
 import { OPTION_LETTERS, SEP, correctAnswerText, isCorrect, questionPoints, seededShuffle, splitValue, userAnswerText } from '../lib/grading';
 import { PASSAGES } from '../tiengViet';
@@ -107,6 +108,45 @@ function OrderInput({ q, value, onChange, locked }: { q: OrderQuestion; value: s
   const chosen = value ? splitValue(value) : [];
   const remaining = pool.filter((item) => !chosen.includes(item));
   const set = (list: string[]) => onChange?.(list.join(SEP));
+
+  // Tiếng Anh: thẻ là từ ngắn → xếp thành hàng như một câu, không phải danh sách dọc (bé khỏi kéo trang)
+  if (q.topicId.startsWith('ta-'))
+    return (
+      <div className="mt-5 space-y-3">
+        <div className="flex min-h-[64px] flex-wrap content-start gap-2 rounded-2xl border-2 border-dashed border-indigo-200 bg-indigo-50/60 p-3">
+          {chosen.length === 0 ? (
+            <p className="w-full py-2 text-center text-slate-400">👇 Bấm lần lượt các từ theo đúng thứ tự</p>
+          ) : (
+            chosen.map((item) => (
+              <button
+                key={item}
+                type="button"
+                disabled={locked}
+                onClick={() => set(chosen.filter((x) => x !== item))}
+                className="rounded-xl border-2 border-b-4 border-indigo-300 bg-white px-3 py-2 text-lg font-medium text-slate-800 disabled:cursor-default"
+                title="Bấm để bỏ ra"
+              >
+                {item}
+              </button>
+            ))
+          )}
+        </div>
+        {!locked && remaining.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {remaining.map((item) => (
+              <button
+                key={item}
+                type="button"
+                onClick={() => set([...chosen, item])}
+                className="rounded-xl border-2 border-b-4 border-slate-200 bg-white px-3 py-2 text-lg text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 active:translate-y-0.5"
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
 
   return (
     <div className="mt-5 space-y-3">
@@ -275,6 +315,8 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
           {/* Câu có hình: màn hình rộng đặt hình bên phải → ô trả lời nằm ngay dưới đề bài */}
           <div className={sideFigure ? 'grid md:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] md:grid-rows-[auto_1fr] md:gap-x-6' : ''}>
             <p className="whitespace-pre-line text-xl font-medium leading-relaxed text-slate-800 md:col-start-1">{q.prompt}</p>
+            {/* Câu nghe (Tiếng Anh): máy đọc khi bé bấm – chữ chỉ hiện trong lời giải */}
+            {q.audio && <SpeakButton text={q.audio} big className="mt-3 md:col-start-1" />}
 
             {figure && <Figure svg={figure} className={sideFigure ? 'md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0' : ''} />}
             {/* Câu bản đồ: bấm vào vùng = chọn phương án cùng tên */}
@@ -333,6 +375,9 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
                       type="text"
                       inputMode="text"
                       autoComplete="off"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
                       disabled={locked}
                       value={value}
                       onChange={(e) => onChange?.(e.target.value)}
@@ -348,7 +393,11 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
                   </div>
                   {!locked && (
                     <p className="mt-2 text-sm text-slate-400">
-                      {topic?.subject && topic.subject !== 'toan' ?'✍️ Gõ đúng dấu thanh, ví dụ: chăm chỉ.' : '✍️ Số thập phân dùng dấu phẩy, ví dụ 0,75. Phân số viết dạng 3/4.'}
+                      {topic?.subject === 'ta'
+                        ? '✍️ Viết đúng chính tả tiếng Anh.'
+                        : topic?.subject && topic.subject !== 'toan'
+                          ? '✍️ Gõ đúng dấu thanh, ví dụ: chăm chỉ.'
+                          : '✍️ Số thập phân dùng dấu phẩy, ví dụ 0,75. Phân số viết dạng 3/4.'}
                     </p>
                   )}
                 </div>
