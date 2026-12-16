@@ -185,7 +185,7 @@ export const TA_CARDS: MemoCard[] = [
 
   // ===== Speaking – Topic 1: Talk about yourself =====
   speaking(1, 1, 'Where do you live?', ['I [live] in the [city].', 'I live in Ha Noi.'], 'the city / the village / the countryside'),
-  speaking(1, 2, "What's your address?", ["[It's] 123 Ngoc Hoi [Street]."], "It's + số nhà + tên phố + Street"),
+  speaking(1, 2, "What's your address?", ["[It's] CT12A Kim Van Kim Lu, Dinh Cong [Ward], Ha Noi."], "It's + toà nhà + khu + phường (Ward) + thành phố"),
   speaking(1, 3, "What's your favourite school subject?", ["It's [Vietnamese]."], 'Maths / Vietnamese / English / Science / IT / PE'),
   speaking(1, 4, "What's your favourite sport?", ["It's [swimming]."], 'football / basketball / badminton / swimming'),
   speaking(1, 5, 'What do you like doing in your free time?', ['I like [playing] chess.'], 'I like + V-ing'),
