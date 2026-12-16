@@ -1933,6 +1933,57 @@ const TOAN_QUESTIONS: Question[] = [
   LV_RV.input('lv124', 'Mỗi lần giao thành công 1 đơn hàng, chú Minh nhận được 5000 đồng. Cứ giao đủ 5 đơn hàng, chú được thưởng thêm 5000 đồng. Hỏi chú Minh phải giao bao nhiêu đơn hàng để kiếm được 90 000 đồng?', '15',
     'Giao 5 đơn hàng, chú Minh nhận được tiền công là: 5000 × 5 = 25 000 (đồng).\nCứ giao 5 đơn, tổng số tiền chú kiếm được là: 25 000 + 5000 = 30 000 (đồng).\nSố nhóm 5 đơn hàng: 90 000 : 30 000 = 3 (nhóm).\nSố đơn hàng phải giao: 5 × 3 = 15 (đơn hàng).', 'Luyện thêm – Toán công & thưởng', 'đơn hàng', 1),
 
+  // ===== Phiếu ôn tập cuối học kì I (số 7) – Lớp 5A7 (Ngân sai Bài 5C Đúng/Sai và Bài 3 tính thuận tiện) =====
+  DV.mc('dv36', 'Số thập phân 125,467 đọc là:',
+    ['Một trăm hai mươi lăm phẩy bốn trăm sáu mươi bảy', 'Một trăm hai mươi lăm phẩy bốn mươi sáu bảy', 'Mười hai phẩy năm trăm bốn mươi sáu bảy', 'Một nghìn hai trăm năm mươi tư phẩy sáu mươi bảy'], 0,
+    'Đọc phần nguyên (125: một trăm hai mươi lăm), đọc "phẩy", rồi đọc phần thập phân như số tự nhiên (467: bốn trăm sáu mươi bảy).', 'Phiếu ôn tập cuối học kì I (số 7)', 0.5),
+  DV.mc('dv37', 'Số gồm 3 chục, 2 đơn vị, 7 phần trăm, 6 phần nghìn viết là:', ['3,276', '32,76', '32,076', '320,76'], 2,
+    'Phần nguyên: 3 chục 2 đơn vị = 32. Phần thập phân: 0 phần mười, 7 phần trăm, 6 phần nghìn → ,076.\nSố cần tìm: 32,076 (nhớ viết chữ số 0 ở hàng phần mười).', 'Phiếu ôn tập cuối học kì I (số 7)', 0.5),
+  DV.mc('dv38', 'Chữ số 5 trong số thập phân 879,457 có giá trị là:', ['5/10', '5/1000', '50', '5/100'], 3,
+    '879,457: 4 ở hàng phần mười, 5 ở hàng phần trăm, 7 ở hàng phần nghìn → chữ số 5 có giá trị 5/100.', 'Phiếu ôn tập cuối học kì I (số 7)', 0.5),
+  PS.mc('ps27', 'Phân số thập phân 806/100 được viết thành số thập phân là:', ['8,6', '0,806', '8,60', '8,06'], 3,
+    'Mẫu số 100 có 2 chữ số 0 → phần thập phân có 2 chữ số: 806/100 = 8,06.\n(8,6 = 8,60 = 860/100.)', 'Phiếu ôn tập cuối học kì I (số 7)', 0.5),
+  TT.input('tt154', 'Nối phép tính với kết quả: 14,243 × 100 = …', '1424,3',
+    'Nhân với 100 → dời dấu phẩy sang PHẢI 2 chữ số: 14,243 → 1424,3.', 'Phiếu ôn tập cuối học kì I (số 7)', undefined, 0.25),
+  TT.input('tt155', 'Nối phép tính với kết quả: 531,45 × 0,1 = …', '53,145',
+    'Nhân với 0,1 là chia cho 10 → dời dấu phẩy sang TRÁI 1 chữ số: 531,45 → 53,145.', 'Phiếu ôn tập cuối học kì I (số 7)', undefined, 0.25),
+  TT.input('tt156', 'Nối phép tính với kết quả: 123,25 × 100 = …', '12325',
+    'Nhân với 100 → dời dấu phẩy sang PHẢI 2 chữ số: 123,25 → 12325.', 'Phiếu ôn tập cuối học kì I (số 7)', undefined, 0.25),
+  TT.input('tt157', 'Nối phép tính với kết quả: 123,25 : 0,01 = …', '12325',
+    'Chia cho 0,01 là NHÂN với 100 → dời dấu phẩy sang phải 2 chữ số: 12325.\n(Cùng kết quả với 123,25 × 100.)', 'Phiếu ôn tập cuối học kì I (số 7)', undefined, 0.25),
+  HH_TR.mc('hh106', 'Chu vi hình tròn có bán kính 2,5 cm là:', ['7,85 cm', '15,7 cm', '19,625 cm', '39,25 cm'], 1,
+    'C = r × 2 × 3,14 = 2,5 × 2 × 3,14 = 15,7 (cm).\n(7,85 là quên nhân 2; 19,625 là diện tích 2,5 × 2,5 × 3,14.)', 'Phiếu ôn tập cuối học kì I (số 7)', 0.5),
+  DT.tf('dt62', '3 km² 25 ha = 3,25 km²', true,
+    '1 km² = 100 ha → 25 ha = 0,25 km². Vậy 3 km² 25 ha = 3,25 km² → Đúng.', 'Phiếu ôn tập cuối học kì I (số 7)', 0.5),
+  DD.tf('dd36', '60 kg 3 hg > 60,2 kg', true,
+    '1 kg = 10 hg → 3 hg = 0,3 kg → 60 kg 3 hg = 60,3 kg.\n60,3 kg > 60,2 kg → Đúng.', 'Phiếu ôn tập cuối học kì I (số 7)', 0.5),
+  DD.tf('dd37', '6 m 66 cm < 5,98 m', false,
+    'Đổi về cùng đơn vị trước khi so sánh: 66 cm = 0,66 m → 6 m 66 cm = 6,66 m.\nSo phần nguyên: 6 > 5 → 6,66 m > 5,98 m → câu "<" là SAI.\n(Không so 66 với 98 – phải so phần nguyên trước.)', 'Phiếu ôn tập cuối học kì I (số 7)', 0.5),
+  DT.tf('dt63', '65 ha = 6,5 km²', false,
+    '1 km² = 100 ha → 65 ha = 65 : 100 = 0,65 km² (không phải 6,5 km²) → Sai.', 'Phiếu ôn tập cuối học kì I (số 7)', 0.5),
+  HH_TG.mc('hh107', 'Hình tam giác ABC có:', ['Ba cạnh AB, BC, CA; ba đỉnh A, B, C', 'Ba cạnh A, B, C; ba đỉnh AB, BC, CA', 'Ba cạnh AB, BC; ba đỉnh A, B', 'Ba cạnh AB, AC, BC; ba đỉnh AB, BC, CA'], 0,
+    'Cạnh là đoạn thẳng nối 2 đỉnh (gọi bằng 2 chữ): AB, BC, CA.\nĐỉnh là điểm (gọi bằng 1 chữ): A, B, C.', 'Phiếu ôn tập cuối học kì I (số 7)', 0.25),
+  HH_TG.mc('hh108', 'Tam giác ABC có góc C là góc tù. Đường cao hạ từ đỉnh A xuống đáy BC:',
+    ['Nằm ngoài tam giác, vuông góc với đường kéo dài của cạnh BC (về phía C)', 'Chính là cạnh AC', 'Nằm trong tam giác, rơi vào giữa cạnh BC', 'Chính là cạnh AB'], 0,
+    'Góc C tù → từ A kẻ đường vuông góc với BC thì chân đường cao rơi ra NGOÀI, trên phần kéo dài của BC về phía C. Kéo dài BC bằng nét đứt rồi kẻ đường vuông góc từ A, đánh dấu góc vuông.', 'Phiếu ôn tập cuối học kì I (số 7)', 0.25),
+  HH_TG.mc('hh109', 'Diện tích của hình tam giác là 3,85 dm². Chiều cao của hình tam giác là 2,2 dm. Vậy độ dài đáy của hình tam giác đó là:', ['3,4 dm', '3,5 dm', '35 dm', '3,3 dm'], 1,
+    'Đáy = Diện tích × 2 : Chiều cao = 3,85 × 2 : 2,2 = 7,7 : 2,2 = 3,5 (dm).\n(35 dm là sai dấu phẩy.)', 'Phiếu ôn tập cuối học kì I (số 7)', 0.5),
+  TT.input('tt158', 'Đặt tính rồi tính: 3,25 × 2,6', '8,45',
+    'Nhân như số tự nhiên: 325 × 26 = 8450. Hai thừa số có 2 + 1 = 3 chữ số ở phần thập phân → 8,450 = 8,45.', 'Phiếu ôn tập cuối học kì I (số 7)', undefined, 0.5),
+  TT.input('tt159', 'Đặt tính rồi tính: 431,25 : 25', '17,25',
+    '43 : 25 = 1 dư 18; hạ 1 → 181 : 25 = 7 dư 6; viết dấu phẩy, hạ 2 → 62 : 25 = 2 dư 12; hạ 5 → 125 : 25 = 5.\n431,25 : 25 = 17,25.', 'Phiếu ôn tập cuối học kì I (số 7)', undefined, 0.5),
+  LV_DS.input('lv125', 'Một thửa ruộng hình thang có đáy lớn 120 m, đáy bé bằng 2/3 đáy lớn và chiều cao 60 m. Người ta trồng rau trên thửa ruộng đó. Biết rằng, cứ 100 m² thu hoạch được 45,5 kg rau. Hỏi người ta thu hoạch được bao nhiêu tấn rau trên thửa ruộng đó?', '2,73',
+    'Đáy bé: 120 × 2 : 3 = 80 (m)\nDiện tích: (120 + 80) × 60 : 2 = 6000 (m²)\nSố rau: 45,5 × (6000 : 100) = 2730 (kg) = 2,73 tấn.', 'Phiếu ôn tập cuối học kì I (số 7)', 'tấn', 1.5),
+  // Luyện thêm (Bài 5C phiếu 7 – Ngân sai): đổi về cùng đơn vị rồi mới so sánh
+  DD.tf('dd38', '4 m 5 cm > 4,5 m', false,
+    '5 cm = 0,05 m (không phải 0,5 m) → 4 m 5 cm = 4,05 m < 4,5 m → Sai.', 'Luyện thêm – So sánh số đo', 0.5),
+  DD.tf('dd39', '7 m 8 dm < 7,75 m', false,
+    '8 dm = 0,8 m → 7 m 8 dm = 7,8 m > 7,75 m → Sai.', 'Luyện thêm – So sánh số đo', 0.5),
+  DD.tf('dd40', '3 m 45 cm < 3,5 m', true,
+    '45 cm = 0,45 m → 3 m 45 cm = 3,45 m < 3,5 m → Đúng.', 'Luyện thêm – So sánh số đo', 0.5),
+  DD.tf('dd41', '9 kg 75 g > 9,1 kg', false,
+    '75 g = 0,075 kg → 9 kg 75 g = 9,075 kg < 9,1 kg → Sai.', 'Luyện thêm – So sánh số đo', 0.5),
+
   // ===== Bài 3 đề kiểm tra (Ngân làm sai): số trừ đi là thừa số chung "ẩn" (26,5 = 2,65 × 10) =====
   TT.input('tt147', 'Tính bằng cách thuận tiện nhất: 2,65 × 73,4 + 2,65 × 36,6 – 26,5', '265',
     'Nhìn kĩ số trừ: 26,5 = 2,65 × 10 → cả ba số hạng đều có thừa số chung 2,65.\n= 2,65 × 73,4 + 2,65 × 36,6 – 2,65 × 10\n= 2,65 × (73,4 + 36,6 – 10)\n= 2,65 × 100\n= 265.\n(Sai thường gặp: viết 2,65 × 110 = 265 – nhân với 110 chứ không phải 100; đúng là 2,65 × 110 = 291,5.)', 'Bài 3 – Đề kiểm tra (Ngân làm sai)', undefined, 1),
@@ -1973,7 +2024,8 @@ export const MISTAKE_TAGS: Record<string, Record<string, MistakeId>> = {
   hh47: { '2': 'cong-thuc', '3': 'cong-thuc' }, // 31,4 là chu vi
   hk9: { '1': 'cong-thuc', '2': 'cong-thuc' }, // Stp, V thay vì Sxq
   hh59: { '2': 'cong-thuc' }, // 314 = r × r × 3,14 (diện tích thay vì chu vi) – Ngân chọn nhầm ở Đề Đại Kim số 1
-  hh67: { '2': 'cong-thuc' }, // 0,2826 là diện tích
+  hh67: { '2': 'cong-thuc' },
+  hh106: { '2': 'cong-thuc' }, // 19,625 là diện tích // 0,2826 là diện tích
 };
 for (const [id, tags] of Object.entries(MISTAKE_TAGS)) {
   const q = QUESTIONS.find((x) => x.id === id);
@@ -1999,7 +2051,9 @@ export const FOCUS_QUESTION_IDS = [
   // Bài kiểm tra: hình thang gấp rưỡi & toán công + thưởng theo nhóm
   'lv121', 'lv122', 'lv123', 'lv124',
   // Bài 3 đề kiểm tra: tính thuận tiện – số trừ là thừa số chung ẩn (26,5 = 2,65 × 10), 2,65 × 110 ≠ 265
-  'tt147', 'tt149', 'tt150', 'tt151', 'tt152', 'tt153'];
+  'tt147', 'tt149', 'tt150', 'tt151', 'tt152', 'tt153',
+  // Phiếu ôn CK1 số 7: so sánh 6 m 66 cm với 5,98 m (chọn Đúng – sai)
+  'dd37', 'dd38', 'dd39', 'dd41'];
 
 export const QUESTION_MAP: Record<string, Question> = Object.fromEntries(QUESTIONS.map((q) => [q.id, q]));
 
@@ -2061,6 +2115,8 @@ const TOAN_EXAMS: Exam[] = [
     ['ps11', 'ps10', 'lt17', 'ps16', 'lv21', 'dt22', 'dt20', 'dt21', 'ss19', 'lv19', 'lv20']),
   exam('chuyen-de-tang-giam-day', 'Chuyên đề: Tăng – giảm đáy, chiều cao', 'Chuyên đề ôn tập (từ Bài 7)',
     ['lv34', 'lv35', 'lv36', 'lv32', 'lv33', 'lv37', 'lv38', 'lv42', 'lv39', 'lv40', 'lv41', 'lv43', 'lv44']),
+  exam('phieu-on-ck1-so-7', 'Phiếu ôn CK1 số 7', 'Lớp 5A7',
+    ['dv36', 'dv37', 'dv38', 'ps27', 'tt154', 'tt155', 'tt156', 'tt157', 'hh106', 'dt62', 'dd36', 'dd37', 'dt63', 'hh107', 'hh108', 'hh109', 'tt158', 'tt159', 'lv125', 'tt147']),
   exam('tinh-thuan-tien-thua-so-an', 'Tính thuận tiện nhất', 'Lớp 5A7',
     ['tt147', 'tt150', 'tt151']),
   exam('hinh-thang-gap-ruoi', 'Hình thang gấp rưỡi', 'Lớp 5A7',
