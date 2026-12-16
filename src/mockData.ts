@@ -2062,7 +2062,7 @@ const TOAN_EXAMS: Exam[] = [
   exam('chuyen-de-tang-giam-day', 'Chuyên đề: Tăng – giảm đáy, chiều cao', 'Chuyên đề ôn tập (từ Bài 7)',
     ['lv34', 'lv35', 'lv36', 'lv32', 'lv33', 'lv37', 'lv38', 'lv42', 'lv39', 'lv40', 'lv41', 'lv43', 'lv44']),
   exam('tinh-thuan-tien-thua-so-an', 'Tính thuận tiện nhất', 'Lớp 5A7',
-    ['tt147', 'tt148', 'tt149', 'tt150', 'tt151', 'tt152', 'tt153']),
+    ['tt147', 'tt150', 'tt151']),
   exam('hinh-thang-gap-ruoi', 'Hình thang gấp rưỡi', 'Lớp 5A7',
     ['lv121', 'lv122']),
   exam('toan-cong-thuong-nhom', 'Toán công & thưởng theo nhóm', 'Lớp 5A7',
