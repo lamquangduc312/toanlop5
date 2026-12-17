@@ -107,6 +107,7 @@ const TOAN_TOPICS: Topic[] = [
       'Phân số thập phân có mẫu là 10, 100, 1 000, …',
       'Nhân cả tử và mẫu với cùng một số để mẫu thành 10, 100, …: 3/4 = 75/100 = 0,75.',
       'Mẫu có bao nhiêu chữ số 0 thì phần thập phân có bấy nhiêu chữ số: 7/1000 = 0,007.',
+      'Hỗn số → số thập phân: 3 1/2 = 3,5 · 5 3/4 = 5,75 · 2 1/4 = 2,25 (không phải 3,05).',
     ],
     emoji: '🍕',
     accent: 'bg-rose-100 text-rose-700',
@@ -200,6 +201,7 @@ const TOAN_TOPICS: Topic[] = [
       'Số lớn = (Tổng + Hiệu) : 2; Số bé = (Tổng – Hiệu) : 2.',
       'Đề cho CHU VI hình chữ nhật → Tổng (dài + rộng) = Chu vi : 2.',
       'Bước giải: ① tìm tổng, hiệu → ② số lớn/số bé → ③ tính điều đề hỏi (diện tích…) → ④ thử lại: lớn + bé = tổng, lớn – bé = hiệu.',
+      'Tính ngược: "lấy đi … còn lại …" → lúc đầu = còn lại + phần lấy đi (CỘNG, không nhân).',
     ],
     emoji: '➕',
     accent: 'bg-blue-100 text-blue-700',
@@ -2001,6 +2003,36 @@ const TOAN_QUESTIONS: Question[] = [
     '97 = 9,7 × 10\n= 9,7 × (48 + 62 – 10) = 9,7 × 100 = 970.', 'Luyện thêm – Thừa số chung ẩn', undefined, 1),
   TT.input('tt153', 'Tính bằng cách thuận tiện nhất: 6,8 × 125,4 – 6,8 × 15,4 – 68', '680',
     '68 = 6,8 × 10\n= 6,8 × (125,4 – 15,4 – 10) = 6,8 × 100 = 680.', 'Luyện thêm – Thừa số chung ẩn', undefined, 1),
+
+  // ===== Đề kiểm tra của trường – trang 2 (Ngân làm sai Bài 2b, 3, 4) =====
+  // Bài 2b: chép nhầm 23,67 thành 23,65
+  TT.input('tt160', 'Tính giá trị của biểu thức: 4,5 × 100 + 2,9 : 0,01 – 23,67', '716,33',
+    'Nhân, chia trước; cộng, trừ sau.\n4,5 × 100 = 450\n2,9 : 0,01 = 2,9 × 100 = 290\n= 450 + 290 – 23,67 = 740 – 23,67 = 716,33.\n(Chép nhầm 23,67 thành 23,65 sẽ ra 716,35 – chép xong so lại từng chữ số.)', 'Đề kiểm tra – Bài 2b (Ngân làm sai)', undefined, 1),
+  TT.input('tt161', 'Tính giá trị của biểu thức: 3,6 × 100 + 4,8 : 0,01 – 15,48', '824,52',
+    '3,6 × 100 = 360\n4,8 : 0,01 = 4,8 × 100 = 480\n= 360 + 480 – 15,48 = 840 – 15,48 = 824,52.', 'Luyện thêm – Biểu thức × 100, : 0,01', undefined, 1),
+  TT.input('tt162', 'Tính giá trị của biểu thức: 7,2 × 10 + 5,6 : 0,1 – 12,35', '115,65',
+    '7,2 × 10 = 72\n5,6 : 0,1 = 5,6 × 10 = 56\n= 72 + 56 – 12,35 = 128 – 12,35 = 115,65.', 'Luyện thêm – Biểu thức × 100, : 0,01', undefined, 1),
+  TT.input('tt163', 'Tính giá trị của biểu thức: 1,25 × 100 + 0,8 : 0,01 – 34,72', '170,28',
+    '1,25 × 100 = 125\n0,8 : 0,01 = 0,8 × 100 = 80\n= 125 + 80 – 34,72 = 205 – 34,72 = 170,28.', 'Luyện thêm – Biểu thức × 100, : 0,01', undefined, 1),
+  // Bài 4: thừa số chung ẩn 354,4 × 12,698 = 35,44 × 126,98 – Ngân chưa làm hết đến kết quả
+  TT.input('tt164', 'Tính bằng cách thuận tiện nhất: 126,98 × 34,56 + 354,4 × 12,698 + 30 × 126,98', ['12698', '12 698'],
+    '12,698 = 126,98 × 0,1 → 354,4 × 12,698 = 354,4 × 0,1 × 126,98 = 35,44 × 126,98.\n= 126,98 × 34,56 + 126,98 × 35,44 + 126,98 × 30\n= 126,98 × (34,56 + 35,44 + 30)\n= 126,98 × 100\n= 12698.\n(Phải làm hết đến kết quả cuối cùng.)', 'Đề kiểm tra – Bài 4 (Ngân làm sai)', undefined, 1),
+  TT.input('tt165', 'Tính bằng cách thuận tiện nhất: 45,67 × 23,8 + 562 × 4,567 + 20 × 45,67', ['4567', '4 567'],
+    '4,567 = 45,67 × 0,1 → 562 × 4,567 = 562 × 0,1 × 45,67 = 56,2 × 45,67.\n= 45,67 × (23,8 + 56,2 + 20)\n= 45,67 × 100\n= 4567.', 'Luyện thêm – Thừa số chung ẩn', undefined, 1),
+  // Bài 3: đổi hỗn số sai (3 1/2 → 3,05; 5 3/4 → 5,075) và nhân thay vì cộng ngược lại
+  LV_TH.input('lv126', 'Có 2 thùng dầu, thùng thứ nhất ít hơn thùng thứ hai 3 1/2 lít dầu. Sau khi lấy 5 3/4 lít dầu ở thùng thứ nhất thì thùng này còn lại 9,5 lít dầu. Hỏi lúc đầu hai thùng có tất cả bao nhiêu lít dầu?', '34',
+    'Đổi: 3 1/2 = 3,5 (1/2 = 0,5 – không phải 3,05); 5 3/4 = 5,75 (3/4 = 0,75).\nLúc đầu thùng thứ nhất có: 9,5 + 5,75 = 15,25 (l)\n(Lấy đi rồi còn lại → tính lúc đầu thì CỘNG lại, không nhân.)\nLúc đầu thùng thứ hai có: 15,25 + 3,5 = 18,75 (l)\nCả hai thùng có: 15,25 + 18,75 = 34 (l)\nĐáp số: 34 l dầu.', 'Đề kiểm tra – Bài 3 (Ngân làm sai)', 'l', 2),
+  LV_TH.input('lv127', 'Có 2 thùng dầu, thùng thứ nhất ít hơn thùng thứ hai 2 1/4 lít dầu. Sau khi lấy 4 1/2 lít dầu ở thùng thứ nhất thì thùng này còn lại 8,5 lít dầu. Hỏi lúc đầu hai thùng có tất cả bao nhiêu lít dầu?', '28,25',
+    'Đổi: 2 1/4 = 2,25; 4 1/2 = 4,5.\nLúc đầu thùng thứ nhất có: 8,5 + 4,5 = 13 (l)\nLúc đầu thùng thứ hai có: 13 + 2,25 = 15,25 (l)\nCả hai thùng có: 13 + 15,25 = 28,25 (l)\nĐáp số: 28,25 l dầu.', 'Luyện thêm – Tính ngược "lấy đi còn lại"', 'l', 2),
+  LV_TH.input('lv128', 'Một thùng có một ít nước. Người ta lấy ra 12,5 l, sau đó lấy thêm 7 3/4 l thì trong thùng còn lại 20 l. Hỏi lúc đầu thùng có bao nhiêu lít nước?', '40,25',
+    'Đổi: 7 3/4 = 7,75.\nTính ngược: lúc đầu = còn lại + các phần đã lấy ra.\nLúc đầu thùng có: 20 + 7,75 + 12,5 = 40,25 (l)\nĐáp số: 40,25 l nước.', 'Luyện thêm – Tính ngược "lấy đi còn lại"', 'l', 2),
+  LV_TH.input('lv129', 'Bao gạo thứ nhất ít hơn bao gạo thứ hai 4 1/2 kg. Sau khi bán 6 1/4 kg gạo ở bao thứ nhất thì bao này còn lại 15,5 kg. Hỏi lúc đầu cả hai bao có bao nhiêu ki-lô-gam gạo?', '48',
+    'Đổi: 4 1/2 = 4,5; 6 1/4 = 6,25.\nLúc đầu bao thứ nhất có: 15,5 + 6,25 = 21,75 (kg)\nLúc đầu bao thứ hai có: 21,75 + 4,5 = 26,25 (kg)\nCả hai bao có: 21,75 + 26,25 = 48 (kg)\nĐáp số: 48 kg gạo.', 'Luyện thêm – Tính ngược "lấy đi còn lại"', 'kg', 2),
+  // Luyện thêm: đổi hỗn số ra số thập phân (Bài 3 Ngân đổi sai)
+  PS.mc('ps28', 'Hỗn số 3 1/2 viết dưới dạng số thập phân là:', ['3,05', '3,5', '3,12', '3,2'], 1,
+    '1/2 = 5/10 = 0,5 → 3 1/2 = 3,5.\n(3,05 là sai: 0,05 = 5/100, không phải 1/2.)', 'Luyện thêm – Hỗn số ra số thập phân'),
+  PS.mc('ps29', 'Hỗn số 5 3/4 viết dưới dạng số thập phân là:', ['5,075', '5,34', '5,75', '5,43'], 2,
+    '3/4 = 75/100 = 0,75 → 5 3/4 = 5,75.', 'Luyện thêm – Hỗn số ra số thập phân'),
 ];
 
 /**
@@ -2054,7 +2086,9 @@ export const FOCUS_QUESTION_IDS = [
   // Bài 3 đề kiểm tra: tính thuận tiện – số trừ là thừa số chung ẩn (26,5 = 2,65 × 10), 2,65 × 110 ≠ 265
   'tt147', 'tt149', 'tt150', 'tt151', 'tt152', 'tt153',
   // Phiếu ôn CK1 số 7: so sánh 6 m 66 cm với 5,98 m (chọn Đúng – sai)
-  'dd37', 'dd38', 'dd39', 'dd41'];
+  'dd37', 'dd38', 'dd39', 'dd41',
+  // Đề kiểm tra trang 2: chép sai số (2b), đổi hỗn số + tính ngược (3), thừa số chung ẩn × 0,1 (4)
+  'tt160', 'tt161', 'tt164', 'tt165', 'lv126', 'lv127', 'lv128', 'lv129', 'ps28', 'ps29'];
 
 export const QUESTION_MAP: Record<string, Question> = Object.fromEntries(QUESTIONS.map((q) => [q.id, q]));
 
@@ -2118,6 +2152,12 @@ const TOAN_EXAMS: Exam[] = [
     ['lv34', 'lv35', 'lv36', 'lv32', 'lv33', 'lv37', 'lv38', 'lv42', 'lv39', 'lv40', 'lv41', 'lv43', 'lv44']),
   exam('phieu-on-ck1-so-7', 'Phiếu ôn CK1 số 7', 'Lớp 5A7',
     ['dv36', 'dv37', 'dv38', 'ps27', 'tt154', 'tt155', 'tt156', 'tt157', 'hh106', 'dt62', 'dd36', 'dd37', 'dt63', 'hh107', 'hh108', 'hh109', 'tt158', 'tt159', 'lv125', 'tt147']),
+  exam('kt-bai-2b-bieu-thuc', 'Bài 2b – Tính biểu thức', 'Lớp 5A7',
+    ['tt160', 'tt161']),
+  exam('kt-bai-3-thung-dau', 'Bài 3 – Hai thùng dầu', 'Lớp 5A7',
+    ['lv126', 'lv127']),
+  exam('kt-bai-4-thuan-tien', 'Bài 4 – Tính thuận tiện', 'Lớp 5A7',
+    ['tt164', 'tt165']),
   exam('tinh-thuan-tien-thua-so-an', 'Tính thuận tiện nhất', 'Lớp 5A7',
     ['tt147', 'tt150', 'tt151']),
   exam('hinh-thang-gap-ruoi', 'Hình thang gấp rưỡi', 'Lớp 5A7',
