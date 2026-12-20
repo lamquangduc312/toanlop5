@@ -16,6 +16,7 @@ import { LS_EXAMS, LS_LEARNING_PATH, LS_QUESTIONS, LS_TOPICS } from './lichSuDia
 import { TH_EXAMS, TH_LEARNING_PATH, TH_QUESTIONS, TH_TOPICS } from './tinHoc';
 import { TA_EXAMS, TA_LEARNING_PATH, TA_QUESTIONS, TA_TOPICS } from './tiengAnh';
 import { TOAN_HK2_EXAMS, TOAN_HK2_PATH, TOAN_HK2_QUESTIONS, TOAN_HK2_TOPICS, TOAN_VAO6_EXAMS, TOAN_VAO6_PATH, TOAN_VAO6_QUESTIONS, TOAN_VAO6_TOPICS } from './toanHk2';
+import { TOAN_CK2_EXAMS, TOAN_CK2_QUESTIONS, TOAN_VAO6_MORE_EXAMS, TOAN_VAO6_MORE_QUESTIONS } from './toanCk2Vao6';
 import { MOCK_POOL } from './mockPool';
 import type { Exam, InputQuestion, MathTrack, MCQuestion, MistakeId, Question, Subject, Topic, TopicId } from './types';
 
@@ -2063,7 +2064,7 @@ const TOAN_QUESTIONS: Question[] = [
  */
 /** Ngân hàng câu hỏi của mọi môn */
 // MOCK_POOL: câu sinh tự động cho Đề mô phỏng cuối kì I (mã mp-…), không vào luyện chủ đề / đề ngẫu nhiên
-export const QUESTIONS: Question[] = [...TOAN_QUESTIONS, ...TOAN_HK2_QUESTIONS, ...TOAN_VAO6_QUESTIONS, ...MOCK_POOL, ...TV_QUESTIONS, ...KH_QUESTIONS, ...CN_QUESTIONS, ...LS_QUESTIONS, ...TH_QUESTIONS, ...TA_QUESTIONS];
+export const QUESTIONS: Question[] = [...TOAN_QUESTIONS, ...TOAN_HK2_QUESTIONS, ...TOAN_CK2_QUESTIONS, ...TOAN_VAO6_QUESTIONS, ...TOAN_VAO6_MORE_QUESTIONS, ...MOCK_POOL, ...TV_QUESTIONS, ...KH_QUESTIONS, ...CN_QUESTIONS, ...LS_QUESTIONS, ...TH_QUESTIONS, ...TA_QUESTIONS];
 
 export const MISTAKE_TAGS: Record<string, Record<string, MistakeId>> = {
   tt130: { '0': 'dau-phay', '1': 'dau-phay', '3': 'dau-phay' }, // dời dấu phẩy sai chiều / sai số chữ số
@@ -2208,4 +2209,4 @@ const TOAN_EXAMS: Exam[] = [
 ];
 
 /** Đề của mọi môn – lọc theo môn bằng examSubject(exam) */
-export const EXAMS: Exam[] = [...TOAN_EXAMS, ...TOAN_HK2_EXAMS, ...TOAN_VAO6_EXAMS, ...TV_EXAMS, ...KH_EXAMS, ...CN_EXAMS, ...LS_EXAMS, ...TH_EXAMS, ...TA_EXAMS];
+export const EXAMS: Exam[] = [...TOAN_EXAMS, ...TOAN_HK2_EXAMS, ...TOAN_CK2_EXAMS, ...TOAN_VAO6_EXAMS, ...TOAN_VAO6_MORE_EXAMS, ...TV_EXAMS, ...KH_EXAMS, ...CN_EXAMS, ...LS_EXAMS, ...TH_EXAMS, ...TA_EXAMS];
