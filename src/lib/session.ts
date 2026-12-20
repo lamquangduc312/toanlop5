@@ -2,7 +2,7 @@ import { SUBJECTS } from '../subjects';
 import { examSubject, EXAMS, FOCUS_QUESTION_IDS, QUESTION_MAP, QUESTIONS, rootTopic, TOPICS, topicFamily, topicsOf } from '../mockData';
 import { isPoolQuestion } from '../mockPool';
 import { isMemoQuestion } from '../kh/deCuong';
-import type { Attempt, Exam, Question, QuizSession, Subject, TopicId } from '../types';
+import type { Attempt, Exam, MathTrack, Question, QuizSession, Subject, TopicId } from '../types';
 import { dayKey, isQualifiedRound } from './stars';
 
 /** Lượt ngắn để bé làm nhiều lượt trong ngày: 5 câu; toán có lời văn bài dài: 3 câu */
@@ -100,29 +100,30 @@ export function buildExamSession(examId: string): QuizSession {
 }
 
 /** Chủ đề gốc của đề ngẫu nhiên (chủ đề con tính chung vào chủ đề cha); chủ đề chỉ có câu tự luận bị bỏ qua */
-export function randomExamTopics(subject: Subject) {
-  return topicsOf(subject).filter((t) => !t.parent && questionsOfTopic(t.id).some((q) => q.type !== 'self'));
+export function randomExamTopics(subject: Subject, track?: MathTrack) {
+  return topicsOf(subject, track).filter((t) => !t.parent && questionsOfTopic(t.id).some((q) => q.type !== 'self'));
 }
-export function randomExamSize(subject: Subject): number {
-  return randomExamTopics(subject).length * RANDOM_EXAM_PER_TOPIC;
+export function randomExamSize(subject: Subject, track?: MathTrack): number {
+  return randomExamTopics(subject, track).length * RANDOM_EXAM_PER_TOPIC;
 }
 export const RANDOM_EXAM_PER_TOPIC_COUNT = RANDOM_EXAM_PER_TOPIC;
 
 /** Đề ngẫu nhiên: mỗi chủ đề gốc 2 câu (các dạng lời văn / hình học tính chung là 1 chủ đề), xếp theo thứ tự chủ đề như đề thật */
-export function buildRandomExamSession(subject: Subject = 'toan'): QuizSession {
-  const questions = randomExamTopics(subject).flatMap((t) => {
+export function buildRandomExamSession(subject: Subject = 'toan', track?: MathTrack): QuizSession {
+  const questions = randomExamTopics(subject, track).flatMap((t) => {
     // Đề có giờ không chấm được câu tự luận
     const all = questionsOfTopic(t.id).filter((q) => q.type !== 'self' && !isPoolQuestion(q.id) && !isMemoQuestion(q.id));
     const focus = shuffle(all.filter((q) => focusSet.has(q.id))).slice(0, FOCUS_PER_RANDOM_EXAM);
     const others = shuffle(all.filter((q) => !focusSet.has(q.id)));
     return [...others.slice(0, RANDOM_EXAM_PER_TOPIC - focus.length), ...focus];
   });
+  const trackLabel = track === 'hk2' ? ' (HK2)' : track === 'vao6' ? ' (ĐGNL vào 6)' : '';
   return {
     mode: 'exam',
-    refId: subject === 'toan' ? 'random' : `random-${subject}`,
-    title: subject === 'toan' ? 'Đề ngẫu nhiên tổng hợp' : `Đề ngẫu nhiên ${SUBJECTS[subject].name}`,
+    refId: subject === 'toan' ? (track && track !== 'hk1' ? `random-${track}` : 'random') : `random-${subject}`,
+    title: subject === 'toan' ? `Đề ngẫu nhiên tổng hợp${trackLabel}` : `Đề ngẫu nhiên ${SUBJECTS[subject].name}`,
     questions,
-    timeLimitSec: SUBJECTS[subject].examMin * 60,
+    timeLimitSec: (subject === 'toan' && track === 'vao6' ? 45 : SUBJECTS[subject].examMin) * 60,
   };
 }
 

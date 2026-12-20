@@ -4,13 +4,16 @@ import { pathOf, TOPICS, type LearningPart } from '../mockData';
 import { practiceSize, questionsOfTopic } from '../lib/session';
 import { DAILY_ROUND_GOAL } from '../lib/stars';
 import { MIN_SAMPLE } from '../lib/stats';
-import type { ScoreSummary, Stats, Subject, Topic, TopicId, TopicLevel, TopicStat } from '../types';
+import type { MathTrack, ScoreSummary, Stats, Subject, Topic, TopicId, TopicLevel, TopicStat } from '../types';
 import { useLearner } from '../lib/account';
+import MathTrackSwitch from './MathTrackSwitch';
 import ProgressBar from './ProgressBar';
 import { ScoreRange, TONES, TOPIC_TONE, TopicLegend } from './ScoreLevel';
 
 interface Props {
   subject: Subject;
+  mathTrack: MathTrack;
+  onMathTrack: (t: MathTrack) => void;
   stats: Stats;
   /** Số lượt luyện đã làm hôm nay */
   roundsDone: number;
@@ -159,14 +162,15 @@ function TopicCard({
   );
 }
 
-export default function TopicList({ subject, stats, roundsDone, onStart, onReview, onOpenFormulas, onFix }: Props) {
+export default function TopicList({ subject, mathTrack, onMathTrack, stats, roundsDone, onStart, onReview, onOpenFormulas, onFix }: Props) {
   const wrongSet = new Set(stats.needReviewIds);
   const wrongOf = (id: TopicId) => questionsOfTopic(id).filter((q) => wrongSet.has(q.id)).length;
-  // Chỉ đếm các dạng thật (không tính thẻ "tổng hợp")
-  const leafStats = stats.topicStats.filter((s) => !PARENT_IDS.has(s.topicId));
+  const parts = pathOf(subject, subject === 'toan' ? mathTrack : undefined);
+  const trackTopicIds = new Set(parts.flatMap((p) => p.topics));
+  // Chỉ đếm các dạng thật (không tính thẻ "tổng hợp") trong chặng hiện tại
+  const leafStats = stats.topicStats.filter((s) => !PARENT_IDS.has(s.topicId) && trackTopicIds.has(s.topicId));
   const goodCount = leafStats.filter((s) => s.level === 'good').length;
   const statOf = (id: TopicId) => stats.topicStats.find((s) => s.topicId === id);
-  const parts = pathOf(subject);
   const suggestions = suggestTopics(stats, parts);
   const [collapsed, setCollapsed] = useState<string[]>(loadCollapsed);
   const toggle = (id: string) => {
@@ -209,6 +213,8 @@ export default function TopicList({ subject, stats, roundsDone, onStart, onRevie
           <TopicLegend />
         </div>
       </div>
+
+      {subject === 'toan' && <MathTrackSwitch track={mathTrack} onChange={onMathTrack} />}
 
       <div className="card border-2 border-pink-100 p-5">
         <h2 className="text-2xl font-bold text-slate-800">🎯 Gợi ý học hôm nay</h2>

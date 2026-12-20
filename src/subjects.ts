@@ -1,4 +1,4 @@
-import type { Subject } from './types';
+import type { MathTrack, Subject } from './types';
 
 /** Thông tin hiển thị của từng môn */
 export interface SubjectInfo {
@@ -97,6 +97,40 @@ export function loadSubject(): Subject {
 export function saveSubject(s: Subject) {
   try {
     localStorage.setItem(SUBJECT_KEY, s);
+  } catch {
+    /* trình duyệt chặn lưu – bỏ qua */
+  }
+}
+
+export interface MathTrackInfo {
+  id: MathTrack;
+  label: string;
+  short: string;
+  emoji: string;
+  examMin: number;
+  active: string;
+}
+
+export const MATH_TRACKS: MathTrackInfo[] = [
+  { id: 'hk1', label: 'Học kỳ 1', short: 'HK 1', emoji: '📗', examMin: 40, active: 'border-emerald-700 bg-emerald-500 text-white' },
+  { id: 'hk2', label: 'Học kỳ 2', short: 'HK 2', emoji: '📘', examMin: 40, active: 'border-sky-700 bg-sky-500 text-white' },
+  { id: 'vao6', label: 'ĐGNL vào 6', short: 'Vào 6', emoji: '🎓', examMin: 45, active: 'border-violet-700 bg-violet-500 text-white' },
+];
+
+const TRACK_KEY = 'toan5-ha-ngan:math-track';
+
+export function loadMathTrack(): MathTrack {
+  try {
+    const v = localStorage.getItem(TRACK_KEY);
+    return v === 'hk1' || v === 'hk2' || v === 'vao6' ? v : 'hk2';
+  } catch {
+    return 'hk2';
+  }
+}
+
+export function saveMathTrack(t: MathTrack) {
+  try {
+    localStorage.setItem(TRACK_KEY, t);
   } catch {
     /* trình duyệt chặn lưu – bỏ qua */
   }

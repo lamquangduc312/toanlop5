@@ -38,6 +38,17 @@ export const ID_PREFIX: Record<TopicId, string> = {
   'hinh-tron': 'hh',
   'hinh-ghep': 'hh',
   'hinh-khoi': 'hk',
+  // Toán HK2
+  'ti-so-phan-tram': 'tp',
+  'don-vi-thoi-gian': 'tg',
+  'chuyen-dong-deu': 'cd',
+  'thong-ke-xac-suat': 'tk',
+  'hinh-khoi-hk2': 'hkh',
+  // Toán ĐGNL vào 6
+  'v6-so-hoc': 'v6s',
+  'v6-hinh-hoc': 'v6h',
+  'v6-loi-van': 'v6l',
+  'v6-logic': 'v6g',
   // Tiếng Việt
   'tv-doc-hieu': 'dh',
   'tv-dong-nghia': 'dng',

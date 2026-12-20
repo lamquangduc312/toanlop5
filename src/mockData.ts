@@ -15,8 +15,9 @@ import { CN_EXAMS, CN_LEARNING_PATH, CN_QUESTIONS, CN_TOPICS } from './congNghe'
 import { LS_EXAMS, LS_LEARNING_PATH, LS_QUESTIONS, LS_TOPICS } from './lichSuDiaLy';
 import { TH_EXAMS, TH_LEARNING_PATH, TH_QUESTIONS, TH_TOPICS } from './tinHoc';
 import { TA_EXAMS, TA_LEARNING_PATH, TA_QUESTIONS, TA_TOPICS } from './tiengAnh';
+import { TOAN_HK2_EXAMS, TOAN_HK2_PATH, TOAN_HK2_QUESTIONS, TOAN_HK2_TOPICS, TOAN_VAO6_EXAMS, TOAN_VAO6_PATH, TOAN_VAO6_QUESTIONS, TOAN_VAO6_TOPICS } from './toanHk2';
 import { MOCK_POOL } from './mockPool';
-import type { Exam, InputQuestion, MCQuestion, MistakeId, Question, Subject, Topic, TopicId } from './types';
+import type { Exam, InputQuestion, MathTrack, MCQuestion, MistakeId, Question, Subject, Topic, TopicId } from './types';
 
 export const STUDENT = {
   id: 'lam-ha-ngan-5a7',
@@ -475,10 +476,12 @@ export interface LearningPart {
   topics: TopicId[];
   /** Môn học (không ghi = Toán) */
   subject?: Subject;
+  /** Chặng học môn Toán (không ghi = 'hk1') */
+  track?: MathTrack;
 }
 
 /** Mọi chủ đề của mọi môn (Toán trước, Tiếng Việt sau) */
-export const TOPICS: Topic[] = [...TOAN_TOPICS, ...TV_TOPICS, ...KH_TOPICS, ...CN_TOPICS, ...LS_TOPICS, ...TH_TOPICS, ...TA_TOPICS];
+export const TOPICS: Topic[] = [...TOAN_TOPICS, ...TOAN_HK2_TOPICS, ...TOAN_VAO6_TOPICS, ...TV_TOPICS, ...KH_TOPICS, ...CN_TOPICS, ...LS_TOPICS, ...TH_TOPICS, ...TA_TOPICS];
 
 const TOAN_LEARNING_PATH: LearningPart[] = [
   {
@@ -519,7 +522,17 @@ const TOAN_LEARNING_PATH: LearningPart[] = [
 ];
 
 /** Lộ trình học của mọi môn – lọc theo môn bằng pathOf(subject) */
-export const LEARNING_PATH: LearningPart[] = [...TOAN_LEARNING_PATH, ...TV_LEARNING_PATH, ...KH_LEARNING_PATH, ...CN_LEARNING_PATH, ...LS_LEARNING_PATH, ...TH_LEARNING_PATH, ...TA_LEARNING_PATH];
+export const LEARNING_PATH: LearningPart[] = [
+  ...TOAN_LEARNING_PATH,
+  ...TOAN_HK2_PATH,
+  ...TOAN_VAO6_PATH,
+  ...TV_LEARNING_PATH,
+  ...KH_LEARNING_PATH,
+  ...CN_LEARNING_PATH,
+  ...LS_LEARNING_PATH,
+  ...TH_LEARNING_PATH,
+  ...TA_LEARNING_PATH,
+];
 
 // ---------- Môn học ----------
 const TOPIC_SUBJECT = new Map<TopicId, Subject>(TOPICS.map((t) => [t.id, t.subject ?? 'toan']));
@@ -528,12 +541,20 @@ export function subjectOfTopic(id: TopicId): Subject {
   return TOPIC_SUBJECT.get(id) ?? 'toan';
 }
 
-export function topicsOf(subject: Subject): Topic[] {
-  return TOPICS.filter((t) => (t.subject ?? 'toan') === subject);
+export function topicTrack(t: Topic): MathTrack {
+  return t.track ?? 'hk1';
 }
 
-export function pathOf(subject: Subject): LearningPart[] {
-  return LEARNING_PATH.filter((p) => (p.subject ?? 'toan') === subject);
+export function examTrack(e: Exam): MathTrack {
+  return e.track ?? 'hk1';
+}
+
+export function topicsOf(subject: Subject, track?: MathTrack): Topic[] {
+  return TOPICS.filter((t) => (t.subject ?? 'toan') === subject && (!track || subject !== 'toan' || topicTrack(t) === track));
+}
+
+export function pathOf(subject: Subject, track?: MathTrack): LearningPart[] {
+  return LEARNING_PATH.filter((p) => (p.subject ?? 'toan') === subject && (!track || subject !== 'toan' || (p.track ?? 'hk1') === track));
 }
 
 export function examSubject(exam: Exam): Subject {
@@ -2042,7 +2063,7 @@ const TOAN_QUESTIONS: Question[] = [
  */
 /** Ngân hàng câu hỏi của mọi môn */
 // MOCK_POOL: câu sinh tự động cho Đề mô phỏng cuối kì I (mã mp-…), không vào luyện chủ đề / đề ngẫu nhiên
-export const QUESTIONS: Question[] = [...TOAN_QUESTIONS, ...MOCK_POOL, ...TV_QUESTIONS, ...KH_QUESTIONS, ...CN_QUESTIONS, ...LS_QUESTIONS, ...TH_QUESTIONS, ...TA_QUESTIONS];
+export const QUESTIONS: Question[] = [...TOAN_QUESTIONS, ...TOAN_HK2_QUESTIONS, ...TOAN_VAO6_QUESTIONS, ...MOCK_POOL, ...TV_QUESTIONS, ...KH_QUESTIONS, ...CN_QUESTIONS, ...LS_QUESTIONS, ...TH_QUESTIONS, ...TA_QUESTIONS];
 
 export const MISTAKE_TAGS: Record<string, Record<string, MistakeId>> = {
   tt130: { '0': 'dau-phay', '1': 'dau-phay', '3': 'dau-phay' }, // dời dấu phẩy sai chiều / sai số chữ số
@@ -2187,4 +2208,4 @@ const TOAN_EXAMS: Exam[] = [
 ];
 
 /** Đề của mọi môn – lọc theo môn bằng examSubject(exam) */
-export const EXAMS: Exam[] = [...TOAN_EXAMS, ...TV_EXAMS, ...KH_EXAMS, ...CN_EXAMS, ...LS_EXAMS, ...TH_EXAMS, ...TA_EXAMS];
+export const EXAMS: Exam[] = [...TOAN_EXAMS, ...TOAN_HK2_EXAMS, ...TOAN_VAO6_EXAMS, ...TV_EXAMS, ...KH_EXAMS, ...CN_EXAMS, ...LS_EXAMS, ...TH_EXAMS, ...TA_EXAMS];

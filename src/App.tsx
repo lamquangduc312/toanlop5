@@ -35,8 +35,8 @@ import { computeStars, DAILY_ROUND_GOAL } from './lib/stars';
 import { useQuizFullscreen } from './lib/fullscreen';
 import { computeStats } from './lib/stats';
 import { countGuestAttempts, importGuestAttempts, loadAttempts, saveAttempt, type DataSource, type Owner } from './lib/storage';
-import { loadSubject, saveSubject } from './subjects';
-import type { Attempt, QuizSession, SaveState, Subject, TopicId } from './types';
+import { loadMathTrack, loadSubject, saveMathTrack, saveSubject } from './subjects';
+import type { Attempt, MathTrack, QuizSession, SaveState, Subject, TopicId } from './types';
 import { EXAMS, TOPICS } from './mockData';
 
 /** Tab mở đầu tiên của mỗi môn */
@@ -60,6 +60,7 @@ export default function App() {
   const account = useAccount();
   const { user, child, ready, replaceChild } = account;
   const [subject, setSubjectState] = useState<Subject>(loadSubject);
+  const [mathTrack, setMathTrackState] = useState<MathTrack>(loadMathTrack);
   // Tiếng Việt: mở tab Viết văn trước (ưu tiên ôn đoạn văn); Khoa học: mở tab Học thuộc đề cương
   const [tab, setTab] = useState<Tab>(() => HOME_TAB[loadSubject()]);
   const [screen, setScreen] = useState<Screen>({ kind: 'home' });
@@ -175,6 +176,11 @@ export default function App() {
     setScreen({ kind: 'home' });
   };
 
+  const changeMathTrack = (t: MathTrack) => {
+    setMathTrackState(t);
+    saveMathTrack(t);
+  };
+
   const goHome = (nextTab?: Tab) => {
     if (nextTab) setTab(nextTab);
     setScreen({ kind: 'home' });
@@ -238,6 +244,7 @@ export default function App() {
     // Đề mô phỏng mới: làm lại đúng đề đó; đề mô phỏng kiểu cũ: tạo đề mới
     if (session.refId === 'mock-ck1') return startMock();
     if (isMockRef(session.refId)) return start({ ...session, questions: session.questions });
+    if (session.refId === 'random-hk2' || session.refId === 'random-vao6') return start(buildRandomExamSession('toan', session.refId.slice(7) as MathTrack));
     if (session.refId.startsWith('random-')) return start(buildRandomExamSession(session.refId.slice(7) as Subject));
     startExam(session.refId);
   };
@@ -276,6 +283,8 @@ export default function App() {
 
           {screen.kind === 'home' && tab === 'topics' && <TopicList
               subject={subject}
+              mathTrack={mathTrack}
+              onMathTrack={changeMathTrack}
               stats={stats}
               roundsDone={roundsToday(attempts)}
               onStart={startTopic}
@@ -287,12 +296,14 @@ export default function App() {
           {screen.kind === 'home' && tab === 'exams' && (
             <ExamList
               subject={subject}
+              mathTrack={mathTrack}
+              onMathTrack={changeMathTrack}
               stats={stats}
               attempts={attempts}
               mocks={mocks}
               mockPriority={mockPriority(attempts, stats.needReviewIds)}
               onStart={startExam}
-              onStartRandom={() => start(buildRandomExamSession(subject))}
+              onStartRandom={() => start(buildRandomExamSession(subject, subject === 'toan' ? mathTrack : undefined))}
               onStartMock={startMock}
               onStartTopic={startTopic}
               onReviewDaiKim={startDaiKimReview}

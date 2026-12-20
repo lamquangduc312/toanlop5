@@ -594,4 +594,55 @@ export const FIGURES: Record<string, string> = {
   ),
   'st-hop-chu-nhat': hopChuNhat(),
   'st-lap-phuong': lapPhuong(),
+  'tk-stem': svg(
+    240,
+    210,
+    // Tâm (110,105), r=80. Khối 5: 50% (nửa trái, từ 12h ngược chiều tới 6h), Khối 3: 20% (72°), Khối 4: 30% (108°)
+    `<path d="M110,105 L110,25 A80,80 0 0,0 110,185 Z" fill="#86efac"/>` +
+      `<path d="M110,105 L110,25 A80,80 0 0,1 186,80 Z" fill="#7dd3fc"/>` +
+      `<path d="M110,105 L186,80 A80,80 0 0,1 110,185 Z" fill="#fdba74"/>` +
+      `<circle cx="110" cy="105" r="80" fill="none"/>` +
+      text(68, 102, 'Khối 5') +
+      text(68, 120, '50%') +
+      text(142, 62, 'Khối 3') +
+      text(142, 78, '20%') +
+      text(146, 134, 'Khối 4') +
+      text(146, 150, '30%'),
+  ),
+  'v6-canh-hoa': svg(
+    240,
+    140,
+    // Hai hình vuông cạnh 90 (từ x=30..210, y=30..120), giao điểm trên M=(120,30)
+    `<rect x="30" y="30" width="90" height="90" fill="#fff"/>` +
+      `<rect x="120" y="30" width="90" height="90" fill="#fff"/>` +
+      // Cánh hoa trái: cung tâm (120,120) từ (30,120)->(120,30) và cung tâm (30,30) từ (120,30)->(30,120)
+      `<path d="M30,120 A90,90 0 0,1 120,30 A90,90 0 0,1 30,120 Z" fill="${GREEN}"/>` +
+      // Cánh hoa phải: cung tâm (120,120) từ (120,30)->(210,120) và cung tâm (210,30) từ (210,120)->(120,30)
+      `<path d="M120,30 A90,90 0 0,1 210,120 A90,90 0 0,1 120,30 Z" fill="${GREEN}"/>` +
+      text(75, 22, '4 cm', 'middle', '#0369a1'),
+  ),
+  'v6-thang-cheo': (() => {
+    const A: P = [75, 25];
+    const B: P = [185, 25];
+    const C: P = [235, 135];
+    const D: P = [25, 135];
+    // Giao điểm O của AC (75,25)->(235,135) và BD (185,25)->(25,135): y = 25 + 110*(110/(110+210)) = 62.8, x = 130
+    const O: P = [130, 63];
+    return svg(
+      260,
+      160,
+      poly([A, B, O], LIGHT) +
+        poly([O, C, D], SHADE) +
+        poly([A, B, C, D], 'none') +
+        line(A, C) +
+        line(B, D) +
+        text(A[0] - 6, A[1] - 6, 'A', 'end') +
+        text(B[0] + 6, B[1] - 6, 'B', 'start') +
+        text(C[0] + 6, C[1] + 6, 'C', 'start') +
+        text(D[0] - 6, D[1] + 6, 'D', 'end') +
+        text(O[0], O[1] + 20, 'O') +
+        text(130, 48, '25', 'middle', '#0369a1') +
+        text(130, 114, '64', 'middle', '#c2410c'),
+    );
+  })(),
 };

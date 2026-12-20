@@ -1,17 +1,20 @@
 import { ChevronDown, Play, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
-import { examSubject, EXAMS, QUESTION_MAP, TOPICS } from '../mockData';
-import { SUBJECTS } from '../subjects';
+import { examSubject, examTrack, EXAMS, QUESTION_MAP, TOPICS } from '../mockData';
+import { MATH_TRACKS, SUBJECTS } from '../subjects';
 import { formatScore } from '../lib/grading';
 import { examMistakes, type ExamMistake } from '../lib/examReview';
 import { scoreLevel, ScoreLegend, ScoreRange, TONES } from './ScoreLevel';
 import { daiKimExamsOf, daiKimWrongIds, examWrongIds, isDaiKimExam, RANDOM_EXAM_PER_TOPIC_COUNT, randomExamSize } from '../lib/session';
 import { isMockRef, type TopicWeight } from '../lib/mock';
-import type { Attempt, Exam, Stats, Subject, TopicId } from '../types';
+import type { Attempt, Exam, MathTrack, Stats, Subject, TopicId } from '../types';
 import ExamMistakesPanel from './ExamMistakesPanel';
+import MathTrackSwitch from './MathTrackSwitch';
 
 interface Props {
   subject: Subject;
+  mathTrack: MathTrack;
+  onMathTrack: (t: MathTrack) => void;
   stats: Stats;
   attempts: Attempt[];
   /** Đề mô phỏng cuối kì I đã làm (mới nhất trước) */
@@ -322,26 +325,27 @@ function ExamGroupBlock({
       </button>
       {!collapsed && (
         <div className="mt-3">
-          <ExamGrid exams={exams} stats={stats} attempts={attempts} compact={id === 'school'} onStart={onStart} onFixExam={onFixExam} />
+          <ExamGrid exams={exams} stats={stats} attempts={attempts} compact={id === 'school' && mathTrack === 'hk1'} onStart={onStart} onFixExam={onFixExam} />
         </div>
       )}
     </div>
   );
 }
 
-export default function ExamList({ subject, stats, attempts, mocks, mockPriority, onStart, onStartRandom, onStartMock, onStartTopic, onReviewDaiKim, onFixExam }: Props) {
+export default function ExamList({ subject, mathTrack, onMathTrack, stats, attempts, mocks, mockPriority, onStart, onStartRandom, onStartMock, onStartTopic, onReviewDaiKim, onFixExam }: Props) {
   const mockScores = Object.entries(stats.examSummary).filter(([id]) => id === 'mock-ck1' || isMockRef(id)).map(([, v]) => v.best);
   const mockBest = mockScores.length ? Math.max(...mockScores) : null;
   const [allMocks, setAllMocks] = useState(false);
   const priority = mockPriority.filter((p) => p.ever > 0).slice(0, 4);
   const info = SUBJECTS[subject];
-  const exams = EXAMS.filter((e) => examSubject(e) === subject);
+  const trackInfo = subject === 'toan' ? MATH_TRACKS.find((t) => t.id === mathTrack) : undefined;
+  const exams = EXAMS.filter((e) => examSubject(e) === subject && (subject !== 'toan' || examTrack(e) === mathTrack));
   const daiKimExams = exams.filter((e) => examGroup(e) === 'daikim');
   const bookExams = exams.filter((e) => examGroup(e) === 'book');
   const reviewExams = exams.filter((e) => examGroup(e) === 'review');
   const schoolExams = exams.filter((e) => examGroup(e) === 'school');
   const gk1Exams = exams.filter((e) => examGroup(e) === 'gk1');
-  const randomSize = randomExamSize(subject);
+  const randomSize = randomExamSize(subject, subject === 'toan' ? mathTrack : undefined);
   const [collapsed, setCollapsed] = useState<string[]>(loadCollapsed);
   const toggle = (id: ExamGroup) => {
     const next = collapsed.includes(id) ? collapsed.filter((x) => x !== id) : [...collapsed, id];
@@ -371,8 +375,8 @@ export default function ExamList({ subject, stats, attempts, mocks, mockPriority
     <section className="space-y-4 sm:space-y-6">
       {/* Dải tiêu đề gọn: tên + mẹo + chú thích màu trên một hàng (màn rộng), xuống dòng gọn trên điện thoại */}
       <div className="card flex flex-wrap items-center gap-x-4 gap-y-2 bg-gradient-to-r from-indigo-100 via-sky-50 to-emerald-100 px-4 py-3 sm:px-5">
-        <h1 className="whitespace-nowrap text-xl font-extrabold text-slate-800 sm:text-2xl">
-          <span aria-hidden>⏰</span> Làm cả đề {info.name} – {info.examMin} phút
+        <h1 className="text-xl font-extrabold text-slate-800 sm:whitespace-nowrap sm:text-2xl">
+          <span aria-hidden>⏰</span> Làm cả đề {info.name}{trackInfo ? ` (${trackInfo.short})` : ''} – {trackInfo?.examMin ?? info.examMin} phút
         </h1>
         <div className="hidden flex-wrap gap-1.5 md:flex">
           {info.examTips.map((tip) => (
@@ -386,10 +390,12 @@ export default function ExamList({ subject, stats, attempts, mocks, mockPriority
         </div>
       </div>
 
-      {/* Đề kiểm tra / phiếu ôn của trường: đầu tab, trên Đề mô phỏng (phụ huynh 15/12/2026) */}
-      {group('school', '🏫 Đề kiểm tra của trường', schoolExams, 1)}
+      {subject === 'toan' && <MathTrackSwitch track={mathTrack} onChange={onMathTrack} />}
 
-      {subject === 'toan' && (
+      {/* Đề kiểm tra / phiếu ôn của trường: đầu tab, trên Đề mô phỏng (phụ huynh 15/12/2026) */}
+      {group('school', subject === 'toan' && mathTrack === 'vao6' ? '🎓 Đề thi ĐGNL vào lớp 6 các trường' : subject === 'toan' && mathTrack === 'hk2' ? '🏫 Đề ôn tập & kiểm tra Học kỳ 2' : '🏫 Đề kiểm tra của trường', schoolExams, 1)}
+
+      {subject === 'toan' && mathTrack === 'hk1' && (
         <div className="space-y-3 rounded-3xl border-2 border-indigo-200 bg-indigo-50/60 p-3 sm:p-5">
           <button
             onClick={onStartMock}

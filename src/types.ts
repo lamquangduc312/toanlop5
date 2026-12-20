@@ -27,6 +27,17 @@ export type TopicId =
   | 'hinh-tron'
   | 'hinh-ghep'
   | 'hinh-khoi'
+  // ===== Toán Học kỳ 2 =====
+  | 'ti-so-phan-tram'
+  | 'don-vi-thoi-gian'
+  | 'chuyen-dong-deu'
+  | 'thong-ke-xac-suat'
+  | 'hinh-khoi-hk2'
+  // ===== Toán ĐGNL vào lớp 6 =====
+  | 'v6-so-hoc'
+  | 'v6-hinh-hoc'
+  | 'v6-loi-van'
+  | 'v6-logic'
   // ===== Tiếng Việt =====
   | 'tv-doc-hieu'
   | 'tv-diep-tu'
@@ -69,6 +80,9 @@ export type TopicId =
 /** Môn học: mỗi chủ đề thuộc một môn (không ghi = Toán) */
 export type Subject = 'toan' | 'tv' | 'kh' | 'cn' | 'ls' | 'th' | 'ta';
 
+/** Chặng học của môn Toán: Học kỳ 1 (mặc định nếu không ghi), Học kỳ 2, ĐGNL vào lớp 6 */
+export type MathTrack = 'hk1' | 'hk2' | 'vao6';
+
 export interface Topic {
   id: TopicId;
   name: string;
@@ -90,6 +104,8 @@ export interface Topic {
   parent?: TopicId;
   /** Môn học (không ghi = Toán) */
   subject?: Subject;
+  /** Chặng học môn Toán (không ghi = 'hk1') */
+  track?: MathTrack;
   /** Không có trong phạm vi kiểm tra cuối kì I của Sở (vẫn luyện được, xếp cuối gợi ý, không vào đề mô phỏng) */
   outOfScope?: boolean;
 }
@@ -166,6 +182,8 @@ export interface Exam {
   questionIds: string[];
   /** Môn học (không ghi = Toán) */
   subject?: Subject;
+  /** Chặng học môn Toán (không ghi = 'hk1') */
+  track?: MathTrack;
 }
 
 export type QuizMode = 'topic' | 'exam' | 'review';
