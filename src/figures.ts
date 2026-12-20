@@ -645,4 +645,98 @@ export const FIGURES: Record<string, string> = {
         text(130, 114, '64', 'middle', '#c2410c'),
     );
   })(),
+  'gk2-d1-c2': svg(
+    360,
+    240,
+    // 4 hình khai triển hình hộp chữ nhật (A, B, C hợp lệ; D hai đáy cùng phía)
+    text(18, 28, 'A.', 'start') +
+      cells(38, 18, 22, [
+        [1, 0], [1, 1], [1, 2], [1, 3],
+        [0, 2], [2, 2],
+      ]) +
+      text(192, 28, 'B.', 'start') +
+      cells(212, 18, 22, [
+        [1, 0], [1, 1], [1, 2], [1, 3],
+        [2, 0], [0, 2],
+      ]) +
+      text(18, 142, 'C.', 'start') +
+      cells(38, 132, 22, [
+        [1, 0], [1, 1], [1, 2], [1, 3],
+        [0, 0], [2, 2],
+      ]) +
+      text(192, 142, 'D.', 'start') +
+      cells(212, 132, 22, [
+        [1, 0], [1, 1], [1, 2], [1, 3],
+        [2, 0], [2, 2],
+      ]),
+  ),
+  'gk2-d1-b2': svg(
+    240,
+    190,
+    // Khối gỗ ghép: đế xanh 5×3×2, khối vàng 2×2×5, khối đỏ 1×2×3
+    // Vẽ giản lược mặt chiếu phối cảnh rõ kích thước
+    `<rect x="45" y="110" width="130" height="50" fill="#86efac"/>` +
+      `<rect x="45" y="30" width="52" height="80" fill="#fde047"/>` +
+      `<rect x="97" y="62" width="26" height="48" fill="#fca5a5"/>` +
+      line([35, 30], [35, 160]) +
+      text(29, 98, '8 cm', 'end', '#c2410c') +
+      text(71, 22, '2 cm', 'middle', '#0369a1') +
+      text(132, 92, '3 cm', 'start', '#c2410c') +
+      text(110, 178, '5 cm (sâu 2 cm · cao đế 3 cm)', 'middle', '#0369a1'),
+  ),
+  'gk2-d2-c1': svg(
+    360,
+    220,
+    // Hình lập phương mẫu (mặt trước có chấm tròn, mặt trên xám) + 4 mảnh bìa A, B, C, D
+    `<rect x="18" y="25" width="32" height="32" fill="#fff"/>` +
+      `<polygon points="18,25 30,13 62,13 50,25" fill="#94a3b8"/>` +
+      `<polygon points="50,25 62,13 62,45 50,57" fill="#fff"/>` +
+      `<circle cx="34" cy="41" r="4" fill="#64748b" stroke="none"/>` +
+      // A
+      cells(86, 20, 16, [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1], [3, 1]]) +
+      `<circle cx="110" cy="44" r="3" fill="#64748b" stroke="none"/>` +
+      `<rect x="102" y="68" width="16" height="16" fill="#94a3b8"/>` +
+      text(110, 102, 'A') +
+      // B
+      cells(154, 20, 16, [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1], [3, 1]]) +
+      `<rect x="154" y="36" width="16" height="16" fill="#94a3b8"/>` +
+      `<circle cx="194" cy="44" r="3" fill="#64748b" stroke="none"/>` +
+      text(178, 102, 'B') +
+      // C (đúng: chấm và xám kề nhau)
+      cells(222, 20, 16, [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1], [3, 1]]) +
+      `<circle cx="246" cy="60" r="3" fill="#64748b" stroke="none"/>` +
+      `<rect x="238" y="68" width="16" height="16" fill="#94a3b8"/>` +
+      text(246, 102, 'C') +
+      // D
+      cells(290, 20, 16, [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1], [3, 1]]) +
+      `<rect x="306" y="20" width="16" height="16" fill="#94a3b8"/>` +
+      `<rect x="290" y="36" width="16" height="16" fill="#94a3b8"/>` +
+      `<rect x="322" y="36" width="16" height="16" fill="#94a3b8"/>` +
+      `<rect x="306" y="52" width="16" height="16" fill="#94a3b8"/>` +
+      `<circle cx="314" cy="44" r="3" fill="#64748b" stroke="none"/>` +
+      text(314, 102, 'D'),
+  ),
+  'gk2-d3-c6': svg(
+    360,
+    180,
+    // Hình khai triển dấu + - × ÷ và 4 hình lập phương A, B, C, D
+    cells(235, 22, 26, [[0, 2, '×'], [1, 0, '+'], [1, 1], [1, 2, '−'], [1, 3], [2, 1, '÷']]) +
+      // A, B, C, D bên trái
+      `<rect x="18" y="34" width="32" height="32" fill="#fff"/>` +
+      `<polygon points="18,34 30,22 62,22 50,34" fill="#fff"/>` +
+      `<polygon points="50,34 62,22 62,54 50,66" fill="#fff"/>` +
+      text(34, 55, '−') + text(40, 31, '×') + text(56, 49, '+') + text(36, 86, 'A') +
+      `<rect x="74" y="34" width="32" height="32" fill="#fff"/>` +
+      `<polygon points="74,34 86,22 118,22 106,34" fill="#fff"/>` +
+      `<polygon points="106,34 118,22 118,54 106,66" fill="#fff"/>` +
+      text(90, 55, '÷') + text(96, 31, '−') + text(112, 49, '×') + text(92, 86, 'B') +
+      `<rect x="130" y="34" width="32" height="32" fill="#fff"/>` +
+      `<polygon points="130,34 142,22 174,22 162,34" fill="#fff"/>` +
+      `<polygon points="162,34 174,22 174,54 162,66" fill="#fff"/>` +
+      text(146, 55, '−') + text(152, 31, '+') + text(168, 49, '÷') + text(148, 86, 'C') +
+      `<rect x="186" y="34" width="32" height="32" fill="#fff"/>` +
+      `<polygon points="186,34 198,22 230,22 218,34" fill="#fff"/>` +
+      `<polygon points="218,34 230,22 230,54 218,66" fill="#fff"/>` +
+      text(202, 55, '−') + text(208, 31, '×') + text(224, 49, '÷') + text(204, 86, 'D'),
+  ),
 };
