@@ -1,12 +1,13 @@
 import { Loader2, RefreshCw, RotateCcw } from 'lucide-react';
 import { useMemo } from 'react';
 import { pathOf, QUESTION_MAP, TOPICS } from '../mockData';
-import { SUBJECTS } from '../subjects';
+import { MATH_TRACKS, SUBJECTS } from '../subjects';
 import { formatDuration, formatScore } from '../lib/grading';
-import type { Attempt, Stats, Subject, TopicId } from '../types';
+import type { Attempt, MathTrack, Stats, Subject, TopicId } from '../types';
 import { useLearner } from '../lib/account';
 import { weeklyProgress } from '../lib/progress';
-import { attemptSubject } from '../lib/stats';
+import { attemptSubject, attemptTrack } from '../lib/stats';
+import MathTrackSwitch from './MathTrackSwitch';
 import MistakeStats from './MistakeStats';
 import WeeklyProgress from './WeeklyProgress';
 import ProgressBar from './ProgressBar';
@@ -16,6 +17,8 @@ import { questionsOfTopic } from '../lib/session';
 
 interface Props {
   subject: Subject;
+  mathTrack: MathTrack;
+  onMathTrack: (t: MathTrack) => void;
   stats: Stats;
   attempts: Attempt[];
   loading: boolean;
@@ -41,7 +44,7 @@ function StatCard({ emoji, label, value, cls }: { emoji: string; label: string; 
   );
 }
 
-export default function StatsDashboard({ subject, stats, attempts: allAttempts, loading, onRefresh, onPracticeTopic, onReview, onPracticeQuestions, onFixTopic }: Props) {
+export default function StatsDashboard({ subject, mathTrack, onMathTrack, stats, attempts: allAttempts, loading, onRefresh, onPracticeTopic, onReview, onPracticeQuestions, onFixTopic }: Props) {
   const wrongSet = new Set(stats.needReviewIds);
   const wrongOf = (id: TopicId) => questionsOfTopic(id).filter((q) => wrongSet.has(q.id)).length;
   /** Chủ đề (dạng lá) còn câu sai, nhiều nhất trước */
@@ -49,11 +52,17 @@ export default function StatsDashboard({ subject, stats, attempts: allAttempts, 
     .filter((x) => x.n > 0)
     .sort((a, b) => b.n - a.n);
   const { name } = useLearner();
-  // Chỉ xét bài làm của môn đang chọn
-  const attempts = useMemo(() => allAttempts.filter((a) => attemptSubject(a) === subject), [allAttempts, subject]);
-  const weeks = useMemo(() => weeklyProgress(attempts, subject), [attempts, subject]);
-  const parts = pathOf(subject);
+  // Chỉ xét bài làm của môn (và chặng học nếu là Toán) đang chọn
+  const track = subject === 'toan' ? mathTrack : undefined;
+  const attempts = useMemo(
+    () => allAttempts.filter((a) => attemptSubject(a) === subject && (!track || attemptTrack(a) === track)),
+    [allAttempts, subject, track],
+  );
+  const weeks = useMemo(() => weeklyProgress(attempts, subject, 8, track), [attempts, subject, track]);
+  const parts = pathOf(subject, track);
   const info = SUBJECTS[subject];
+  const trackInfo = track ? MATH_TRACKS.find((t) => t.id === track) : undefined;
+  const examMin = trackInfo?.examMin ?? info.examMin;
   return (
     <section className="space-y-6">
       <div className="card relative overflow-hidden bg-gradient-to-br from-emerald-100 via-teal-50 to-sky-100 p-6">
@@ -66,9 +75,11 @@ export default function StatsDashboard({ subject, stats, attempts: allAttempts, 
         </button>
       </div>
 
+      {subject === 'toan' && <MathTrackSwitch track={mathTrack} onChange={onMathTrack} />}
+
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard emoji="🔥" label="Lượt làm bài" value={String(stats.totalAttempts)} cls="border-orange-200 bg-orange-50" />
-        <StatCard emoji="📝" label={`Đề ${info.examMin} phút đã làm`} value={String(stats.examAttempts)} cls="border-indigo-200 bg-indigo-50" />
+        <StatCard emoji="📝" label={`Đề ${examMin} phút đã làm`} value={String(stats.examAttempts)} cls="border-indigo-200 bg-indigo-50" />
         <StatCard emoji="📊" label="Điểm TB các đề" value={stats.avgExamScore != null ? formatScore(stats.avgExamScore) : '–'} cls="border-sky-200 bg-sky-50" />
         <StatCard emoji="🏆" label="Điểm đề cao nhất" value={stats.bestExamScore != null ? formatScore(stats.bestExamScore) : '–'} cls="border-amber-200 bg-amber-50" />
       </div>

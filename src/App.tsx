@@ -122,7 +122,10 @@ export default function App() {
     if (ready && user && account.children.length === 0) setPanelOpen(true);
   }, [ready, user, account.children.length]);
 
-  const stats = useMemo(() => computeStats(attempts, subject), [attempts, subject]);
+  const stats = useMemo(
+    () => computeStats(attempts, subject, subject === 'toan' ? mathTrack : undefined),
+    [attempts, subject, mathTrack],
+  );
   const stars = useMemo(() => computeStars(attempts), [attempts]);
 
   const learner: LearnerInfo = useMemo(
@@ -292,7 +295,9 @@ export default function App() {
               onOpenFormulas={() => goHome('formulas')}
               onFix={startTopicFix}
             />}
-          {screen.kind === 'home' && tab === 'formulas' && subject === 'toan' && <FormulaBook onPractice={startTopic} />}
+          {screen.kind === 'home' && tab === 'formulas' && subject === 'toan' && (
+            <FormulaBook mathTrack={mathTrack} onMathTrack={changeMathTrack} onPractice={startTopic} />
+          )}
           {screen.kind === 'home' && tab === 'exams' && (
             <ExamList
               subject={subject}
@@ -313,6 +318,8 @@ export default function App() {
           {screen.kind === 'home' && tab === 'stats' && (
             <StatsDashboard
               subject={subject}
+              mathTrack={mathTrack}
+              onMathTrack={changeMathTrack}
               stats={stats}
               attempts={attempts}
               loading={loading}

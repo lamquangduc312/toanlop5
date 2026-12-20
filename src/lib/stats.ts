@@ -1,5 +1,5 @@
-import { QUESTION_MAP, subjectOfTopic, TOPICS, topicsOf } from '../mockData';
-import type { Attempt, MistakeId, Stats, Subject, TopicLevel, TopicStat } from '../types';
+import { EXAMS, QUESTION_MAP, subjectOfTopic, TOPICS, topicsOf, topicTrack } from '../mockData';
+import type { Attempt, MathTrack, MistakeId, Stats, Subject, TopicLevel, TopicStat } from '../types';
 import { detectMistake } from './mistakes';
 
 /** Chủ đề con → chủ đề cha; chủ đề cũ 'loi-van' cũng là cha của chính nó */
@@ -28,9 +28,29 @@ export function attemptSubject(at: Attempt): Subject {
   return subjectOfTopic(QUESTION_MAP[r.questionId]?.topicId ?? r.topicId);
 }
 
-/** Thống kê của một môn: chỉ xét các bài làm và chủ đề của môn đó */
-export function computeStats(allAttempts: Attempt[], subject: Subject = 'toan'): Stats {
-  const attempts = allAttempts.filter((a) => attemptSubject(a) === subject);
+const TOPIC_BY_ID = new Map(TOPICS.map((t) => [t.id, t]));
+const EXAM_BY_ID = new Map(EXAMS.map((e) => [e.id, e]));
+
+/** Chặng học của một bài làm môn Toán (hk1 / hk2 / vao6) */
+export function attemptTrack(at: Attempt): MathTrack {
+  const r = at.results?.[0];
+  if (r) {
+    const tid = QUESTION_MAP[r.questionId]?.topicId ?? r.topicId;
+    const t = TOPIC_BY_ID.get(tid);
+    if (t) return topicTrack(t);
+  }
+  const ex = EXAM_BY_ID.get(at.refId.replace(/^fix-/, ''));
+  if (ex?.track) return ex.track;
+  if (at.refId === 'random-hk2') return 'hk2';
+  if (at.refId === 'random-vao6') return 'vao6';
+  return 'hk1';
+}
+
+/** Thống kê của một môn (và theo chặng học nếu là Toán): chỉ xét các bài làm và chủ đề của môn/chặng đó */
+export function computeStats(allAttempts: Attempt[], subject: Subject = 'toan', track?: MathTrack): Stats {
+  const attempts = allAttempts.filter(
+    (a) => attemptSubject(a) === subject && (!track || subject !== 'toan' || attemptTrack(a) === track),
+  );
   const chronological = [...attempts].sort((a, b) => a.createdAt - b.createdAt);
 
   const latestByQuestion = new Map<string, boolean>();
@@ -70,7 +90,7 @@ export function computeStats(allAttempts: Attempt[], subject: Subject = 'toan'):
     if (at.mode === 'topic') addScore(topicRounds, at.refId, at.score10);
   }
 
-  const topicStats: TopicStat[] = topicsOf(subject).map((t) => {
+  const topicStats: TopicStat[] = topicsOf(subject, track).map((t) => {
     const recent = (topicHistory[t.id] ?? []).slice(-RECENT_WINDOW);
     const correct = recent.filter(Boolean).length;
     const accuracy = recent.length ? correct / recent.length : null;

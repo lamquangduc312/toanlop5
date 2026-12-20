@@ -2,8 +2,9 @@
  * Tiến bộ theo tuần (tuần bắt đầu thứ Hai): điểm đề trung bình và tỉ lệ đúng của từng phần trong lộ trình.
  */
 import { pathOf, QUESTION_MAP } from '../mockData';
-import type { Attempt, Subject, TopicId } from '../types';
+import type { Attempt, MathTrack, Subject, TopicId } from '../types';
 import { weekKey } from './stars';
+import { attemptTrack } from './stats';
 
 
 export interface WeekRow {
@@ -24,11 +25,12 @@ function mondayLabel(ts: number): string {
 }
 
 /** Các tuần có làm bài gần nhất (tối đa `weeks` tuần), xếp từ cũ đến mới */
-export function weeklyProgress(attempts: Attempt[], subject: Subject = 'toan', weeks = 8): WeekRow[] {
-  const path = pathOf(subject);
+export function weeklyProgress(attempts: Attempt[], subject: Subject = 'toan', weeks = 8, track?: MathTrack): WeekRow[] {
+  const path = pathOf(subject, track);
   const PART_OF = new Map<TopicId, number>(path.flatMap((part, i) => part.topics.map((t) => [t, i] as const)));
   const map = new Map<string, { label: string; exams: number[]; correct: number[]; total: number[] }>();
   for (const at of attempts) {
+    if (track && subject === 'toan' && attemptTrack(at) !== track) continue;
     const key = weekKey(at.createdAt);
     const w = map.get(key) ?? {
       label: mondayLabel(at.createdAt),
