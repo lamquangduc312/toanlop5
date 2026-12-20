@@ -286,6 +286,7 @@ function ExamGroupBlock({
   exams,
   stats,
   attempts,
+  compact,
   collapsed,
   onToggle,
   onStart,
@@ -297,6 +298,7 @@ function ExamGroupBlock({
   exams: Exam[];
   stats: Stats;
   attempts: Attempt[];
+  compact?: boolean;
   collapsed: boolean;
   onToggle: () => void;
   onStart: (examId: string) => void;
@@ -325,7 +327,7 @@ function ExamGroupBlock({
       </button>
       {!collapsed && (
         <div className="mt-3">
-          <ExamGrid exams={exams} stats={stats} attempts={attempts} compact={id === 'school' && mathTrack === 'hk1'} onStart={onStart} onFixExam={onFixExam} />
+          <ExamGrid exams={exams} stats={stats} attempts={attempts} compact={compact} onStart={onStart} onFixExam={onFixExam} />
         </div>
       )}
     </div>
@@ -364,6 +366,7 @@ export default function ExamList({ subject, mathTrack, onMathTrack, stats, attem
       exams={list}
       stats={stats}
       attempts={attempts}
+      compact={id === 'school' && (subject !== 'toan' || mathTrack === 'hk1')}
       collapsed={collapsed.includes(id)}
       onToggle={() => toggle(id)}
       onStart={onStart}
