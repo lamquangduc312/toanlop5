@@ -52,10 +52,25 @@ export function Figure({ svg, className = '' }: { svg: string; className?: strin
 /** Bài đã thu gọn – giữ nguyên khi bé chuyển sang câu khác cùng bài đọc */
 const collapsedPassages = new Set<string>();
 
-/** Bài đọc của câu đọc hiểu – thu gọn / mở rộng được */
-export function PassageBox({ id }: { id: string }) {
+/** Tô sáng manh mối trong một đoạn văn bản nếu khớp */
+function renderWithClue(text: string, clue?: string) {
+  if (!clue) return text;
+  const idx = text.toLowerCase().indexOf(clue.toLowerCase());
+  if (idx < 0) return text;
+  return (
+    <>
+      {text.slice(0, idx)}
+      <mark className="rounded bg-amber-200 px-1 font-semibold text-slate-900">{text.slice(idx, idx + clue.length)}</mark>
+      {text.slice(idx + clue.length)}
+    </>
+  );
+}
+
+/** Bài đọc của câu đọc hiểu – thu gọn / mở rộng được; sau khi kiểm tra hiện manh mối & nút dịch */
+export function PassageBox({ id, clue, showFeedback }: { id: string; clue?: string; showFeedback?: boolean }) {
   const p = PASSAGES[id];
   const [open, setOpenState] = useState(() => !collapsedPassages.has(id));
+  const [showVi, setShowVi] = useState(false);
   const setOpen = (f: (o: boolean) => boolean) =>
     setOpenState((o) => {
       const next = f(o);
@@ -64,6 +79,7 @@ export function PassageBox({ id }: { id: string }) {
       return next;
     });
   if (!p) return null;
+  const activeClue = showFeedback ? clue : undefined;
   return (
     <div className="mb-4 rounded-2xl border-2 border-sky-200 bg-sky-50/70 lg:mb-0">
       <button
@@ -91,12 +107,24 @@ export function PassageBox({ id }: { id: string }) {
             <div className="space-y-2 text-[17px] leading-relaxed text-slate-700">
               {p.text.split('\n').map((para, i) => (
                 <p key={i} className="whitespace-pre-line indent-6">
-                  {para}
+                  {renderWithClue(para, activeClue)}
                 </p>
               ))}
             </div>
           )}
           {p.author && <p className="mt-2 text-right text-sm italic text-slate-500">{p.author}</p>}
+          {showFeedback && p.translation && (
+            <div className="mt-3 border-t border-sky-200 pt-2.5">
+              <button
+                type="button"
+                onClick={() => setShowVi((v) => !v)}
+                className="btn btn-white px-3 py-1.5 text-sm"
+              >
+                {showVi ? 'Ẩn dịch tiếng Việt' : '🇻🇳 Xem dịch bài đọc'}
+              </button>
+              {showVi && <p className="mt-2 rounded-xl bg-white/80 p-3 text-sm leading-relaxed text-slate-700">{p.translation}</p>}
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -309,7 +337,7 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
 
       {/* Bài đọc TV: màn hình rộng đặt cạnh câu hỏi → câu hỏi và ô trả lời luôn ở trên, không bị bài đọc đẩy xuống */}
       <div className={q.passage ? 'lg:grid lg:grid-cols-2 lg:items-start lg:gap-6' : ''}>
-        {q.passage && <PassageBox id={q.passage} />}
+        {q.passage && <PassageBox id={q.passage} clue={q.clue} showFeedback={showFeedback} />}
 
         <div>
           {/* Câu có hình: màn hình rộng đặt hình bên phải → ô trả lời nằm ngay dưới đề bài */}
@@ -431,6 +459,17 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
               <div className="mt-3 rounded-xl border-2 border-amber-200 bg-amber-50 p-3.5 text-slate-700">
                 <p className="mb-1 font-display text-lg font-bold text-amber-700">💡 Hướng dẫn giải</p>
                 <p className="whitespace-pre-line leading-relaxed">{q.explanation}</p>
+                {q.audio && q.audio.includes('.') && (
+                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-amber-200/70 pt-2">
+                    <span className="text-xs font-bold text-amber-800">🔊 Nghe từng câu:</span>
+                    {q.audio
+                      .split(/(?<=[.!?])\s+/)
+                      .filter(Boolean)
+                      .map((sent, idx) => (
+                        <SpeakButton key={idx} text={sent} className="!h-9 !w-9" />
+                      ))}
+                  </div>
+                )}
                 <p className="mt-2 text-xs text-slate-400">Nguồn: {q.source}</p>
               </div>
             </div>

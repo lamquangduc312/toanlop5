@@ -129,12 +129,26 @@ interface BaseQuestion {
   mistakes?: Record<string, MistakeId>;
   /** Mã bài đọc (PASSAGES) – hiện trong khung thu gọn được phía trên đề bài */
   passage?: string;
+  /** Câu/cụm manh mối trong bài đọc – tự động tô sáng sau khi bé kiểm tra đáp án */
+  clue?: string;
   /** Câu nghe (Tiếng Anh): đoạn tiếng Anh máy đọc khi bé bấm 🔊 – không hiện chữ tới khi chấm */
   audio?: string;
 }
 
 /** Các loại lỗi hay gặp */
-export type MistakeId = 'chia-2' | 'ban-kinh' | 'dau-phay' | 'mot-chu-so' | 'chieu-cao' | 'ti-so' | 'cong-thuc' | 'rut-gon';
+export type MistakeId =
+  | 'chia-2'
+  | 'ban-kinh'
+  | 'dau-phay'
+  | 'mot-chu-so'
+  | 'chieu-cao'
+  | 'ti-so'
+  | 'cong-thuc'
+  | 'rut-gon'
+  | 'ta-chia-dong-tu'
+  | 'ta-chinh-ta'
+  | 'ta-gioi-tu-tu-loai'
+  | 'ta-trong-am';
 
 export interface MCQuestion extends BaseQuestion {
   type: 'mc';

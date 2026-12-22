@@ -49,6 +49,26 @@ export const MISTAKES: Record<MistakeId, { emoji: string; label: string; tip: st
     label: 'Nhầm công thức',
     tip: 'Phân biệt chu vi – diện tích; diện tích xung quanh – toàn phần – thể tích. Xem lại tab Công thức.',
   },
+  'ta-chia-dong-tu': {
+    emoji: '✏️',
+    label: 'Sai chia động từ (V-s / V-ing / quá khứ)',
+    tip: 'Chủ ngữ he/she + V-s/es; sau like + V-ing; có yesterday/last… dùng quá khứ (went, did, was/were).',
+  },
+  'ta-chinh-ta': {
+    emoji: '🔤',
+    label: 'Sai chính tả / viết hoa tiếng Anh',
+    tip: 'Quốc tịch luôn viết HOA chữ cái đầu (Vietnamese, Japanese, Australian). Chú ý chữ dễ nhầm (aquarium, reporter).',
+  },
+  'ta-gioi-tu-tu-loai': {
+    emoji: '🧭',
+    label: 'Nhầm giới từ / từ để hỏi',
+    tip: 'Phân biệt vị trí (above/under/behind/in front of) và từ để hỏi (What/Why/Whose/Where).',
+  },
+  'ta-trong-am': {
+    emoji: '🔊',
+    label: 'Sai trọng âm từ',
+    tip: 'Danh từ & tính từ 2 âm tiết thường nhấn âm 1 (sandwich, tower); động từ & từ chỉ vị trí thường nhấn âm 2 (above, enjoy).',
+  },
 };
 
 /** Chủ đề có tính diện tích (dễ quên ": 2") */
@@ -110,6 +130,11 @@ export function detectMistake(q: Question, userAnswer: string): MistakeId | null
   }
 
   // 2. Tự động
+  if (q.topicId === 'ta-dong-tu') return 'ta-chia-dong-tu';
+  if (q.topicId === 'ta-tu-vung') return 'ta-chinh-ta';
+  if (q.topicId === 'ta-trong-am') return 'ta-trong-am';
+  if (q.topicId === 'ta-mau-cau' || q.topicId === 'ta-sua-loi') return 'ta-gioi-tu-tu-loai';
+
   // Phân số: đúng giá trị nhưng chưa tối giản (đáp án chuẩn luôn tối giản)
   if (q.type === 'input') {
     const want = fractionValue(q.answers[0] ?? '') ?? parseVnNumber(q.answers[0] ?? '');

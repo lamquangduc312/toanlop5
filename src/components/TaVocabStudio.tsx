@@ -1,0 +1,426 @@
+import { Check, Eye, EyeOff, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  buildTodayQueue,
+  loadAutoSpeak,
+  loadVocabStore,
+  recordVocabReview,
+  saveAutoSpeak,
+  saveVocabStore,
+  TA_VOCAB_LIST,
+  vocabStatus,
+  type VocabItem,
+  type VocabRating,
+  type VocabStatus,
+  type VocabStore,
+} from '../lib/taVocab';
+import { TA_QUESTIONS } from '../tiengAnh';
+import { speak } from '../lib/speech';
+import SpeakButton from './SpeakButton';
+
+type Mode = 'flash' | 'quiz' | 'list';
+type Scope = 'today' | 'wrong' | 'all' | number; // number = unit 1..9
+
+const STATUS_META: Record<VocabStatus, { label: string; badge: string }> = {
+  weak: { label: '💪 Hay quên', badge: 'bg-rose-100 text-rose-700' },
+  due: { label: '🔥 Đến hạn', badge: 'bg-amber-100 text-amber-800' },
+  new: { label: '🆕 Mới', badge: 'bg-sky-100 text-sky-700' },
+  learning: { label: '⏳ Đang nhớ', badge: 'bg-indigo-100 text-indigo-700' },
+  mastered: { label: '🌟 Vững', badge: 'bg-emerald-100 text-emerald-700' },
+  ignored: { label: 'Đã thuộc hẳn', badge: 'bg-slate-100 text-slate-500' },
+};
+
+const RATING_BTNS: { r: VocabRating; label: string; sub: string; cls: string }[] = [
+  { r: 1, label: '1 · Quên', sub: '5 phút', cls: 'border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100' },
+  { r: 2, label: '2 · Khó', sub: '1 ngày', cls: 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100' },
+  { r: 3, label: '3 · Nhớ', sub: '1–4 ngày', cls: 'border-sky-300 bg-sky-50 text-sky-700 hover:bg-sky-100' },
+  { r: 4, label: '4 · Dễ', sub: '3–7 ngày', cls: 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' },
+];
+
+/** Tìm từ vựng liên quan tới các câu Tiếng Anh bé đang làm sai */
+function vocabFromWrongQuestions(needReviewIds: string[]): VocabItem[] {
+  const wrongSet = new Set(needReviewIds);
+  const wrongTexts = TA_QUESTIONS.filter((q) => wrongSet.has(q.id))
+    .map((q) => `${q.prompt} ${q.explanation}`.toLowerCase())
+    .join(' ');
+  if (!wrongTexts) return [];
+  return TA_VOCAB_LIST.filter((v) => wrongTexts.includes(v.word.toLowerCase()));
+}
+
+function makeQuizOptions(target: VocabItem): VocabItem[] {
+  const others = TA_VOCAB_LIST.filter((x) => x.id !== target.id);
+  const seed = [...target.id].reduce((s, c) => s + c.charCodeAt(0), 0);
+  const picks: VocabItem[] = [target];
+  for (let i = 1; i <= 3 && others.length >= i; i++) {
+    const idx = (seed * i * 7 + i * 13) % others.length;
+    const cand = others[idx];
+    if (!picks.some((p) => p.id === cand.id)) picks.push(cand);
+  }
+  while (picks.length < 4 && others.length >= picks.length) {
+    const cand = others.find((o) => !picks.some((p) => p.id === candId(o, picks)));
+    if (!cand) break;
+    picks.push(cand);
+  }
+  return picks.sort((a, b) => a.word.localeCompare(b.word));
+}
+
+function candId(o: VocabItem, picks: VocabItem[]) {
+  return picks.some((p) => p.id === o.id) ? o.id : '';
+}
+
+export default function TaVocabStudio({ needReviewIds }: { needReviewIds: string[] }) {
+  const [store, setStore] = useState<VocabStore>(loadVocabStore);
+  const [mode, setMode] = useState<Mode>('flash');
+  const [scope, setScope] = useState<Scope>('today');
+  const [autoSpeak, setAutoSpeak] = useState<boolean>(loadAutoSpeak);
+  const [queue, setQueue] = useState<VocabItem[]>(() => buildTodayQueue(loadVocabStore()));
+  const [idx, setIdx] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [quizPicked, setQuizPicked] = useState<string | null>(null);
+  const [requeued, setRequeued] = useState<Record<string, number>>({});
+
+  const wrongVocab = useMemo(() => vocabFromWrongQuestions(needReviewIds), [needReviewIds]);
+  const units = useMemo(() => [...new Set(TA_VOCAB_LIST.map((v) => v.unit))].sort((a, b) => a - b), []);
+
+  const counts = useMemo(() => {
+    const now = Date.now();
+    let weak = 0;
+    let due = 0;
+    let mastered = 0;
+    for (const v of TA_VOCAB_LIST) {
+      const st = vocabStatus(store, v.id, now);
+      if (st === 'weak') weak++;
+      else if (st === 'due') due++;
+      else if (st === 'mastered') mastered++;
+    }
+    return { weak, due, mastered, total: TA_VOCAB_LIST.length };
+  }, [store]);
+
+  const resetQueue = (nextScope: Scope, nextStore: VocabStore = store) => {
+    let list: VocabItem[];
+    if (nextScope === 'today') list = buildTodayQueue(nextStore);
+    else if (nextScope === 'wrong') list = wrongVocab;
+    else if (nextScope === 'all') list = TA_VOCAB_LIST.filter((v) => !nextStore.ignored[v.id]);
+    else list = TA_VOCAB_LIST.filter((v) => v.unit === nextScope && !nextStore.ignored[v.id]);
+    setQueue(list);
+    setIdx(0);
+    setFlipped(false);
+    setQuizPicked(null);
+    setRequeued({});
+  };
+
+  const changeScope = (s: Scope) => {
+    setScope(s);
+    resetQueue(s);
+  };
+
+  const toggleAutoSpeak = () => {
+    setAutoSpeak((v) => {
+      const next = !v;
+      saveAutoSpeak(next);
+      return next;
+    });
+  };
+
+  const current = queue[idx];
+
+  // Tự đọc khi sang thẻ mới (chỉ sau khi user đã tương tác)
+  useEffect(() => {
+    if (autoSpeak && current && mode !== 'list') {
+      // Không auto-speak ở lần render đầu tiên trên Safari; chỉ đọc khi idx hoặc mode đổi do người dùng
+      if (idx > 0 || flipped === false) {
+        // Giữ an toàn: nút 🔊 luôn sẵn sàng; chỉ tự đọc khi chuyển thẻ (idx > 0)
+        if (idx > 0) speak(current.word);
+      }
+    }
+  }, [idx, mode, autoSpeak, current, flipped]);
+
+  const handleRate = (r: VocabRating) => {
+    if (!current) return;
+    const nextStore = recordVocabReview(store, current.id, r);
+    setStore(nextStore);
+    saveVocabStore(nextStore);
+
+    // Nếu chấm "Quên" (1), chèn lại sau 3 thẻ (tối đa 3 lần/buổi)
+    if (r === 1 && (requeued[current.id] ?? 0) < 3) {
+      setRequeued((m) => ({ ...m, [current.id]: (m[current.id] ?? 0) + 1 }));
+      setQueue((q) => {
+        const copy = [...q];
+        const insertAt = Math.min(copy.length, idx + 4);
+        copy.splice(insertAt, 0, current);
+        return copy;
+      });
+    }
+
+    setFlipped(false);
+    setIdx((i) => i + 1);
+  };
+
+  const toggleIgnore = (id: string) => {
+    const next: VocabStore = {
+      ...store,
+      ignored: { ...store.ignored, [id]: !store.ignored[id] },
+    };
+    setStore(next);
+    saveVocabStore(next);
+  };
+
+  const quizOptions = useMemo(() => (current ? makeQuizOptions(current) : []), [current]);
+
+  const handleQuizPick = (opt: VocabItem) => {
+    if (!current || quizPicked) return;
+    setQuizPicked(opt.id);
+    const ok = opt.id === current.id;
+    const nextStore = recordVocabReview(store, current.id, ok ? 3 : 1);
+    setStore(nextStore);
+    saveVocabStore(nextStore);
+    speak(current.word);
+  };
+
+  const listItems = useMemo(() => {
+    if (typeof scope === 'number') return TA_VOCAB_LIST.filter((v) => v.unit === scope);
+    if (scope === 'wrong') return wrongVocab;
+    return TA_VOCAB_LIST;
+  }, [scope, wrongVocab]);
+
+  return (
+    <div className="card space-y-4 p-4">
+      {/* Thanh tiêu đề & số liệu */}
+      <div className="flex flex-wrap items-center gap-2">
+        <h3 className="font-display text-xl font-extrabold text-slate-800">🃏 Từ vựng thông minh (SM-2)</h3>
+        <span className="chip bg-emerald-100 text-emerald-700">🌟 Vững {counts.mastered}/{counts.total}</span>
+        {counts.weak > 0 && <span className="chip bg-rose-100 text-rose-700">💪 Hay quên {counts.weak}</span>}
+        {counts.due > 0 && <span className="chip bg-amber-100 text-amber-800">🔥 Đến hạn {counts.due}</span>}
+
+        <div className="flex w-full flex-wrap gap-1.5 sm:ml-auto sm:w-auto">
+          {(
+            [
+              ['flash', '🃏 Flashcard'],
+              ['quiz', '🎯 Trắc nghiệm'],
+              ['list', '📋 Bảng từ'],
+            ] as const
+          ).map(([m, label]) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => setMode(m)}
+              className={`btn flex-1 px-3 py-1.5 text-sm sm:flex-none ${mode === m ? 'btn-sky' : 'btn-white'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Bộ lọc phạm vi */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => changeScope('today')}
+          className={`chip cursor-pointer border-2 ${scope === 'today' ? 'border-orange-400 bg-orange-100 text-orange-800' : 'border-slate-200 bg-white text-slate-600'}`}
+        >
+          🔥 Ôn hôm nay
+        </button>
+        {wrongVocab.length > 0 && (
+          <button
+            type="button"
+            onClick={() => changeScope('wrong')}
+            className={`chip cursor-pointer border-2 ${scope === 'wrong' ? 'border-rose-400 bg-rose-100 text-rose-800' : 'border-slate-200 bg-white text-slate-600'}`}
+          >
+            ⚠️ Từ câu hay sai ({wrongVocab.length})
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => changeScope('all')}
+          className={`chip cursor-pointer border-2 ${scope === 'all' ? 'border-sky-400 bg-sky-100 text-sky-800' : 'border-slate-200 bg-white text-slate-600'}`}
+        >
+          Tất cả ({counts.total})
+        </button>
+        <select
+          value={typeof scope === 'number' ? scope : ''}
+          onChange={(e) => changeScope(e.target.value ? Number(e.target.value) : 'today')}
+          aria-label="Lọc theo Unit"
+          className="rounded-xl border-2 border-slate-200 bg-white px-2.5 py-1 text-sm font-bold text-slate-700 outline-none focus:border-sky-400"
+        >
+          <option value="">Chọn Unit…</option>
+          {units.map((u) => (
+            <option key={u} value={u}>
+              Unit {u}
+            </option>
+          ))}
+        </select>
+
+        {mode !== 'list' && (
+          <button
+            type="button"
+            onClick={toggleAutoSpeak}
+            className="chip ml-auto cursor-pointer border-2 border-slate-200 bg-white text-slate-600"
+            title="Tự đọc khi sang thẻ mới"
+          >
+            {autoSpeak ? <Volume2 className="h-3.5 w-3.5 text-orange-500" /> : <VolumeX className="h-3.5 w-3.5" />} Tự đọc
+          </button>
+        )}
+      </div>
+
+      {/* Chế độ Flashcard */}
+      {mode === 'flash' && (
+        <div>
+          {!current ? (
+            <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-6 text-center">
+              <p className="font-display text-2xl font-extrabold text-emerald-700">🎉 Xong hàng đợi hôm nay!</p>
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                <button type="button" onClick={() => changeScope('all')} className="btn btn-sky px-4 py-2 text-base">
+                  Xem tất cả từ
+                </button>
+                <button type="button" onClick={() => resetQueue(scope)} className="btn btn-white px-4 py-2 text-base">
+                  <RotateCcw className="h-4 w-4" /> Ôn lại lượt này
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="mx-auto max-w-xl rounded-3xl border-2 border-sky-200 bg-sky-50/60 p-5">
+              <div className="flex items-center justify-between gap-2 text-xs font-bold">
+                <span className={`chip ${STATUS_META[vocabStatus(store, current.id)].badge}`}>
+                  {STATUS_META[vocabStatus(store, current.id)].label} · {current.unitLabel}
+                </span>
+                <span className="text-slate-500">
+                  Thẻ {Math.min(idx + 1, queue.length)} / {queue.length}
+                </span>
+              </div>
+
+              <div className="my-5 text-center">
+                <p className="font-display text-4xl font-extrabold text-slate-800">{current.word}</p>
+                {current.ipa && <p className="mt-1 font-sans text-lg font-medium text-indigo-600">{current.ipa}</p>}
+                <div className="mt-3 flex justify-center">
+                  <SpeakButton text={current.word} big />
+                </div>
+              </div>
+
+              {!flipped ? (
+                <button type="button" onClick={() => setFlipped(true)} className="btn btn-sky w-full py-3 text-lg">
+                  <Eye className="h-5 w-5" /> Lật xem nghĩa
+                </button>
+              ) : (
+                <div className="space-y-3 border-t-2 border-sky-200/70 pt-4 text-center">
+                  <p className="font-display text-2xl font-bold text-emerald-700">{current.meaning}</p>
+                  {current.tip && <p className="mx-auto w-fit rounded-xl bg-slate-800 px-3 py-1 text-sm font-bold text-white">💡 {current.tip}</p>}
+                  <div className="grid grid-cols-2 gap-2 pt-2 sm:grid-cols-4">
+                    {RATING_BTNS.map((b) => (
+                      <button
+                        key={b.r}
+                        type="button"
+                        onClick={() => handleRate(b.r)}
+                        className={`flex flex-col items-center rounded-2xl border-2 border-b-4 px-2 py-2.5 font-display font-bold transition active:translate-y-0.5 ${b.cls}`}
+                      >
+                        <span className="text-base">{b.label}</span>
+                        <span className="text-[11px] font-semibold opacity-75">{b.sub}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Chế độ Trắc nghiệm từ vựng */}
+      {mode === 'quiz' && (
+        <div>
+          {!current ? (
+            <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-6 text-center">
+              <p className="font-display text-2xl font-extrabold text-emerald-700">🎉 Đã hoàn thành lượt trắc nghiệm!</p>
+              <button type="button" onClick={() => resetQueue(scope)} className="btn btn-sky mt-3 px-4 py-2 text-base">
+                <RotateCcw className="h-4 w-4" /> Làm lại
+              </button>
+            </div>
+          ) : (
+            <div className="mx-auto max-w-xl rounded-3xl border-2 border-indigo-200 bg-indigo-50/50 p-5">
+              <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+                <span>{current.unitLabel}</span>
+                <span>
+                  Câu {Math.min(idx + 1, queue.length)} / {queue.length}
+                </span>
+              </div>
+              <div className="my-4 text-center">
+                <p className="font-display text-3xl font-extrabold text-slate-800">{current.word}</p>
+                {current.ipa && <p className="mt-1 text-base text-indigo-600">{current.ipa}</p>}
+                <div className="mt-2 flex justify-center">
+                  <SpeakButton text={current.word} big />
+                </div>
+              </div>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {quizOptions.map((opt) => {
+                  const picked = quizPicked === opt.id;
+                  const right = opt.id === current.id;
+                  let cls = 'border-slate-200 bg-white hover:border-indigo-300';
+                  if (quizPicked && right) cls = 'border-emerald-400 bg-emerald-50 ring-2 ring-emerald-200';
+                  else if (quizPicked && picked && !right) cls = 'border-red-300 bg-red-50 ring-2 ring-red-200';
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      disabled={Boolean(quizPicked)}
+                      onClick={() => handleQuizPick(opt)}
+                      className={`rounded-2xl border-2 border-b-4 px-4 py-3 text-left text-base font-bold text-slate-700 transition ${cls}`}
+                    >
+                      {opt.meaning || opt.word}
+                    </button>
+                  );
+                })}
+              </div>
+              {quizPicked && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuizPicked(null);
+                    setIdx((i) => i + 1);
+                  }}
+                  className="btn btn-sky mt-4 w-full py-2.5 text-base"
+                >
+                  Câu tiếp →
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Chế độ Bảng từ */}
+      {mode === 'list' && (
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {listItems.map((v) => {
+            const st = vocabStatus(store, v.id);
+            const ignored = st === 'ignored';
+            return (
+              <div
+                key={v.id}
+                className={`flex items-center gap-2 rounded-2xl border-2 p-2.5 ${ignored ? 'border-slate-100 bg-slate-50 opacity-60' : 'border-slate-100 bg-white'}`}
+              >
+                <SpeakButton text={v.word} className="!h-10 !w-10" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="truncate font-display text-base font-bold text-slate-800">{v.word}</span>
+                    {v.ipa && <span className="truncate text-xs text-indigo-600">{v.ipa}</span>}
+                  </div>
+                  <p className="truncate text-sm text-slate-600">{v.meaning}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => toggleIgnore(v.id)}
+                  title={ignored ? 'Bỏ đánh dấu đã thuộc hẳn' : 'Đánh dấu đã thuộc hẳn'}
+                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 text-sm font-bold ${
+                    ignored ? 'border-emerald-300 bg-emerald-50 text-emerald-600' : 'border-slate-200 bg-white text-slate-400 hover:text-emerald-600'
+                  }`}
+                >
+                  {ignored ? <Check className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

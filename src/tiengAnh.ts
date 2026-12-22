@@ -62,21 +62,29 @@ export const TA_PASSAGES: Record<string, Passage> = {
     title: 'Emily and An',
     text:
       "Hello! I'm Emily, and I'm from America. I love trees and basketball. I often play basketball with my friend, An. She's from Canada. She loves gardening, playing sports and playing the violin. In our free time, we usually water the flowers in the garden together. I would like to become a gardener, while An dreams of becoming a musician. We live in a big house near STARS International School in Ha Noi. We are in Grade 5 there.",
+    translation:
+      'Xin chào! Mình là Emily, mình đến từ nước Mỹ. Mình thích cây cối và bóng rổ. Mình thường chơi bóng rổ với bạn An. Bạn ấy đến từ Canada. Bạn ấy thích làm vườn, chơi thể thao và chơi đàn vi-ô-lông. Lúc rảnh rỗi, chúng mình thường cùng nhau tưới hoa trong vườn. Mình muốn trở thành người làm vườn, còn An mơ ước trở thành nhạc sĩ. Chúng mình sống trong một ngôi nhà lớn gần Trường Quốc tế STARS ở Hà Nội và học lớp 5 ở đó.',
   },
   'ta-amy': {
     title: 'Our school trip',
     text:
       "Hi, I'm Amy. I want to tell you about our school trip last weekend. It was a wonderful day! The weather was sunny and cloudy. Our class visited a farm near our school. We started the trip early and arrived there at nine o'clock. We walked around the farm and looked at the animals. There were sheep, cows, goats and chickens. At noon, we enjoyed our lunch under a big tree. We had sandwiches, chicken and chips. In the afternoon, we helped the farmers water the plants. That was fun! We went back to school at four thirty. It was a wonderful day, and we learned a lot about life on the farm.",
+    translation:
+      'Chào các bạn, mình là Amy. Mình muốn kể về chuyến đi dã ngoại của lớp cuối tuần trước. Đó là một ngày tuyệt vời! Trời nắng và có mây. Lớp mình đến thăm một trang trại gần trường. Chúng mình khởi hành sớm và đến nơi lúc 9 giờ. Chúng mình đi dạo quanh trang trại và ngắm các con vật: cừu, bò, dê và gà. Buổi trưa, chúng mình ăn trưa dưới một tán cây lớn với bánh mì kẹp, thịt gà và khoai tây chiên. Buổi chiều, chúng mình giúp các bác nông dân tưới cây. Vui lắm! Chúng mình quay về trường lúc 4 giờ 30 chiều và đã học được rất nhiều điều về cuộc sống ở trang trại.',
   },
   'ta-class5a': {
     title: 'My class',
     text:
       "My class is class 5A. My classroom is big and clean. It's very tidy. In the classroom, I see Minh's set square is on his desk, beside his pencil case. Trang's pens are in her pencil case on the desk. Lan's school bag is under her desk. Linh has a new comic book. It's in her school bag. Trung's comic book is beside his book. My comic book is in my school bag. We want to read together after the lesson. I love my friends.",
+    translation:
+      'Lớp mình là lớp 5A. Phòng học rộng, sạch sẽ và rất gọn gàng. Trong lớp, mình thấy thước ê-ke của Minh ở trên bàn, bên cạnh hộp bút. Bút của Trang ở trong hộp bút trên bàn. Cặp sách của Lan ở dưới gầm bàn. Linh có một quyển truyện tranh mới để trong cặp sách. Quyển truyện tranh của Trung ở bên cạnh quyển sách của bạn ấy. Truyện tranh của mình ở trong cặp. Chúng mình muốn đọc cùng nhau sau giờ học. Mình rất yêu quý các bạn.',
   },
   'ta-linh': {
     title: 'My new friend',
     text:
       "I have a new friend. Her name is Linh. She is (1) ______ 🇨🇳. She is in class 5E at a school in the countryside. She lives in a small (2) ______ 🏠 with her parents and two siblings. Her favorite animal is a (3) ______ 🐬, and her favorite subject is English. She is clever and friendly. At school, she likes helping her classmates. She likes watching cartoons and (4) ______ 🌷🚿. At the weekend, she often listens to music and (5) ______ 📖. She would like to be a (6) ______ 🩺 because she'd like to help sick people. People love her very much.",
+    translation:
+      'Mình có một người bạn mới tên là Linh. Bạn ấy là người Trung Quốc. Bạn ấy học lớp 5E ở một ngôi trường vùng nông thôn. Bạn ấy sống trong một ngôi nhà nhỏ cùng bố mẹ và hai anh chị em. Con vật yêu thích của bạn ấy là cá heo và môn học yêu thích là Tiếng Anh. Linh thông minh và thân thiện. Ở trường, bạn ấy thích giúp đỡ bạn cùng lớp. Bạn ấy thích xem hoạt hình và tưới hoa. Cuối tuần, bạn ấy thường nghe nhạc và đọc sách. Bạn ấy muốn làm bác sĩ vì muốn giúp đỡ người bệnh. Mọi người đều rất quý bạn ấy.',
   },
 };
 
@@ -96,6 +104,8 @@ const SPEAK = 'Ôn tập thi HKI – Speaking (5A7)';
 const VAR = 'Theo dạng đề cương HK1 Tiếng Anh';
 /** Gắn đoạn máy đọc cho câu nghe */
 const au = <T extends Question>(audio: string, q: T): T => ({ ...q, audio });
+/** Gắn manh mối trong bài đọc (tô sáng sau khi kiểm tra) */
+const clue = <T extends Question>(c: string, q: T): T => ({ ...q, clue: c });
 
 const ERR = 'Câu sau có 1 lỗi sai. Gõ từ ĐÚNG để thay cho từ sai:';
 const VERB = (s: string) => `Viết dạng đúng của động từ trong ngoặc:\n${s}`;
@@ -257,24 +267,24 @@ const QUESTIONS_TA: Question[] = [
   L.input('tal18', `${ERR}\nWhose crayons is these? – They're Lucy's.`, 'are', 'is → are. these crayons (số nhiều) → are.', VAR),
 
   // ===== Đọc hiểu =====
-  pas('ta-emily', R.mc('tah1', 'Where is Emily from?', ['America', 'Australia', 'Viet Nam'], 0, '"I\'m Emily, and I\'m from America."', ex(2))),
-  pas('ta-emily', R.mc('tah2', 'What does Emily like?', ['Trees and basketball', 'Trees and violin', 'Violin and basketball'], 0, '"I love trees and basketball." (violin là sở thích của An.)', ex(2))),
-  pas('ta-emily', R.mc('tah3', "What's An's nationality?", ['Canadian', 'American', 'Vietnamese'], 0, '"She\'s from Canada." → người Canada = Canadian. (American là của Emily.)', ex(2))),
-  pas('ta-emily', R.mc('tah4', 'What do they both like doing?', ['Playing basketball and gardening', 'Going for a walk and cycling', 'Playing the violin and the piano'], 0,
-    'Hai bạn cùng chơi bóng rổ ("I often play basketball with my friend, An") và cùng tưới hoa ("we usually water the flowers in the garden together").', ex(2))),
-  pas('ta-emily', R.mc('tah5', 'What would Emily like to be in the future?', ['A gardener', 'A school teacher', 'A musician'], 0, '"I would like to become a gardener" – còn An muốn làm musician.', ex(2))),
-  pas('ta-amy', R.tf('tah6', "Amy's class visited a farm last weekend.", true, '"Our class visited a farm near our school."', ex(4), 0.5)),
-  pas('ta-amy', R.tf('tah7', "They arrived at the farm at eight o'clock.", false, "SAI: \"arrived there at nine o'clock\".", ex(4), 0.5)),
-  pas('ta-amy', R.tf('tah8', 'They saw sheep, cows, goats and chickens.', true, '"There were sheep, cows, goats and chickens."', ex(4), 0.5)),
-  pas('ta-amy', R.tf('tah9', 'They had lunch inside a restaurant.', false, 'SAI: "we enjoyed our lunch under a big tree".', ex(4), 0.5)),
-  pas('ta-amy', R.tf('tah10', 'In the afternoon, they helped the farmers water the plants.', true, '"In the afternoon, we helped the farmers water the plants."', ex(4), 0.5)),
-  pas('ta-amy', R.tf('tah11', 'The weather was rainy.', false, 'SAI: "The weather was sunny and cloudy."', VAR, 0.5)),
-  pas('ta-amy', R.mc('tah12', 'What time did they go back to school?', ['At four thirty', "At nine o'clock", 'At noon'], 0, '"We went back to school at four thirty."', VAR)),
-  pas('ta-class5a', R.input('tah13', 'Whose set square is on the desk?', ["Minh's", "It's Minh's", "Minh's set square is on the desk", "It's Minh's set square"], "\"Minh's set square is on his desk\" → It's Minh's.", ex(8))),
-  pas('ta-class5a', R.input('tah14', 'Whose school bag is under the desk?', ["Lan's", "It's Lan's", "Lan's school bag is under the desk", "It's Lan's school bag"], "\"Lan's school bag is under her desk\" → It's Lan's.", ex(8))),
-  pas('ta-class5a', R.input('tah15', "Where is Trung's comic book?", ["It's beside his book", 'beside his book', "Trung's comic book is beside his book", 'It is beside his book'], "\"Trung's comic book is beside his book.\"", ex(8))),
-  pas('ta-class5a', R.input('tah16', "Where is Linh's comic book?", ["It's in her school bag", 'in her school bag', "Linh's comic book is in her school bag", 'It is in her school bag'], '"Linh has a new comic book. It\'s in her school bag."', ex(8))),
-  pas('ta-class5a', R.mc('tah17', "Where are Trang's pens?", ['In her pencil case on the desk', 'Under her desk', 'In her school bag'], 0, "\"Trang's pens are in her pencil case on the desk.\"", VAR)),
+  pas('ta-emily', clue("I'm Emily, and I'm from America.", R.mc('tah1', 'Where is Emily from?', ['America', 'Australia', 'Viet Nam'], 0, '"I\'m Emily, and I\'m from America."', ex(2)))),
+  pas('ta-emily', clue('I love trees and basketball.', R.mc('tah2', 'What does Emily like?', ['Trees and basketball', 'Trees and violin', 'Violin and basketball'], 0, '"I love trees and basketball." (violin là sở thích của An.)', ex(2)))),
+  pas('ta-emily', clue("She's from Canada.", R.mc('tah3', "What's An's nationality?", ['Canadian', 'American', 'Vietnamese'], 0, '"She\'s from Canada." → người Canada = Canadian. (American là của Emily.)', ex(2)))),
+  pas('ta-emily', clue('we usually water the flowers in the garden together.', R.mc('tah4', 'What do they both like doing?', ['Playing basketball and gardening', 'Going for a walk and cycling', 'Playing the violin and the piano'], 0,
+    'Hai bạn cùng chơi bóng rổ ("I often play basketball with my friend, An") và cùng tưới hoa ("we usually water the flowers in the garden together").', ex(2)))),
+  pas('ta-emily', clue('I would like to become a gardener', R.mc('tah5', 'What would Emily like to be in the future?', ['A gardener', 'A school teacher', 'A musician'], 0, '"I would like to become a gardener" – còn An muốn làm musician.', ex(2)))),
+  pas('ta-amy', clue('Our class visited a farm near our school.', R.tf('tah6', "Amy's class visited a farm last weekend.", true, '"Our class visited a farm near our school."', ex(4), 0.5))),
+  pas('ta-amy', clue("arrived there at nine o'clock.", R.tf('tah7', "They arrived at the farm at eight o'clock.", false, "SAI: \"arrived there at nine o'clock\".", ex(4), 0.5))),
+  pas('ta-amy', clue('There were sheep, cows, goats and chickens.', R.tf('tah8', 'They saw sheep, cows, goats and chickens.', true, '"There were sheep, cows, goats and chickens."', ex(4), 0.5))),
+  pas('ta-amy', clue('we enjoyed our lunch under a big tree.', R.tf('tah9', 'They had lunch inside a restaurant.', false, 'SAI: "we enjoyed our lunch under a big tree".', ex(4), 0.5))),
+  pas('ta-amy', clue('In the afternoon, we helped the farmers water the plants.', R.tf('tah10', 'In the afternoon, they helped the farmers water the plants.', true, '"In the afternoon, we helped the farmers water the plants."', ex(4), 0.5))),
+  pas('ta-amy', clue('The weather was sunny and cloudy.', R.tf('tah11', 'The weather was rainy.', false, 'SAI: "The weather was sunny and cloudy."', VAR, 0.5))),
+  pas('ta-amy', clue('We went back to school at four thirty.', R.mc('tah12', 'What time did they go back to school?', ['At four thirty', "At nine o'clock", 'At noon'], 0, '"We went back to school at four thirty."', VAR))),
+  pas('ta-class5a', clue("Minh's set square is on his desk", R.input('tah13', 'Whose set square is on the desk?', ["Minh's", "It's Minh's", "Minh's set square is on the desk", "It's Minh's set square"], "\"Minh's set square is on his desk\" → It's Minh's.", ex(8)))),
+  pas('ta-class5a', clue("Lan's school bag is under her desk.", R.input('tah14', 'Whose school bag is under the desk?', ["Lan's", "It's Lan's", "Lan's school bag is under the desk", "It's Lan's school bag"], "\"Lan's school bag is under her desk\" → It's Lan's.", ex(8)))),
+  pas('ta-class5a', clue("Trung's comic book is beside his book.", R.input('tah15', "Where is Trung's comic book?", ["It's beside his book", 'beside his book', "Trung's comic book is beside his book", 'It is beside his book'], "\"Trung's comic book is beside his book.\"", ex(8)))),
+  pas('ta-class5a', clue("Linh has a new comic book. It's in her school bag.", R.input('tah16', "Where is Linh's comic book?", ["It's in her school bag", 'in her school bag', "Linh's comic book is in her school bag", 'It is in her school bag'], '"Linh has a new comic book. It\'s in her school bag."', ex(8)))),
+  pas('ta-class5a', clue("Trang's pens are in her pencil case on the desk.", R.mc('tah17', "Where are Trang's pens?", ['In her pencil case on the desk', 'Under her desk', 'In her school bag'], 0, "\"Trang's pens are in her pencil case on the desk.\"", VAR))),
   pas('ta-linh', R.input('tah18', 'Điền chỗ (1) – lá cờ 🇨🇳 Trung Quốc:', 'Chinese', 'She is Chinese (người Trung Quốc). Viết C-h-i-n-e-s-e.', ex(3))),
   pas('ta-linh', R.input('tah19', 'Điền chỗ (2) – hình 🏠:', 'house', 'She lives in a small house.', ex(3))),
   pas('ta-linh', R.input('tah20', 'Điền chỗ (3) – hình 🐬:', 'dolphin', 'Her favorite animal is a dolphin.', ex(3))),

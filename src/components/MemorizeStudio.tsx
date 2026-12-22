@@ -8,6 +8,9 @@ import { buildTopicSession } from '../lib/session';
 import { LS_MAP_COUNT } from '../lichSuDiaLy';
 import { MapExplorer } from './VnMap';
 import PcScreen from './PcScreen';
+import PronunciationGuide from './PronunciationGuide';
+import TaShadowingStudio from './TaShadowingStudio';
+import TaVocabStudio from './TaVocabStudio';
 import WordPractice from './WordPractice';
 import { topicsOf } from '../mockData';
 import type { Attempt, QuizSession, Subject } from '../types';
@@ -16,6 +19,7 @@ import { TONES, type Tone } from './ScoreLevel';
 interface Props {
   subject: Subject;
   attempts: Attempt[];
+  needReviewIds?: string[];
   onStart: (session: QuizSession) => void;
 }
 
@@ -108,7 +112,7 @@ function CardView({ card, level, cover, onStart }: { card: MemoCard; level: Card
 }
 
 /** Tab "🧠 Học thuộc" (Khoa học, Công nghệ, Lịch sử và Địa lí): thẻ đề cương – đọc (từ khoá tô vàng) → điền từ khoá → tự nhớ */
-export default function MemorizeStudio({ subject, attempts, onStart }: Props) {
+export default function MemorizeStudio({ subject, attempts, needReviewIds = [], onStart }: Props) {
   const CARDS = useMemo(() => cardsOf(subject), [subject]);
   const [cover, setCover] = useState(false);
   const levels = useMemo(() => cardLevels(attempts), [attempts]);
@@ -148,6 +152,13 @@ export default function MemorizeStudio({ subject, attempts, onStart }: Props) {
       </div>
 
       {subject === 'ls' && <MapExplorer count={LS_MAP_COUNT} onPractice={() => onStart(buildTopicSession('ls-ban-do', []))} />}
+      {subject === 'ta' && (
+        <div className="space-y-4">
+          <PronunciationGuide />
+          <TaVocabStudio needReviewIds={needReviewIds} />
+          <TaShadowingStudio />
+        </div>
+      )}
 
       {topicsOf(subject).map((t) => {
         // Câu cô dặn (⭐) lên đầu chủ đề

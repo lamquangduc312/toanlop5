@@ -6,6 +6,8 @@ export interface Passage {
   author?: string;
   /** Các đoạn văn cách nhau bằng \n (thơ: các khổ cách nhau bằng một dòng trống, mỗi câu thơ một dòng) */
   text: string;
+  /** Bản dịch tiếng Việt (hiện sau khi trả lời câu hỏi Tiếng Anh) */
+  translation?: string;
   /** Bài thơ – hiện theo khổ, không thụt đầu dòng */
   poem?: boolean;
 }

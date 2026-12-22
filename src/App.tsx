@@ -332,7 +332,7 @@ export default function App() {
           )}
           {screen.kind === 'home' && tab === 'rank' && <Leaderboard />}
           {screen.kind === 'home' && tab === 'write' && subject === 'tv' && <WritingStudio attempts={attempts} onStart={start} />}
-          {screen.kind === 'home' && tab === 'learn' && (subject === 'kh' || subject === 'cn' || subject === 'ls' || subject === 'th' || subject === 'ta') && <MemorizeStudio key={subject} subject={subject} attempts={attempts} onStart={start} />}
+          {screen.kind === 'home' && tab === 'learn' && (subject === 'kh' || subject === 'cn' || subject === 'ls' || subject === 'th' || subject === 'ta') && <MemorizeStudio key={subject} subject={subject} attempts={attempts} needReviewIds={stats.needReviewIds} onStart={start} />}
 
           {screen.kind === 'quiz' &&
             (screen.session.mode === 'exam' ? (
