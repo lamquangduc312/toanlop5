@@ -95,8 +95,8 @@ export default function TaShadowingStudio() {
             <div key={item.id} className="rounded-2xl border-2 border-rose-100 bg-rose-50/40 p-3">
               <div className="flex items-start gap-2">
                 <span className="chip shrink-0 bg-rose-500 text-xs text-white">{item.label}</span>
-                <p className="font-display text-base font-bold text-slate-800">{item.question}</p>
-                <SpeakButton text={item.question} className="-my-1 ml-auto !h-9 !w-9" />
+                <p className="min-w-0 flex-1 font-display text-base font-bold text-slate-800">{item.question}</p>
+                <SpeakButton text={item.question} className="ml-auto" />
               </div>
 
               <ul className="mt-3 space-y-2">
@@ -104,22 +104,23 @@ export default function TaShadowingStudio() {
                   const key = `${item.id}:${i}`;
                   const isActive = activeKey === key;
                   return (
-                    <li key={key} className="rounded-xl border border-rose-100 bg-white p-2.5">
+                    <li key={key} className="space-y-2 rounded-xl border border-rose-100 bg-white p-3">
+                      <p className="text-base font-medium leading-snug text-slate-800">{line}</p>
                       <div className="flex flex-wrap items-center gap-2">
-                        <SpeakButton text={line} className="!h-9 !w-9" />
+                        <SpeakButton text={line} />
                         <button
                           type="button"
                           onClick={() => speak(line, true)}
-                          className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border-2 border-b-4 border-slate-200 bg-white text-sm active:translate-y-0.5"
+                          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-b-4 border-slate-200 bg-white text-base active:translate-y-0.5"
                           title="Nghe chậm"
+                          aria-label="Nghe chậm"
                         >
                           🐢
                         </button>
-                        <span className="min-w-0 flex-1 text-base font-medium text-slate-800">{line}</span>
                         <button
                           type="button"
                           onClick={() => runShadow(key, line)}
-                          className={`btn px-3 py-1.5 text-xs ${
+                          className={`btn ml-auto px-3.5 py-2 text-sm ${
                             isActive && phase === 'repeat'
                               ? 'border-emerald-600 bg-emerald-500 text-white animate-pulse'
                               : isActive
@@ -127,7 +128,7 @@ export default function TaShadowingStudio() {
                                 : 'btn-white'
                           }`}
                         >
-                          <Mic className="h-3.5 w-3.5" />
+                          <Mic className="h-4 w-4" />
                           {isActive ? (phase === 'listen' ? 'Đang nghe…' : 'Bé đọc theo!') : 'Nhại theo'}
                         </button>
                       </div>

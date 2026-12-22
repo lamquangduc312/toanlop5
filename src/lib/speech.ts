@@ -1,9 +1,9 @@
 /**
  * Đọc tiếng Anh bằng giọng có sẵn của máy (Web Speech API – iPad Safari, Chrome đều có).
- * Sửa lỗi giọng iPad nghe bị "ngạt mũi" / rè:
+ * Sửa lỗi giọng iPad nghe bị "ngạt mũi" / rè / mất âm đầu:
  *  - Loại bỏ các giọng Eloquence / hiệu ứng cũ của Apple (Eddy, Reed, Grandma, Flo, Rocko, Sandy, Shelley, Fred, Albert, Zarvox…)
- *  - Ưu tiên giọng Enhanced / Premium / Siri / Natural / Google hoặc giọng chuẩn rõ (Daniel, Samantha, Serena, Karen, Arthur, Martha…).
- *  - Cho phép chọn & thử giọng ngay trong app (lưu localStorage).
+ *  - Phạt mạnh giọng Compact; ưu tiên giọng Enhanced / Premium / Siri / Natural / Google hoặc giọng chuẩn rõ.
+ *  - Sửa lỗi WebKit iOS Safari: khi đang đọc mà gọi cancel() + speak() cùng lúc sẽ bị mất âm đầu hoặc méo tiếng → tách nhẹ 50ms.
  */
 
 export const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
@@ -37,13 +37,13 @@ function scoreVoice(v: SpeechSynthesisVoice): number {
   const name = v.name || '';
   if (BAD_VOICE_RE.test(name)) return -1000;
   let score = 0;
-  if (HIGH_QUALITY_RE.test(name)) score += 1000;
+  if (HIGH_QUALITY_RE.test(name)) score += 1200;
   if (GOOD_VOICE_RE.test(name)) score += 500;
-  if (/\bcompact\b/i.test(name)) score -= 200;
+  if (/\bcompact\b/i.test(name)) score -= 500;
 
   const lang = normLang(v.lang).toLowerCase();
   if (lang === 'en-gb') score += 200;
-  else if (lang === 'en-us') score += 160;
+  else if (lang === 'en-us') score += 170;
   else if (lang === 'en-au' || lang === 'en-ie' || lang === 'en-ca') score += 120;
   else score += 80;
 
@@ -107,30 +107,66 @@ if (canSpeak()) {
   };
 }
 
+let speakTimer: number | null = null;
+
 /** Đọc một đoạn tiếng Anh; `slow` = đọc chậm cho bé nghe chép */
 export function speak(text: string, slow = false) {
   if (!canSpeak() || !text.trim()) return;
   const synth = window.speechSynthesis;
-  synth.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  const v = pickVoice();
-  if (v) {
-    u.voice = v;
-    u.lang = normLang(v.lang);
-  } else {
-    u.lang = 'en-GB';
+  if (speakTimer !== null) {
+    window.clearTimeout(speakTimer);
+    speakTimer = null;
   }
-  u.pitch = 1.0;
-  u.rate = slow ? 0.68 : 0.95;
-  synth.speak(u);
+
+  const doSpeak = () => {
+    const u = new SpeechSynthesisUtterance(text);
+    const v = pickVoice();
+    if (v) {
+      u.voice = v;
+      u.lang = normLang(v.lang);
+    } else {
+      u.lang = 'en-GB';
+    }
+    u.pitch = 1.0;
+    u.rate = slow ? 0.7 : 0.95;
+    synth.speak(u);
+  };
+
+  if (synth.speaking || synth.pending) {
+    synth.cancel();
+    speakTimer = window.setTimeout(() => {
+      speakTimer = null;
+      doSpeak();
+    }, 50);
+  } else {
+    doSpeak();
+  }
 }
 
 /** Bỏ phần không cần đọc: phiên âm /…/, nghĩa tiếng Việt sau " – ", dấu gạch đầu dòng */
 export function speakable(line: string): string {
-  return line
-    .replace(/\/[^/]*\//g, '')
-    .replace(/\s+–\s+[^A-Za-z]*$/, '')
-    .replace(/^\s*[–-]\s*/, '')
-    .replace(/\s+/g, ' ')
+  const noIpa = line.replace(/\/[^/]*\//g, '').replace(/^\s*[–-]\s*/, '');
+  // Nếu là dòng từ vựng dạng "word – nghĩa tiếng Việt" (vế sau có dấu tiếng Việt) thì bỏ phần sau " – "
+  const parts = noIpa.split(/\s+–\s+/);
+  const enPart =
+    parts.length >= 2 && /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(parts[parts.length - 1])
+      ? parts.slice(0, -1).join(' – ')
+      : noIpa;
+  return enPart.replace(/\s+/g, ' ').trim();
+}
+
+/** Trích câu/cụm tiếng Anh từ đề bài (bỏ dòng hướng dẫn tiếng Việt ở trên) để đọc khi bé làm đề */
+export function speakablePrompt(prompt: string): string {
+  const cleaned = prompt
+    .replace(/^🎧\s*/, '')
+    .replace(/^🗣️\s*/, '')
+    .replace(/______/g, '...')
     .trim();
+  const lines = cleaned
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+  // Bỏ dòng hướng dẫn tiếng Việt (chứa chữ có dấu tiếng Việt)
+  const enLines = lines.filter((l) => !/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(l));
+  return enLines.join(' ').trim();
 }

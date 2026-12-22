@@ -204,7 +204,7 @@ export default function TaVocabStudio({ needReviewIds }: { needReviewIds: string
               key={m}
               type="button"
               onClick={() => setMode(m)}
-              className={`btn flex-1 px-3 py-1.5 text-sm sm:flex-none ${mode === m ? 'btn-sky' : 'btn-white'}`}
+              className={`btn flex-1 px-3 py-2 text-sm sm:flex-none ${mode === m ? 'btn-indigo' : 'btn-white'}`}
             >
               {label}
             </button>
@@ -213,11 +213,11 @@ export default function TaVocabStudio({ needReviewIds }: { needReviewIds: string
       </div>
 
       {/* Bộ lọc phạm vi */}
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => changeScope('today')}
-          className={`chip cursor-pointer border-2 ${scope === 'today' ? 'border-orange-400 bg-orange-100 text-orange-800' : 'border-slate-200 bg-white text-slate-600'}`}
+          className={`inline-flex min-h-[44px] items-center rounded-2xl border-2 px-3.5 py-2 text-sm font-bold ${scope === 'today' ? 'border-orange-400 bg-orange-100 text-orange-800' : 'border-slate-200 bg-white text-slate-600'}`}
         >
           🔥 Ôn hôm nay
         </button>
@@ -225,7 +225,7 @@ export default function TaVocabStudio({ needReviewIds }: { needReviewIds: string
           <button
             type="button"
             onClick={() => changeScope('wrong')}
-            className={`chip cursor-pointer border-2 ${scope === 'wrong' ? 'border-rose-400 bg-rose-100 text-rose-800' : 'border-slate-200 bg-white text-slate-600'}`}
+            className={`inline-flex min-h-[44px] items-center rounded-2xl border-2 px-3.5 py-2 text-sm font-bold ${scope === 'wrong' ? 'border-rose-400 bg-rose-100 text-rose-800' : 'border-slate-200 bg-white text-slate-600'}`}
           >
             ⚠️ Từ câu hay sai ({wrongVocab.length})
           </button>
@@ -233,7 +233,7 @@ export default function TaVocabStudio({ needReviewIds }: { needReviewIds: string
         <button
           type="button"
           onClick={() => changeScope('all')}
-          className={`chip cursor-pointer border-2 ${scope === 'all' ? 'border-sky-400 bg-sky-100 text-sky-800' : 'border-slate-200 bg-white text-slate-600'}`}
+          className={`inline-flex min-h-[44px] items-center rounded-2xl border-2 px-3.5 py-2 text-sm font-bold ${scope === 'all' ? 'border-indigo-400 bg-indigo-100 text-indigo-800' : 'border-slate-200 bg-white text-slate-600'}`}
         >
           Tất cả ({counts.total})
         </button>
@@ -241,7 +241,7 @@ export default function TaVocabStudio({ needReviewIds }: { needReviewIds: string
           value={typeof scope === 'number' ? scope : ''}
           onChange={(e) => changeScope(e.target.value ? Number(e.target.value) : 'today')}
           aria-label="Lọc theo Unit"
-          className="rounded-xl border-2 border-slate-200 bg-white px-2.5 py-1 text-sm font-bold text-slate-700 outline-none focus:border-sky-400"
+          className="min-h-[44px] rounded-2xl border-2 border-slate-200 bg-white px-3 py-2 text-base font-bold text-slate-700 outline-none focus:border-indigo-400"
         >
           <option value="">Chọn Unit…</option>
           {units.map((u) => (
@@ -255,10 +255,10 @@ export default function TaVocabStudio({ needReviewIds }: { needReviewIds: string
           <button
             type="button"
             onClick={toggleAutoSpeak}
-            className="chip ml-auto cursor-pointer border-2 border-slate-200 bg-white text-slate-600"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-2xl border-2 border-slate-200 bg-white px-3.5 py-2 text-sm font-bold text-slate-600 sm:ml-auto"
             title="Tự đọc khi sang thẻ mới"
           >
-            {autoSpeak ? <Volume2 className="h-3.5 w-3.5 text-orange-500" /> : <VolumeX className="h-3.5 w-3.5" />} Tự đọc
+            {autoSpeak ? <Volume2 className="h-4 w-4 text-orange-500" /> : <VolumeX className="h-4 w-4" />} Tự đọc
           </button>
         )}
       </div>
@@ -270,7 +270,7 @@ export default function TaVocabStudio({ needReviewIds }: { needReviewIds: string
             <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-6 text-center">
               <p className="font-display text-2xl font-extrabold text-emerald-700">🎉 Xong hàng đợi hôm nay!</p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
-                <button type="button" onClick={() => changeScope('all')} className="btn btn-sky px-4 py-2 text-base">
+                <button type="button" onClick={() => changeScope('all')} className="btn btn-indigo px-4 py-2 text-base">
                   Xem tất cả từ
                 </button>
                 <button type="button" onClick={() => resetQueue(scope)} className="btn btn-white px-4 py-2 text-base">
@@ -298,7 +298,7 @@ export default function TaVocabStudio({ needReviewIds }: { needReviewIds: string
               </div>
 
               {!flipped ? (
-                <button type="button" onClick={() => setFlipped(true)} className="btn btn-sky w-full py-3 text-lg">
+                <button type="button" onClick={() => setFlipped(true)} className="btn btn-indigo w-full py-3 text-lg">
                   <Eye className="h-5 w-5" /> Lật xem nghĩa
                 </button>
               ) : (
@@ -331,7 +331,7 @@ export default function TaVocabStudio({ needReviewIds }: { needReviewIds: string
           {!current ? (
             <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-6 text-center">
               <p className="font-display text-2xl font-extrabold text-emerald-700">🎉 Đã hoàn thành lượt trắc nghiệm!</p>
-              <button type="button" onClick={() => resetQueue(scope)} className="btn btn-sky mt-3 px-4 py-2 text-base">
+              <button type="button" onClick={() => resetQueue(scope)} className="btn btn-indigo mt-3 px-4 py-2 text-base">
                 <RotateCcw className="h-4 w-4" /> Làm lại
               </button>
             </div>
@@ -377,7 +377,7 @@ export default function TaVocabStudio({ needReviewIds }: { needReviewIds: string
                     setQuizPicked(null);
                     setIdx((i) => i + 1);
                   }}
-                  className="btn btn-sky mt-4 w-full py-2.5 text-base"
+                  className="btn btn-indigo mt-4 w-full py-2.5 text-base"
                 >
                   Câu tiếp →
                 </button>
@@ -398,7 +398,7 @@ export default function TaVocabStudio({ needReviewIds }: { needReviewIds: string
                 key={v.id}
                 className={`flex items-center gap-2 rounded-2xl border-2 p-2.5 ${ignored ? 'border-slate-100 bg-slate-50 opacity-60' : 'border-slate-100 bg-white'}`}
               >
-                <SpeakButton text={v.word} className="!h-10 !w-10" />
+                <SpeakButton text={v.word} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     <span className="truncate font-display text-base font-bold text-slate-800">{v.word}</span>
@@ -410,7 +410,7 @@ export default function TaVocabStudio({ needReviewIds }: { needReviewIds: string
                   type="button"
                   onClick={() => toggleIgnore(v.id)}
                   title={ignored ? 'Bỏ đánh dấu đã thuộc hẳn' : 'Đánh dấu đã thuộc hẳn'}
-                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 text-sm font-bold ${
+                  className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-b-4 text-sm font-bold ${
                     ignored ? 'border-emerald-300 bg-emerald-50 text-emerald-600' : 'border-slate-200 bg-white text-slate-400 hover:text-emerald-600'
                   }`}
                 >
