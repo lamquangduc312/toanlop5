@@ -40,10 +40,6 @@ function praiseFor(id: string) {
 
 /** Hình vẽ của câu hỏi (SVG soạn sẵn trong src/figures.ts) */
 export function Figure({ svg, className = '' }: { svg: string; className?: string }) {
-  const isTa = q.topicId.startsWith('ta-');
-  const enPrompt = isTa && !q.audio && q.topicId !== 'ta-trong-am' && q.topicId !== 'ta-nghe' ? speakablePrompt(q.prompt) : '';
-  const correctText = showFeedback && isTa && (q.type === 'mc' || q.type === 'input' || q.type === 'order') ? correctAnswerText(q) : '';
-
   return (
     <div
       className={`mx-auto mt-4 w-full max-w-sm rounded-2xl border-2 border-slate-100 bg-white p-3 [&>svg]:h-auto [&>svg]:w-full ${className}`}
@@ -62,10 +58,6 @@ function renderWithClue(text: string, clue?: string) {
   if (!clue) return text;
   const idx = text.toLowerCase().indexOf(clue.toLowerCase());
   if (idx < 0) return text;
-  const isTa = q.topicId.startsWith('ta-');
-  const enPrompt = isTa && !q.audio && q.topicId !== 'ta-trong-am' && q.topicId !== 'ta-nghe' ? speakablePrompt(q.prompt) : '';
-  const correctText = showFeedback && isTa && (q.type === 'mc' || q.type === 'input' || q.type === 'order') ? correctAnswerText(q) : '';
-
   return (
     <>
       {text.slice(0, idx)}
@@ -89,10 +81,6 @@ export function PassageBox({ id, clue, showFeedback }: { id: string; clue?: stri
     });
   if (!p) return null;
   const activeClue = showFeedback ? clue : undefined;
-  const isTa = q.topicId.startsWith('ta-');
-  const enPrompt = isTa && !q.audio && q.topicId !== 'ta-trong-am' && q.topicId !== 'ta-nghe' ? speakablePrompt(q.prompt) : '';
-  const correctText = showFeedback && isTa && (q.type === 'mc' || q.type === 'input' || q.type === 'order') ? correctAnswerText(q) : '';
-
   return (
     <div className="mb-4 rounded-2xl border-2 border-sky-200 bg-sky-50/70 lg:mb-0">
       <button
@@ -153,11 +141,7 @@ function OrderInput({ q, value, onChange, locked }: { q: OrderQuestion; value: s
 
   // Tiếng Anh: thẻ là từ ngắn → xếp thành hàng như một câu, không phải danh sách dọc (bé khỏi kéo trang)
   if (q.topicId.startsWith('ta-'))
-    const isTa = q.topicId.startsWith('ta-');
-  const enPrompt = isTa && !q.audio && q.topicId !== 'ta-trong-am' && q.topicId !== 'ta-nghe' ? speakablePrompt(q.prompt) : '';
-  const correctText = showFeedback && isTa && (q.type === 'mc' || q.type === 'input' || q.type === 'order') ? correctAnswerText(q) : '';
-
-  return (
+    return (
       <div className="mt-5 space-y-3">
         <div className="flex min-h-[64px] flex-wrap content-start gap-2 rounded-2xl border-2 border-dashed border-indigo-200 bg-indigo-50/60 p-3">
           {chosen.length === 0 ? (
@@ -193,10 +177,6 @@ function OrderInput({ q, value, onChange, locked }: { q: OrderQuestion; value: s
         )}
       </div>
     );
-
-  const isTa = q.topicId.startsWith('ta-');
-  const enPrompt = isTa && !q.audio && q.topicId !== 'ta-trong-am' && q.topicId !== 'ta-nghe' ? speakablePrompt(q.prompt) : '';
-  const correctText = showFeedback && isTa && (q.type === 'mc' || q.type === 'input' || q.type === 'order') ? correctAnswerText(q) : '';
 
   return (
     <div className="mt-5 space-y-3">
@@ -250,10 +230,6 @@ function MatchInput({ q, value, onChange, locked }: { q: MatchQuestion; value: s
     onChange?.(next.join(SEP));
   };
 
-  const isTa = q.topicId.startsWith('ta-');
-  const enPrompt = isTa && !q.audio && q.topicId !== 'ta-trong-am' && q.topicId !== 'ta-nghe' ? speakablePrompt(q.prompt) : '';
-  const correctText = showFeedback && isTa && (q.type === 'mc' || q.type === 'input' || q.type === 'order') ? correctAnswerText(q) : '';
-
   return (
     <div className="mt-5 space-y-2.5">
       {q.pairs.map(([left], i) => (
@@ -286,10 +262,6 @@ function SelfInput({ q, value, onChange, locked }: { q: SelfQuestion; value: str
   const [draft, setDraft] = useState('');
   const [reveal, setReveal] = useState(false);
   const showSample = reveal || locked;
-
-  const isTa = q.topicId.startsWith('ta-');
-  const enPrompt = isTa && !q.audio && q.topicId !== 'ta-trong-am' && q.topicId !== 'ta-nghe' ? speakablePrompt(q.prompt) : '';
-  const correctText = showFeedback && isTa && (q.type === 'mc' || q.type === 'input' || q.type === 'order') ? correctAnswerText(q) : '';
 
   return (
     <div className="mt-5 space-y-3">
@@ -411,11 +383,7 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
                     if (selected) cls = 'border-pink-400 bg-pink-50 ring-4 ring-pink-100';
                     if (showFeedback && i === q.answer) cls = 'border-emerald-400 bg-emerald-50 ring-4 ring-emerald-100';
                     else if (showFeedback && selected) cls = 'border-red-300 bg-red-50 ring-4 ring-red-100';
-                    const isTa = q.topicId.startsWith('ta-');
-  const enPrompt = isTa && !q.audio && q.topicId !== 'ta-trong-am' && q.topicId !== 'ta-nghe' ? speakablePrompt(q.prompt) : '';
-  const correctText = showFeedback && isTa && (q.type === 'mc' || q.type === 'input' || q.type === 'order') ? correctAnswerText(q) : '';
-
-  return (
+                    return (
                       <button
                         key={i}
                         type="button"
