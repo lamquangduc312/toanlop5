@@ -185,7 +185,7 @@ export default function TopicList({ subject, mathTrack, onMathTrack, stats, roun
   const { name, child, stars, loggedIn, openAccount } = useLearner();
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-3">
       <div className="card relative overflow-hidden bg-gradient-to-br from-amber-100 via-pink-50 to-sky-100 p-6">
         <span className="pointer-events-none absolute right-4 top-4 text-6xl leading-none opacity-90 animate-floaty sm:right-6 sm:top-5 sm:text-7xl" aria-hidden>
           {child?.avatar ?? '🐼'}

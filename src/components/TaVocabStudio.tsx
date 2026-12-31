@@ -3,11 +3,14 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   buildTodayQueue,
   buildWriteQueue,
+  extraNewVocab,
+  isStarred,
   loadAutoSpeak,
   needsWriting,
   recordVocabReview,
   saveAutoSpeak,
   TA_VOCAB_LIST,
+  toggleVocabFlag,
   vocabFromWrong,
   vocabStatus,
   type VocabItem,
@@ -20,10 +23,12 @@ import { WORD_BREAKDOWN } from '../ta/phonics';
 import { speak } from '../lib/speech';
 import RecordButton from './RecordButton';
 import SpeakButton from './SpeakButton';
+import VocabExample from './VocabExample';
+import VocabPrint from './VocabPrint';
 import VocabWrite, { type WriteBy } from './VocabWrite';
 
-type Mode = 'flash' | 'write' | 'quiz' | 'list';
-export type Scope = 'today' | 'wrong' | 'all' | number; // number = unit 1..9
+type Mode = 'flash' | 'write' | 'quiz' | 'list' | 'print';
+export type Scope = 'today' | 'wrong' | 'star' | 'all' | number; // number = unit 1..9
 
 const STATUS_META: Record<VocabStatus, { label: string; badge: string }> = {
   weak: { label: '💪 Hay quên', badge: 'bg-rose-100 text-rose-700' },
@@ -65,6 +70,7 @@ function candId(o: VocabItem, picks: VocabItem[]) {
 const queueOf = (scope: Scope, store: VocabStore, wrongVocab: VocabItem[], mode: Mode = 'flash'): VocabItem[] => {
   if (scope === 'today') return mode === 'write' ? buildWriteQueue(store) : buildTodayQueue(store);
   if (scope === 'wrong') return wrongVocab;
+  if (scope === 'star') return TA_VOCAB_LIST.filter((v) => isStarred(store, v.id));
   return TA_VOCAB_LIST.filter((v) => (scope === 'all' || v.unit === scope) && !store.ignored[v.id]);
 };
 
@@ -91,14 +97,16 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
     let due = 0;
     let mastered = 0;
     let unwritten = 0;
+    let star = 0;
     for (const v of TA_VOCAB_LIST) {
       const st = vocabStatus(store, v.id, now);
       if (needsWriting(store, v.id)) unwritten++;
+      if (isStarred(store, v.id)) star++;
       if (st === 'weak') weak++;
       else if (st === 'due') due++;
       else if (st === 'mastered' || st === 'ignored') mastered++;
     }
-    return { weak, due, mastered, unwritten, total: TA_VOCAB_LIST.length };
+    return { weak, due, mastered, unwritten, star, total: TA_VOCAB_LIST.length };
   }, [store]);
 
   const resetQueue = (nextScope: Scope, nextMode: Mode = mode) => {
@@ -140,7 +148,7 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
 
   // Tự đọc khi sang thẻ mới (chỉ sau khi user đã tương tác)
   useEffect(() => {
-    if (autoSpeak && current && mode !== 'list' && !(mode === 'write' && writeBy === 'meaning')) {
+    if (autoSpeak && current && mode !== 'list' && mode !== 'print' && !(mode === 'write' && writeBy === 'meaning')) {
       // Không auto-speak ở lần render đầu tiên trên Safari; chỉ đọc khi idx hoặc mode đổi do người dùng
       if (idx > 0 || flipped === false) {
         // Giữ an toàn: nút 🔊 luôn sẵn sàng; chỉ tự đọc khi chuyển thẻ (idx > 0)
@@ -170,13 +178,38 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
   };
 
   const toggleIgnore = (id: string) => {
-    const next: VocabStore = {
-      ...store,
-      ignored: { ...store.ignored, [id]: !store.ignored[id] },
-      ignoredAt: { ...store.ignoredAt, [id]: Date.now() },
-    };
-    update(next);
+    update(toggleVocabFlag(store, id, 'ignored'));
   };
+
+  const starButton = (v: VocabItem) => {
+    const on = isStarred(store, v.id);
+    return (
+      <button
+        type="button"
+        onClick={() => update(toggleVocabFlag(store, v.id, 'star'))}
+        aria-pressed={on}
+        aria-label={`Khó nhớ: ${v.word}`}
+        className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-b-4 text-xl ${on ? 'border-amber-400 bg-amber-100 text-amber-600' : 'border-slate-200 bg-white text-slate-400'}`}
+      >
+        {on ? '★' : '☆'}
+      </button>
+    );
+  };
+
+  /** Hết phần hôm nay mà bé còn sức → thêm vài từ mới */
+  const extra = scope === 'today' ? extraNewVocab(store) : [];
+  const moreButton = extra.length > 0 && (
+    <button
+      type="button"
+      onClick={() => {
+        resetQueue('today');
+        setQueue(extra);
+      }}
+      className="btn btn-orange px-4 py-2 text-base"
+    >
+      🆕 Học thêm {extra.length} từ mới
+    </button>
+  );
 
   const quizOptions = useMemo(() => (current ? makeQuizOptions(current) : []), [current]);
 
@@ -200,11 +233,15 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
   const listItems = useMemo(() => {
     if (typeof scope === 'number') return TA_VOCAB_LIST.filter((v) => v.unit === scope);
     if (scope === 'wrong') return wrongVocab;
+    if (scope === 'star') return TA_VOCAB_LIST.filter((v) => isStarred(store, v.id));
     return TA_VOCAB_LIST;
-  }, [scope, wrongVocab]);
+  }, [scope, wrongVocab, store]);
+
+  const printItems = scope === 'today' ? buildTodayQueue(store) : listItems;
+  const printTitle = typeof scope === 'number' ? `Unit ${scope}` : { today: 'từ ôn hôm nay', wrong: 'từ câu hay sai', star: 'từ khó nhớ', all: 'Unit 1–9' }[scope];
 
   return (
-    <div className="card space-y-4 p-4">
+    <div className="card space-y-3 p-4">
       {/* Thanh tiêu đề & số liệu */}
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="font-display text-xl font-extrabold text-slate-800">🃏 Từ vựng thông minh (SM-2)</h3>
@@ -221,13 +258,14 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
               ['write', '✍️ Viết từ'],
               ['quiz', '🎯 Trắc nghiệm'],
               ['list', '📋 Bảng từ'],
+              ['print', '🖨️ In phiếu'],
             ] as const
           ).map(([m, label]) => (
             <button
               key={m}
               type="button"
               onClick={() => changeMode(m)}
-              className={`btn flex-1 px-3 py-2 text-sm sm:flex-none ${mode === m ? 'btn-indigo' : 'btn-white'}`}
+              className={`btn flex-auto whitespace-nowrap px-3 py-2 text-sm sm:flex-none ${mode === m ? 'btn-indigo' : 'btn-white'}`}
             >
               {label}
             </button>
@@ -253,6 +291,15 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
             ⚠️ Từ câu hay sai ({wrongVocab.length})
           </button>
         )}
+        {(counts.star > 0 || scope === 'star') && (
+          <button
+            type="button"
+            onClick={() => changeScope('star')}
+            className={`inline-flex min-h-[44px] items-center rounded-2xl border-2 px-3.5 py-2 text-sm font-bold ${scope === 'star' ? 'border-amber-400 bg-amber-100 text-amber-800' : 'border-slate-200 bg-white text-slate-600'}`}
+          >
+            ⭐ Khó nhớ ({counts.star})
+          </button>
+        )}
         <button
           type="button"
           onClick={() => changeScope('all')}
@@ -274,7 +321,7 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
           ))}
         </select>
 
-        {mode !== 'list' && (
+        {mode !== 'list' && mode !== 'print' && (
           <button
             type="button"
             onClick={toggleAutoSpeak}
@@ -293,6 +340,7 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
             <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-6 text-center">
               <p className="font-display text-2xl font-extrabold text-emerald-700">🎉 Xong hàng đợi hôm nay!</p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
+                {moreButton}
                 <button type="button" onClick={() => changeScope('all')} className="btn btn-indigo px-4 py-2 text-base">
                   Xem tất cả từ
                 </button>
@@ -307,9 +355,10 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
                 <span className={`chip ${STATUS_META[vocabStatus(store, current.id)].badge}`}>
                   {STATUS_META[vocabStatus(store, current.id)].label} · {current.unitLabel}
                 </span>
-                <span className="text-slate-500">
+                <span className="ml-auto text-slate-500">
                   Thẻ {Math.min(idx + 1, queue.length)} / {queue.length}
                 </span>
+                {starButton(current)}
               </div>
 
               <div className="my-5 text-center">
@@ -336,6 +385,7 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
                     </div>
                   )}
                   {current.tip && <p className="mx-auto w-fit rounded-xl bg-slate-800 px-3 py-1 text-sm font-bold text-white">💡 {current.tip}</p>}
+                  <VocabExample item={current} />
                   <div className="grid grid-cols-2 gap-2 pt-2 sm:grid-cols-4">
                     {RATING_BTNS.map((b) => (
                       <button
@@ -361,9 +411,12 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
         (!current ? (
           <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-6 text-center">
             <p className="font-display text-2xl font-extrabold text-emerald-700">🎉 Viết xong lượt này!</p>
-            <button type="button" onClick={() => resetQueue(scope)} className="btn btn-indigo mt-3 px-4 py-2 text-base">
-              <RotateCcw className="h-4 w-4" /> Viết tiếp
-            </button>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              {moreButton}
+              <button type="button" onClick={() => resetQueue(scope)} className="btn btn-indigo px-4 py-2 text-base">
+                <RotateCcw className="h-4 w-4" /> Viết tiếp
+              </button>
+            </div>
           </div>
         ) : (
           <div className="mx-auto max-w-xl rounded-3xl border-2 border-pink-200 bg-pink-50/50 p-5">
@@ -386,9 +439,10 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
                   </button>
                 ))}
               </div>
-              <span className="text-slate-500">
+              <span className="ml-auto text-slate-500">
                 {current.unitLabel} · {idx + 1} / {queue.length}
               </span>
+              {starButton(current)}
             </div>
             <VocabWrite
               key={`${idx}:${current.id}`}
@@ -410,9 +464,12 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
           {!current ? (
             <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-6 text-center">
               <p className="font-display text-2xl font-extrabold text-emerald-700">🎉 Đã hoàn thành lượt trắc nghiệm!</p>
-              <button type="button" onClick={() => resetQueue(scope)} className="btn btn-indigo mt-3 px-4 py-2 text-base">
-                <RotateCcw className="h-4 w-4" /> Làm lại
-              </button>
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                {moreButton}
+                <button type="button" onClick={() => resetQueue(scope)} className="btn btn-indigo px-4 py-2 text-base">
+                  <RotateCcw className="h-4 w-4" /> Làm lại
+                </button>
+              </div>
             </div>
           ) : (
             <div className="mx-auto max-w-xl rounded-3xl border-2 border-indigo-200 bg-indigo-50/50 p-5">
@@ -450,6 +507,11 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
                 })}
               </div>
               {quizPicked && (
+                <div className="mt-4">
+                  <VocabExample item={current} />
+                </div>
+              )}
+              {quizPicked && (
                 <button
                   type="button"
                   onClick={() => {
@@ -466,6 +528,8 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
         </div>
       )}
 
+      {mode === 'print' && <VocabPrint items={printItems} title={printTitle} store={store} />}
+
       {/* Chế độ Bảng từ */}
       {mode === 'list' && (
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -475,16 +539,18 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
             return (
               <div
                 key={v.id}
-                className={`flex items-center gap-2 rounded-2xl border-2 p-2.5 ${ignored ? 'border-slate-100 bg-slate-50 opacity-60' : 'border-slate-100 bg-white'}`}
+                className={`flex min-w-0 items-center gap-2 rounded-2xl border-2 p-2.5 ${ignored ? 'border-slate-100 bg-slate-50 opacity-60' : 'border-slate-100 bg-white'}`}
               >
                 <SpeakButton text={v.word} />
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="truncate font-display text-base font-bold text-slate-800">{v.word}</span>
-                    {v.ipa && <span className="truncate text-xs text-indigo-600">{v.ipa}</span>}
+                  <div className="flex flex-wrap items-baseline gap-x-1.5">
+                    <span className="font-display text-base font-bold text-slate-800">{v.word}</span>
+                    {v.ipa && <span className="text-xs text-indigo-600">{v.ipa}</span>}
                   </div>
                   <p className="truncate text-sm text-slate-600">{v.meaning}</p>
+                  {v.example && <p className="text-sm italic text-slate-500">{v.example[0]}</p>}
                 </div>
+                {starButton(v)}
                 <button
                   type="button"
                   onClick={() => toggleIgnore(v.id)}

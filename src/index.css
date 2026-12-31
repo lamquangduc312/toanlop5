@@ -130,3 +130,71 @@
     animation: none;
   }
 }
+
+/* Phiếu in A4 (VocabPrint): trên màn hình ẩn phiếu, khi in chỉ còn phiếu */
+.print-sheet {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+  body.printing-sheet {
+    background: #fff !important;
+  }
+  body.printing-sheet > *:not(.print-sheet) {
+    display: none !important;
+  }
+  body.printing-sheet > .print-sheet {
+    display: block;
+    color: #000;
+    font-size: 12pt;
+  }
+  .print-sheet h1 {
+    font-size: 17pt;
+    font-weight: 800;
+    margin: 0 0 4mm;
+  }
+  .print-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4mm;
+  }
+  .print-sheet table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .print-sheet th,
+  .print-sheet td {
+    border: 1px solid #64748b;
+    padding: 1.5mm 2.5mm;
+    text-align: left;
+    vertical-align: middle;
+  }
+  .print-sheet > table {
+    table-layout: fixed;
+  }
+  .print-sheet > table td {
+    height: 11mm;
+  }
+  .print-sheet tr {
+    break-inside: avoid;
+  }
+  .print-sheet small {
+    display: block;
+    font-size: 10pt;
+    color: #334155;
+  }
+  .print-sheet .print-no {
+    width: 12mm;
+    text-align: center;
+  }
+  .print-sheet .print-write {
+    width: 34%;
+  }
+  .print-answers {
+    break-before: page;
+    font-size: 10.5pt;
+  }
+}

@@ -10,6 +10,7 @@ import type { TopicId } from '../types';
 import { isCorrect, questionPoints } from './grading';
 import { FORM_POINTS, isPoolQuestion, MOCK_BLUEPRINT, POOL_GROUPS } from '../mockPool';
 import { DAI_KIM_QUESTION_IDS } from './session';
+import { TA_VOCAB_LIST } from './taVocab';
 import { ruleOfQuestion } from '../ta/phonics';
 import { regionNames } from '../ls/map';
 import { SCREEN_ELEMENTS } from '../th/screens';
@@ -229,6 +230,10 @@ export function validateData(): ValidationReport {
       nextId: `${prefix}${Math.max(0, ...nums) + 1}`,
     };
   });
+
+  // Câu ví dụ của từ vựng Tiếng Anh
+  for (const v of TA_VOCAB_LIST)
+    if (!v.example?.[0].toLowerCase().includes(v.word.toLowerCase()) || !v.example[1]) errors.push(`Từ vựng "${v.word}": thiếu câu ví dụ hoặc câu không chứa từ (src/ta/examples.ts).`);
 
   return { errors, warnings, questionCount: QUESTIONS.length, examCount: EXAMS.length, perTopic, mistakeCoverage: mistakeCoverage(QUESTIONS) };
 }

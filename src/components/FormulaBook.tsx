@@ -444,7 +444,7 @@ export default function FormulaBook({ mathTrack, onMathTrack, onPractice, focusT
   const filtered = SECTIONS.filter((s) => s.tracks.includes(activeTrack));
   const sections = focusTopicId ? [...filtered].sort((a, b) => Number(b.topicId === focusTopicId) - Number(a.topicId === focusTopicId)) : filtered;
   return (
-    <section className="space-y-6">
+    <section className="space-y-3">
       {onPractice && (
       <>
       <div className="card relative overflow-hidden bg-gradient-to-br from-lime-100 via-amber-50 to-sky-100 p-6">

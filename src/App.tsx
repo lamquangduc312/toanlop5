@@ -279,9 +279,9 @@ export default function App() {
           />
         )}
 
-        <main className={`mx-auto w-full ${quizFullscreen ? 'max-w-none px-3 py-3 sm:px-6 sm:py-4' : 'max-w-[1800px] px-4 py-6 sm:px-6 lg:px-8'}`}>
+        <main className={`mx-auto w-full ${quizFullscreen ? 'max-w-none px-3 py-3 sm:px-6 sm:py-4' : 'max-w-[1800px] px-4 pb-6 pt-3 sm:px-6 lg:px-8'}`}>
           {screen.kind === 'home' && owner && guestCount > 0 && !importHidden && (
-            <div className="card mb-6 flex flex-wrap items-center gap-3 border-2 border-amber-200 bg-amber-50 p-4">
+            <div className="card mb-3 flex flex-wrap items-center gap-3 border-2 border-amber-200 bg-amber-50 p-4">
               <span className="text-3xl" aria-hidden>
                 📦
               </span>

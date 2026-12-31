@@ -147,7 +147,7 @@ export default function TaPhonicsStudio({ needReviewIds, onPractice, onFix }: Pr
   const shortVoice = activeVoice.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {/* Đầu trang gọn: Tiêu đề + Thanh giọng 1 dòng + 4 Bước đọc từ + 5 Nhóm quy tắc */}
       <div className="card space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-2">

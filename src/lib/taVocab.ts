@@ -3,6 +3,7 @@
  * Tự trích xuất từ vựng từ TA_CARDS (ta-u1..ta-u9) trong src/ta/deCuong.ts, không trùng lặp dữ liệu.
  */
 import { TA_CARDS } from '../ta/deCuong';
+import { TA_EXAMPLES } from '../ta/examples';
 import { TA_QUESTIONS } from '../tiengAnh';
 import type { Attempt, Question } from '../types';
 import { clozeId, lineParts, plainLine } from '../kh/deCuong';
@@ -18,6 +19,8 @@ export interface VocabItem {
   tip?: string;
   /** Mọi cách viết được chấp nhận, vd theatre / theater */
   spellings: string[];
+  /** Câu ví dụ [tiếng Anh, nghĩa] */
+  example?: [en: string, vi: string];
 }
 
 export type VocabRating = 1 | 2 | 3 | 4; // 1 Quên · 2 Khó · 3 Nhớ · 4 Dễ
@@ -84,6 +87,7 @@ export const TA_VOCAB_LIST: VocabItem[] = (() => {
           meaning,
           tip: tipFor(word, card.tip),
           spellings: line.match(/\[([^\]]+)\]/)?.[1].split('|') ?? [word],
+          example: TA_EXAMPLES[word],
         });
       }
     });
@@ -260,6 +264,23 @@ export function buildTodayQueue(store: VocabStore, items: VocabItem[] = TA_VOCAB
 
   return [...weak, ...due, ...fresh.slice(0, newQuota)];
 }
+
+/**
+ * ⭐ Khó nhớ: lưu chung trong `ignored` với khoá "star:<mã từ>" – quy tắc Firestore `taVocab` chỉ cho các trường đã khai báo,
+ * nên không thêm trường mới (phụ huynh khỏi phải Publish lại); việc gộp giữa các máy cũng dùng chung.
+ */
+const starKey = (id: string) => `star:${id}`;
+export const isStarred = (store: VocabStore, id: string) => Boolean(store.ignored[starKey(id)]);
+
+/** Bật / tắt một cờ của từ: đã thuộc hẳn hoặc khó nhớ */
+export function toggleVocabFlag(store: VocabStore, id: string, flag: 'ignored' | 'star'): VocabStore {
+  const key = flag === 'star' ? starKey(id) : id;
+  return { ...store, ignored: { ...store.ignored, [key]: !store.ignored[key] }, ignoredAt: { ...store.ignoredAt, [key]: Date.now() } };
+}
+
+/** Từ mới tiếp theo khi bé muốn học thêm ngoài phần hôm nay */
+export const EXTRA_NEW_VOCAB = 5;
+export const extraNewVocab = (store: VocabStore) => TA_VOCAB_LIST.filter((v) => vocabStatus(store, v.id) === 'new').slice(0, EXTRA_NEW_VOCAB);
 
 /** Đã học nhưng chưa tự viết đúng lần nào */
 export const needsWriting = (store: VocabStore, id: string) => !store.ignored[id] && Boolean(store.records[id]) && !store.records[id].writtenAt;

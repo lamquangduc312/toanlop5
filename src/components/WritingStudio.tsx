@@ -294,7 +294,7 @@ export default function WritingStudio({ attempts, onStart }: Props) {
   const practices = practicesOf(outlineId);
 
   return (
-    <section className="space-y-5">
+    <section className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-extrabold text-slate-800 sm:text-4xl">✍️ Viết đoạn văn</h1>
       </div>

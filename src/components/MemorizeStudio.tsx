@@ -153,7 +153,7 @@ export default function MemorizeStudio({ subject, attempts, needReviewIds = [], 
   const focusCards = CARDS.filter((c) => c.focus);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <div className="card flex flex-wrap items-center gap-2 p-4">
         <h2 className="font-display text-2xl font-extrabold text-slate-800">🧠 Đề cương CK1</h2>
         <span className="chip bg-emerald-100 font-display text-base text-emerald-700">
@@ -185,7 +185,7 @@ export default function MemorizeStudio({ subject, attempts, needReviewIds = [], 
 
       {subject === 'ls' && <MapExplorer count={LS_MAP_COUNT} onPractice={() => onStart(buildTopicSession('ls-ban-do', []))} />}
       {subject === 'ta' && (
-        <div className="space-y-4">
+        <div className="space-y-3">
           <div ref={vocabRef} className="scroll-mt-[calc(var(--header-h,8rem)+0.5rem)]">
             <TaVocabStudio key={`${vocab.childId}:${scope.n}`} needReviewIds={needReviewIds} vocab={vocab} initialScope={scope.value} />
           </div>

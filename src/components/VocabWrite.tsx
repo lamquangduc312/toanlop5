@@ -5,6 +5,7 @@ import type { VocabItem } from '../lib/taVocab';
 import { WORD_BREAKDOWN } from '../ta/phonics';
 import RecordButton from './RecordButton';
 import SpeakButton from './SpeakButton';
+import VocabExample from './VocabExample';
 
 export type WriteBy = 'meaning' | 'audio';
 
@@ -132,6 +133,7 @@ export default function VocabWrite({ item, by, focus, onResult, onNext }: Props)
               <SpeakButton text={item.word} big />
               <RecordButton text={item.word} />
             </div>
+            <VocabExample item={item} />
           </div>
           <button type="submit" className="btn btn-indigo w-full py-2.5 text-lg">
             Từ tiếp →

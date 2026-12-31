@@ -37,6 +37,8 @@ Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:
 - Khung trống (chưa có dữ liệu) → **ẩn hẳn** hoặc 1 dòng ≤ 6 từ ("Chưa có điểm đề."), không giải thích dài.
 - Câu nào > 1 dòng trên máy tính mà không phải nội dung bài học → rút gọn hoặc bỏ. Trước khi đẩy lên, rà các `<p>` mới thêm theo quy tắc này.
 
+- **Khoảng cách giữa các khung = 12 px** ở mọi tab (`space-y-3`, `main` dùng `pt-3`) – phụ huynh 31/12/2026 muốn các khung gần nhau; không dùng lại `space-y-6`.
+
 ## Nhiều môn: Toán + Tiếng Việt
 - Nút chọn môn ở Header (`src/subjects.ts`: tên, thời gian đề – Toán 40 phút, Tiếng Việt 30 phút, mẹo). Môn đang chọn lưu localStorage.
 - Mỗi chủ đề / đề có `subject` (không ghi = Toán). `TOPICS`, `QUESTIONS`, `EXAMS`, `LEARNING_PATH` trong `mockData.ts` gộp cả hai môn; lọc bằng `topicsOf(subject)`, `pathOf(subject)`, `examSubject(exam)`.
@@ -98,6 +100,7 @@ Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:
 - **Nối các tab** (phụ huynh 31/12/2026): câu `tap`/`tat` gắn quy tắc trong `RULE_QUESTIONS` (`src/ta/phonics.ts`; câu mới phải thêm, `npm run check` chặn nếu quên) → lời giải hiện 🔤 quy tắc (`PhonicsRuleHint`), tab Đánh vần luyện theo nhóm (`buildPhonicsSession`, lượt `pa:<nhóm>`) và 🎯 làm câu sai của nhóm.
 - Lịch ôn từ vựng: `lib/useVocab.ts`, theo từng bé – localStorage `toan5-ta-vocab:v1:<mã bé>` + Firestore `taVocab/<mã bé>` (cần quy tắc trong `firestore.rules`; bị từ chối thì chỉ lưu trên máy). Bài làm ở thẻ Học thuộc, chủ đề Từ vựng / Nghe cũng tính vào lịch (`applyAttempts`). Số từ vững hiện ở Flashcard, thẻ từ vựng, Tiến bộ (`VocabProgress`).
 - **✍️ Viết từ** (phụ huynh 31/12/2026): `VocabWrite.tsx` + `lib/spelling.ts` – nhìn nghĩa hoặc nghe rồi gõ, tô đúng chữ cái sai; dùng 💡 Gợi ý thì chỉ tính "Khó". Từ chỉ **"Vững"** khi nhớ đúng ≥ 2 lần theo lịch VÀ đã tự viết đúng (`writtenAt`; câu `input` ở thẻ / luyện / đề cũng tính). Mẹo của thẻ từ tách theo từng từ (`tipFor`): viết mẹo Unit dạng "từ: mẹo · từ: mẹo".
+- **Câu ví dụ** 64 từ: `src/ta/examples.ts` (tự soạn theo mẫu câu đề cương; từ vựng mới phải thêm câu, `npm run check` chặn nếu quên). **⭐ Khó nhớ** lưu trong `ignored` với khoá `star:<mã từ>` (quy tắc Firestore không cho thêm trường mới). **🖨️ In phiếu**: `VocabPrint.tsx` + khối `@media print` cuối `index.css` – bài làm và đáp án khác trang, dùng `window.print()`, không thêm thư viện.
 - Header: "TA".
 
 ## Đăng nhập, hồ sơ bé, sao, xếp hạng

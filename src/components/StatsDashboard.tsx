@@ -66,7 +66,7 @@ export default function StatsDashboard({ subject, extra, mathTrack, onMathTrack,
   const trackInfo = track ? MATH_TRACKS.find((t) => t.id === track) : undefined;
   const examMin = trackInfo?.examMin ?? info.examMin;
   return (
-    <section className="space-y-6">
+    <section className="space-y-3">
       <div className="card relative overflow-hidden bg-gradient-to-br from-emerald-100 via-teal-50 to-sky-100 p-6">
         <span className="pointer-events-none absolute right-4 top-4 text-6xl leading-none animate-floaty sm:right-6 sm:top-5 sm:text-7xl" aria-hidden>
           📈
@@ -144,7 +144,7 @@ export default function StatsDashboard({ subject, extra, mathTrack, onMathTrack,
 
       <div className="card p-5">
         <h2 className="mb-4 text-2xl font-bold text-slate-800">🧭 Mức độ thành thạo theo chủ đề</h2>
-        <div className="space-y-6">
+        <div className="space-y-3">
           {parts.map((part, pi) => (
             <div key={part.id} className="space-y-4">
               <h3 className="font-display text-lg font-bold text-orange-600">

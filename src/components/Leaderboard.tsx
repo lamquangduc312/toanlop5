@@ -55,7 +55,7 @@ export default function Leaderboard() {
   const inList = child ? rows.some((r) => r.id === child.id) : false;
 
   return (
-    <section className="space-y-6">
+    <section className="space-y-3">
       <div className="card relative overflow-hidden bg-gradient-to-br from-amber-100 via-yellow-50 to-pink-100 p-6">
         <span className="pointer-events-none absolute right-4 top-4 text-6xl leading-none animate-floaty sm:right-6 sm:top-5 sm:text-7xl" aria-hidden>
           🏆

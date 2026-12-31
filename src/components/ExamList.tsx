@@ -375,7 +375,7 @@ export default function ExamList({ subject, mathTrack, onMathTrack, stats, attem
   );
 
   return (
-    <section className="space-y-4 sm:space-y-6">
+    <section className="space-y-3">
       {/* Dải tiêu đề gọn: tên + mẹo + chú thích màu trên một hàng (màn rộng), xuống dòng gọn trên điện thoại */}
       <div className="card flex flex-wrap items-center gap-x-4 gap-y-2 bg-gradient-to-r from-indigo-100 via-sky-50 to-emerald-100 px-4 py-3 sm:px-5">
         <h1 className="text-xl font-extrabold text-slate-800 sm:whitespace-nowrap sm:text-2xl">
