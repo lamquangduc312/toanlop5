@@ -5,7 +5,7 @@ Live: https://chuyentoanlop5.vercel.app/ (Vercel tự build từ GitHub `lamquan
 Người dùng là phụ huynh, giao tiếp bằng **tiếng Việt**.
 
 ## Quy tắc bắt buộc
-- Sau MỌI thay đổi: `npm.cmd run sync -- "<lời nhắn tiếng Việt>"` (check dữ liệu → build → push). Báo lại mã commit.
+- Sau MỌI thay đổi: `npm.cmd run sync -- "<lời nhắn tiếng Việt>"` (check dữ liệu → build → smoke test trình duyệt thật `npm run smoke` chống trắng trang/lỗi hook/tràn ngang iPad → push). Báo lại mã commit.
 - Nếu `git` không có trong PATH: thêm `C:\Program Files\Git\cmd`. PowerShell chặn npm.ps1 → luôn gọi `npm.cmd`.
 - Không bao giờ commit `.env.local` (repo public).
 - Không đổi/xoá mã câu hỏi đã có – thống kê `attempts` trên Firestore gắn với mã câu.

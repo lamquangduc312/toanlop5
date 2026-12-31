@@ -40,6 +40,11 @@ if ($LASTEXITCODE -ne 0) {
   Write-Host 'Build lỗi – CHƯA đẩy lên GitHub. Sửa lỗi rồi chạy lại.' -ForegroundColor Red
   exit 1
 }
+npm run smoke --silent
+if ($LASTEXITCODE -ne 0) {
+  Write-Host 'Smoke test trình duyệt THẤT BẠI (trắng trang, lỗi runtime hoặc tràn ngang iPad) – CHƯA đẩy lên GitHub.' -ForegroundColor Red
+  exit 1
+}
 
 Write-Host '3/3 Đẩy lên GitHub...' -ForegroundColor Cyan
 git push origin main
