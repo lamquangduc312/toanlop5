@@ -114,6 +114,8 @@ export function saveAutoSpeak(on: boolean) {
 /** Cập nhật bản ghi SM-2 sau khi bé tự chấm 1..4 */
 export function recordVocabReview(store: VocabStore, id: string, rating: VocabRating, now = Date.now()): VocabStore {
   const prev = store.records[id];
+  // Đúng lại khi chưa tới hạn ôn → giữ lịch cũ, để làm đi làm lại trong một buổi không thành "Vững"
+  if (prev && rating >= 3 && prev.intervalDays > 0 && now < prev.nextReviewAt) return store;
   let ease = prev?.ease ?? 2.5;
   let reps = prev?.reps ?? 0;
   let lapses = prev?.lapses ?? 0;

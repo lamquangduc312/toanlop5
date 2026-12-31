@@ -446,7 +446,7 @@ export const TOAN_HK2_QUESTIONS: Question[] = [
     'Chiều dài: 4,4 × 3 = 13,2 (dm).\nĐổi 6 cm = 0,6 dm → Chiều cao: 13,2 − 0,6 = 12,6 (dm).\nDiện tích xung quanh: (13,2 + 4,4) × 2 × 12,6 = 443,52 (dm²).', 'Ôn GK2 KNTT – Đề 3 (Câu 5)'),
   fig('gk2-d3-c6', HKH.mc('hkh12', 'Minh có hình khai triển như hình bên. Hỏi Minh có thể gấp được hình lập phương nào dưới đây?',
     ['Hình A', 'Hình B', 'Hình C', 'Hình D'], 3,
-    'Từ hình khai triển: mặt × đối diện mặt ÷? Không, hai mặt trắng đối diện nhau; mặt × kề mặt −, mặt − kề mặt ÷ và mặt +.\nXét chiều xoay từ mặt × sang mặt − rồi sang mặt ÷ theo chiều kim đồng hồ khớp với Hình D.', 'Ôn GK2 KNTT – Đề 3 (Câu 6)')),
+    'Trên cùng một hàng, hai mặt cách nhau 1 ô thì đối diện nhau: + đối diện ÷ → loại hình B và hình C (có + kề ÷).\nĐể mặt − ở phía trước, mặt × ở trên thì ÷ ở bên phải, + ở bên trái → loại hình A, chọn hình D.\n(Đã sửa hình: hình cũ không có đáp án nào đúng.)', 'Ôn GK2 KNTT – Đề 3 (Câu 6)')),
   HKH.mc('hkh13', 'Diện tích xung quanh của một hình lập phương có cạnh 0,5 dm là:',
     ['1 cm²', '10 cm²', '1 dm²', '100 dm²'], 2,
     'Diện tích xung quanh: 0,5 × 0,5 × 4 = 1 (dm²).', 'Ôn GK2 KNTT – Đề 4 (Câu 5)'),

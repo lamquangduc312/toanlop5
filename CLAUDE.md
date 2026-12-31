@@ -91,6 +91,10 @@ Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:
 - **Đọc tiếng Anh bằng giọng của máy**: `src/lib/speech.ts` (`speak`, ưu tiên giọng en-GB) + `components/SpeakButton.tsx`. Câu có `audio` (trường mới của câu hỏi) → nút 🔊 Nghe / 🐢 Chậm dưới đề bài, chữ của đoạn nghe chỉ ghi trong lời giải. Thẻ có `say: 'keys' | 'lines'` → 🔊 cạnh mỗi dòng; `sayQ` → 🔊 cạnh câu hỏi (và câu sinh từ thẻ có `audio`). Safari chỉ đọc khi bé chạm nút – không tự đọc.
 - Câu sắp xếp môn Anh: thẻ từ xếp thành hàng (không danh sách dọc), đáp án nối bằng dấu cách. Các thẻ trong một câu phải KHÁC nhau (trùng từ → gộp cụm, vd "What do").
 - Đã sửa đề: Ex 1 câu 5 (thiếu -s), mẫu câu Unit 7 "like read books" → "like reading books". Bỏ Ex 2 câu 5 (đáp án chưa rõ). Phần Listening của trường cần file nghe của cô – trên web thay bằng câu nghe theo dạng.
+- **Tab 🔤 Đánh vần**: `src/ta/phonics.ts` (4 bước, 5 nhóm quy tắc; `except` = ngoại lệ, phải ghi khi từ lớp 5 không theo quy tắc) + `TaPhonicsStudio.tsx` + `PronunciationGuide.tsx` (👄 Âm khó hay sai). Câu `ta-phat-am` đánh dấu âm bằng `[ ]`; chữ gửi máy đọc phải qua `speakableOption` (bỏ ngoặc, không kèm A/B/C/D).
+- **🧩 Ghép vần**: `src/ta/blending.ts` + `BlendingPractice.tsx` theo sách Đánh Vần Tiếng Anh (5 tập, `D:\TOEIC\ĐÁNH VẦN TIẾNG ANH`, bản quét): nguyên âm → vần → cả từ; từ dài đọc khúc nhấn trước. Mỗi bước `say` phải là từ thật có đúng âm đó (máy không đọc được phiên âm).
+- **Ghi âm** (phụ huynh 31/12/2026): `lib/recorder.ts` + `RecordButton.tsx` – 🎤 ghi, ▶ nghe lại, có ở Đánh vần, Âm khó, Flashcard, Shadowing. Bản ghi chỉ ở bộ nhớ trang, KHÔNG lưu, KHÔNG gửi lên mạng.
+- Từ vựng SM-2 (`lib/taVocab.ts`, localStorage): trả lời đúng khi chưa tới hạn ôn không đổi lịch.
 - Header: "TA".
 
 ## Đăng nhập, hồ sơ bé, sao, xếp hạng

@@ -18,6 +18,8 @@ export interface PhonicsRule {
   id: string;
   title: string;
   formula: string;
+  /** Từ quen thuộc không theo quy tắc */
+  except?: string;
   words: PhonicsWord[];
 }
 
@@ -75,6 +77,7 @@ export const PHONICS_GROUPS: PhonicsGroup[] = [
         id: 'magic-e-vs-short',
         title: 'Âm mở (Magic E) ↔ Âm đóng',
         formula: 'a_e /eɪ/ ↔ a /æ/ · i_e /aɪ/ ↔ i /ɪ/ · o_e /əʊ/ ↔ o /ɒ/ · u_e /juː/ ↔ u /ʌ/',
+        except: 'live /lɪv/ · have /hæv/ · above /əˈbʌv/ · some /sʌm/',
         words: [
           { word: 'game', highlight: 'a', syllables: 'ˈɡeɪm ↗', ipa: '/ɡeɪm/', vi: 'trò chơi', why: 'Có e câm cuối (a_e) → a đọc thành /eɪ/.' },
           { word: 'flat', highlight: 'a', syllables: 'ˈflæt ↗', ipa: '/flæt/', vi: 'căn hộ', why: 'Âm đóng (a + t) → a đọc ngắn /æ/.' },
@@ -88,10 +91,11 @@ export const PHONICS_GROUPS: PhonicsGroup[] = [
         id: 'vowel-pairs-r',
         title: 'Nguyên âm đôi & Nguyên âm + R',
         formula: 'ee/ea → /iː/ · ai/ay → /eɪ/ · oa/ow → /əʊ/ · er/ir/ur → /ɜː/ · ar → /ɑː/ · or → /ɔː/',
+        except: 'ow → /aʊ/: tower, flower, downstairs · ea → /e/: bread, weather',
         words: [
           { word: 'third', highlight: 'ir', syllables: 'ˈθɜːd ↗', ipa: '/θɜːd/', vi: 'thứ ba', why: 'Nhóm er / ir / ur khi nhấn đều đọc là /ɜː/.' },
           { word: 'surf', highlight: 'ur', syllables: 'ˈsɜːf ↗', ipa: '/sɜːf/', vi: 'lướt (mạng)', why: 'ur khi nhấn đọc là /ɜː/ (giống third, bird).' },
-          { word: 'gardener', highlight: 'ar', syllables: 'ˈɡɑː ↗ · dən ↘ · ə ↘', ipa: '/ˈɡɑːdnə/', vi: 'người làm vườn', why: 'ar khi nhấn đọc dài /ɑː/.' },
+          { word: 'gardener', highlight: 'ar', syllables: 'ˈɡɑːd ↗ · nə ↘', ipa: '/ˈɡɑːdnə/', vi: 'người làm vườn', why: 'ar khi nhấn đọc dài /ɑː/.' },
           { word: 'floor', highlight: 'oor', syllables: 'ˈflɔː ↗', ipa: '/flɔː/', vi: 'tầng nhà', why: 'or / oor đọc là /ɔː/.' },
           { word: 'read', highlight: 'ea', syllables: 'ˈriːd ↗', ipa: '/riːd/', vi: 'đọc', why: 'Cặp ea thường đọc là /iː/ dài.' },
           { word: 'paint', highlight: 'ai', syllables: 'ˈpeɪnt ↗', ipa: '/peɪnt/', vi: 'vẽ / sơn', why: 'Cặp ai / ay đọc là /eɪ/.' },
@@ -111,13 +115,14 @@ export const PHONICS_GROUPS: PhonicsGroup[] = [
         id: 'suffix-rules',
         title: 'Quy tắc theo hậu tố & Từ 2 âm tiết',
         formula: 'Trước -ia/-ie/-io/-tion/-ic/-ian · Chính -ee/-eer/-ese · 2 âm: Danh/Tính (1) · Động/Vị trí (2)',
+        except: 'Nhấn âm 1: under, listen, visit · Nhấn âm 2: giraffe, cartoon, address',
         words: [
           { word: 'Australian', highlight: 'ian', syllables: 'ɒ ↘ · ˈstreɪ ↗ · li ↘ · ən ↘', ipa: '/ɒˈstreɪliən/', vi: 'người Úc', why: 'Đuôi -ian → nhấn ngay âm trước nó (streɪ).' },
           { word: 'Malaysian', highlight: 'ian', syllables: 'mə ↘ · ˈleɪ ↗ · ʒn ↘', ipa: '/məˈleɪʒn/', vi: 'người Malaysia', why: 'Đuôi -ian → nhấn ngay âm trước nó (leɪ).' },
           { word: 'Vietnamese', highlight: 'ese', syllables: 'ˌvjet · nə ↘ · ˈmiːz ↗', ipa: '/ˌvjetnəˈmiːz/', vi: 'người Việt Nam', why: 'Đuôi -ese → nhấn chính âm -ese.' },
           { word: 'Japanese', highlight: 'ese', syllables: 'ˌdʒæ · pə ↘ · ˈniːz ↗', ipa: '/ˌdʒæpəˈniːz/', vi: 'người Nhật Bản', why: 'Đuôi -ese → nhấn chính âm -ese.' },
           { word: 'sandwich', highlight: 'sand', syllables: 'ˈsæn ↗ · wɪtʃ ↘', ipa: '/ˈsænwɪtʃ/', vi: 'bánh mì kẹp', why: 'Danh từ 2 âm tiết → nhấn âm 1.' },
-          { word: 'above', highlight: 'bove', syllables: 'ə ↘ · ˈbʌv ↗', ipa: '/əˈbʌv/', vi: 'ở phía trên', why: 'Từ chỉ vị trí 2 âm tiết → nhấn âm 2.' },
+          { word: 'above', highlight: 'bove', syllables: 'ə ↘ · ˈbʌv ↗', ipa: '/əˈbʌv/', vi: 'ở phía trên', why: 'Từ chỉ vị trí 2 âm tiết thường nhấn âm 2 (trừ under).' },
         ],
       },
     ],
@@ -134,13 +139,28 @@ export const PHONICS_GROUPS: PhonicsGroup[] = [
         id: 'cgts-rules',
         title: 'Biến hình của c, g, t, s',
         formula: 'c + e/i/y → /s/ · g + e/i/y → /dʒ/ · c/t + ia/io → /ʃ/ · t + ure → /tʃə/',
+        except: 'g đọc /ɡ/: get, give, girl, together',
         words: [
           { word: 'city', highlight: 'c', syllables: 'ˈsɪ ↗ · ti ↘', ipa: '/ˈsɪti/', vi: 'thành phố', why: 'c đứng trước i → đọc /s/ (không đọc /k/).' },
           { word: 'pencil', highlight: 'c', syllables: 'ˈpen ↗ · sl ↘', ipa: '/ˈpensl/', vi: 'bút chì', why: 'c đứng trước i → đọc /s/.' },
           { word: 'musician', highlight: 'c', syllables: 'mjuː ↘ · ˈzɪ ↗ · ʃn ↘', ipa: '/mjuːˈzɪʃn/', vi: 'nhạc sĩ', why: 'c đứng trước ia → đọc /ʃ/.' },
           { word: 'class', highlight: 'c', syllables: 'ˈklɑːs ↗', ipa: '/klɑːs/', vi: 'lớp học', why: 'c đứng trước l (không phải e, i, y) → đọc /k/.' },
           { word: 'future', highlight: 't', syllables: 'ˈfjuː ↗ · tʃə ↘', ipa: '/ˈfjuːtʃə/', vi: 'tương lai', why: 'Cụm -ture luôn đọc là /tʃə/.' },
-          { word: 'gardener', highlight: 'g', syllables: 'ˈɡɑː ↗ · dən ↘ · ə ↘', ipa: '/ˈɡɑːdnə/', vi: 'người làm vườn', why: 'g đứng trước a → đọc /ɡ/.' },
+          { word: 'gardener', highlight: 'g', syllables: 'ˈɡɑːd ↗ · nə ↘', ipa: '/ˈɡɑːdnə/', vi: 'người làm vườn', why: 'g đứng trước a → đọc /ɡ/.' },
+        ],
+      },
+      {
+        id: 'th-ph-ch',
+        title: 'th, ph, ch',
+        formula: 'nguyên âm + th + e → /ð/ · th còn lại → /θ/ · ph → /f/ · ch → /tʃ/',
+        except: 'th đọc /ð/: the, this, that, they · ch đọc /k/: school',
+        words: [
+          { word: 'brother', highlight: 'th', syllables: 'ˈbrʌ ↗ · ðə ↘', ipa: '/ˈbrʌðə/', vi: 'anh / em trai', why: 'Nguyên âm + th + e → /ð/: lưỡi giữa hai răng, rung cổ.' },
+          { word: 'weather', highlight: 'th', syllables: 'ˈwe ↗ · ðə ↘', ipa: '/ˈweðə/', vi: 'thời tiết', why: 'Nguyên âm + th + e → /ð/.' },
+          { word: 'theatre', highlight: 'th', syllables: 'ˈθɪə ↗ · tə ↘', ipa: '/ˈθɪətə/', vi: 'nhà hát', why: 'th đầu từ → /θ/: lưỡi giữa hai răng, chỉ thổi hơi.' },
+          { word: 'maths', highlight: 'th', syllables: 'ˈmæθs ↗', ipa: '/mæθs/', vi: 'môn Toán', why: 'th không đứng trước e → /θ/, rồi bật nhẹ /s/.' },
+          { word: 'elephants', highlight: 'ph', syllables: 'ˈe ↗ · lɪ ↘ · fənts ↘', ipa: '/ˈelɪfənts/', vi: 'những con voi', why: 'ph luôn đọc là /f/; bật đủ -nts ở cuối.' },
+          { word: 'children', highlight: 'ch', syllables: 'ˈtʃɪl ↗ · drən ↘', ipa: '/ˈtʃɪldrən/', vi: 'trẻ em', why: 'ch đọc /tʃ/; âm cuối không nhấn → /ə/.' },
         ],
       },
       {
@@ -193,7 +213,7 @@ export const WORD_BREAKDOWN: Record<string, { syllables: string; why: string }> 
   }
   // Bổ sung thêm các từ quan trọng trong Unit 1–9
   const extra: Record<string, { syllables: string; why: string }> = {
-    american: { syllables: 'ə ↘ · ˈme ↗ · rɪ ↘ · kən ↘', why: 'Đuôi -an → nhấn âm trước (me), a đầu → /ə/.' },
+    american: { syllables: 'ə ↘ · ˈme ↗ · rɪ ↘ · kən ↘', why: 'Nhấn âm 2 (me); a đầu và a cuối không nhấn → /ə/.' },
     friendly: { syllables: 'ˈfrend ↗ · li ↘', why: 'ie đọc /e/ (ngoại lệ quen thuộc), nhấn âm 1.' },
     helpful: { syllables: 'ˈhelp ↗ · fʊl ↘', why: 'Tính từ 2 âm tiết nhấn âm 1 (help).' },
     clever: { syllables: 'ˈkle ↗ · və ↘', why: 'Đuôi -er không nhấn hạ thành /ə/.' },
@@ -208,5 +228,39 @@ export const WORD_BREAKDOWN: Record<string, { syllables: string; why: string }> 
     'pencil sharpener': { syllables: 'ˈpen.sl ˈʃɑː.pə.nə', why: 'c + i → /s/ (pencil); sh → /ʃ/, ar → /ɑː/.' },
     'table tennis': { syllables: 'ˈteɪ.bl ˈte.nɪs', why: 'a mở (a_e/a_l) → /eɪ/; nhấn âm 1 cả 2 từ.' },
   };
+  // Từ và cụm từ còn lại của Unit 1–9
+  Object.assign(extra, {
+    house: { syllables: 'ˈhaʊs ↗', why: 'ou + phụ âm → /aʊ/; bật /s/ cuối.' },
+    often: { syllables: 'ˈɒ ↗ · fn ↘', why: 't câm; e không nhấn đọc rất nhẹ.' },
+    beside: { syllables: 'bɪ ↘ · ˈsaɪd ↗', why: 'Bắt đầu bằng be- → nhấn âm 2; i_e → /aɪ/.' },
+    around: { syllables: 'ə ↘ · ˈraʊnd ↗', why: 'a- đầu từ → /ə/, nhấn âm 2; ou → /aʊ/.' },
+    under: { syllables: 'ˈʌn ↗ · də ↘', why: 'Ngoại lệ: từ chỉ vị trí nhưng nhấn âm 1.' },
+    funfair: { syllables: 'ˈfʌn ↗ · feə ↘', why: 'Từ ghép fun + fair, nhấn âm 1.' },
+    'go for a walk': { syllables: 'ˌɡəʊ fər ə ˈwɔːk ↗', why: 'Chữ l trong walk bị câm.' },
+    'play the violin': { syllables: 'ˌpleɪ ðə ˌvaɪə ˈlɪn ↗', why: 'i + nguyên âm → /aɪ/; violin nhấn âm cuối.' },
+    'surf the internet': { syllables: 'ˈsɜːf ði ˈɪn · tə · net', why: 'ur → /ɜː/; the trước nguyên âm đọc /ði/.' },
+    'water the flowers': { syllables: 'ˌwɔːtə ðə ˈflaʊəz', why: '-er → /ə/; flowers: ow → /aʊ/, đuôi s → /z/.' },
+    'grow flowers': { syllables: 'ˌɡrəʊ ˈflaʊəz', why: 'grow: ow → /əʊ/ nhưng flowers: ow → /aʊ/.' },
+    'report the news': { syllables: 'rɪ ↘ · ˈpɔːt ↗ · ðə · ˈnjuːz ↗', why: 'Bắt đầu bằng re- → nhấn âm 2; news đọc /z/ cuối.' },
+    'teach children': { syllables: 'ˌtiːtʃ ˈtʃɪl · drən', why: 'ea → /iː/; ch → /tʃ/.' },
+    'write stories': { syllables: 'ˌraɪt ˈstɔː · riz', why: 'w câm; or nhấn → /ɔː/; đuôi s → /z/.' },
+    'first floor': { syllables: 'ˌfɜːst ˈflɔː', why: 'ir → /ɜː/; bật đủ -st.' },
+    'second floor': { syllables: 'ˈse · kənd ˈflɔː', why: 'c trước o → /k/; o không nhấn → /ə/.' },
+    'third floor': { syllables: 'ˌθɜːd ˈflɔː', why: 'th → /θ/, ir → /ɜː/.' },
+    'ground floor': { syllables: 'ˌɡraʊnd ˈflɔː', why: 'ou → /aʊ/; bật /d/ cuối.' },
+    'go along': { syllables: 'ˌɡəʊ ə ↘ · ˈlɒŋ ↗', why: 'along: a- đầu từ → /ə/, nhấn âm 2.' },
+    'go past': { syllables: 'ˌɡəʊ ˈpɑːst', why: 'a trong past đọc dài /ɑː/ (giọng Anh); bật -st.' },
+    'go downstairs': { syllables: 'ˌdaʊn ˈsteəz ↗', why: 'ow → /aʊ/; nhấn stairs, đuôi s → /z/.' },
+    'go upstairs': { syllables: 'ˌʌp ˈsteəz ↗', why: 'Nhấn stairs; đuôi s → /z/.' },
+    'do projects': { syllables: 'ˌduː ˈprɒ · dʒekts', why: 'Danh từ nhấn âm 1; j → /dʒ/; bật đủ -kts.' },
+    'play games': { syllables: 'ˌpleɪ ˈɡeɪmz', why: 'ay và a_e cùng đọc /eɪ/; đuôi s → /z/.' },
+    'good for group work': { syllables: 'ˌɡʊd fə ˈɡruːp wɜːk', why: 'work: or đọc /ɜː/ (ngoại lệ).' },
+    'solve maths problems': { syllables: 'ˌsɒlv ˈmæθs ˈprɒ · bləmz', why: 'th → /θ/; e không nhấn → /ə/.' },
+    'glue stick': { syllables: 'ˈɡluː stɪk', why: 'Cụm ghép nhấn từ đầu; ck → /k/.' },
+    'set square': { syllables: 'ˈset skweə', why: 'qu → /kw/; are → /eə/.' },
+    'in front of': { syllables: 'ɪn ˈfrʌnt əv', why: 'o trong front đọc /ʌ/; of đọc nhẹ /əv/.' },
+    'play chess': { syllables: 'ˌpleɪ ˈtʃes', why: 'ch → /tʃ/; ss đọc một /s/.' },
+    'watch the fish': { syllables: 'ˌwɒtʃ ðə ˈfɪʃ', why: 'w + a → /ɒ/; tch → /tʃ/, sh → /ʃ/.' },
+  });
   return { ...extra, ...map };
 })();

@@ -43,7 +43,7 @@ export const TA_TOPICS: Topic[] = [
   topic('ta-phat-am', 'Phát âm (Đánh vần)', '🔤', 'Chọn từ có âm đọc khác; quy tắc c, g, t, âm câm, nguyên âm mở/đóng.', ['a_e /eɪ/ ↔ a /æ/ · i_e /aɪ/ ↔ i /ɪ/.', 'c + e/i/y → /s/; wr-, kn-, -mb có âm câm.'], 'red'),
   topic('ta-mau-cau', 'Mẫu câu & ngữ pháp', '💬', 'Chọn đáp án đúng; hỏi – đáp theo Unit.', ['he / she → does, likes, is.', "Whose …? → It's Tom's.", 'yesterday → was / were, V-ed.'], 'teal'),
   topic('ta-dong-tu', 'Chia động từ', '✏️', 'Hiện tại đơn (V-s), like + V-ing, quá khứ (V-ed, bất quy tắc).', ['He / She + V-s: reads, watches, goes.', 'like + V-ing', 'go → went · do → did · be → was / were'], 'amber'),
-  topic('ta-trong-am', 'Trọng âm', '🔊', 'Chọn từ có trọng âm khác.', ['Danh từ, tính từ 2 âm: nhấn âm 1 (sandwich, tower).', 'Từ chỉ vị trí, động từ 2 âm: nhấn âm 2 (above, enjoy).'], 'rose'),
+  topic('ta-trong-am', 'Trọng âm', '🔊', 'Chọn từ có trọng âm khác.', ['Danh từ, tính từ 2 âm: nhấn âm 1 (sandwich, tower).', 'Từ chỉ vị trí, động từ 2 âm: nhấn âm 2 (above, enjoy); trừ under, listen, visit.'], 'rose'),
   topic('ta-sap-xep', 'Sắp xếp câu', '🔀', 'Sắp xếp từ thành câu đúng.', ['Câu hỏi: Từ để hỏi + do / does / did + chủ ngữ + động từ?', 'Chủ ngữ + động từ + … + nơi chốn + thời gian.'], 'indigo'),
   topic('ta-sua-loi', 'Tìm lỗi sai', '🔍', 'Tìm và sửa lỗi sai trong câu.', ['Soi chủ ngữ ↔ động từ: he likes, they are.', 'a + phụ âm · an + a, e, i, o, u'], 'violet'),
   topic('ta-doc-hieu', 'Đọc hiểu', '📖', 'Đọc đoạn văn – chọn đáp án, Đúng/Sai, trả lời câu hỏi.', ['Gạch chân từ khoá trong câu hỏi rồi tìm trong bài.', 'Đúng/Sai: so từng chi tiết (giờ, nơi, món ăn).'], 'emerald'),

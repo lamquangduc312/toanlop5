@@ -720,7 +720,7 @@ export const FIGURES: Record<string, string> = {
     360,
     180,
     // Hình khai triển dấu + - × ÷ và 4 hình lập phương A, B, C, D
-    cells(235, 22, 26, [[0, 2, '×'], [1, 0, '+'], [1, 1], [1, 2, '−'], [1, 3], [2, 1, '÷']]) +
+    cells(235, 22, 26, [[0, 2, '×'], [1, 0], [1, 1, '+'], [1, 2, '−'], [1, 3, '÷'], [2, 1]]) +
       // A, B, C, D bên trái
       `<rect x="18" y="34" width="32" height="32" fill="#fff"/>` +
       `<polygon points="18,34 30,22 62,22 50,34" fill="#fff"/>` +
@@ -729,7 +729,7 @@ export const FIGURES: Record<string, string> = {
       `<rect x="74" y="34" width="32" height="32" fill="#fff"/>` +
       `<polygon points="74,34 86,22 118,22 106,34" fill="#fff"/>` +
       `<polygon points="106,34 118,22 118,54 106,66" fill="#fff"/>` +
-      text(90, 55, '÷') + text(96, 31, '−') + text(112, 49, '×') + text(92, 86, 'B') +
+      text(90, 55, '÷') + text(96, 31, '+') + text(112, 49, '×') + text(92, 86, 'B') +
       `<rect x="130" y="34" width="32" height="32" fill="#fff"/>` +
       `<polygon points="130,34 142,22 174,22 162,34" fill="#fff"/>` +
       `<polygon points="162,34 174,22 174,54 162,66" fill="#fff"/>` +

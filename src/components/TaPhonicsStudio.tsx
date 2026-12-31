@@ -3,6 +3,9 @@ import { useEffect, useState } from 'react';
 import { PHONICS_GROUPS, PHONICS_STEPS, type PhonicsWord } from '../ta/phonics';
 import { getActiveVoiceName, getSelectedVoiceURI, listEnglishVoices, setSelectedVoiceURI, speak, type VoiceOption } from '../lib/speech';
 import type { TopicId } from '../types';
+import BlendingPractice from './BlendingPractice';
+import PronunciationGuide from './PronunciationGuide';
+import RecordButton from './RecordButton';
 
 interface Props {
   onPractice: (topicId: TopicId) => void;
@@ -95,6 +98,9 @@ function PhonicsWordCard({ item }: { item: PhonicsWord }) {
           </button>
         </div>
       </div>
+      <div className="mt-2">
+        <RecordButton text={item.word} />
+      </div>
       <p className="mt-2 rounded-xl bg-white px-2.5 py-1.5 text-sm leading-snug text-slate-700">💡 {item.why}</p>
     </div>
   );
@@ -178,6 +184,11 @@ export default function TaPhonicsStudio({ onPractice }: Props) {
           </div>
         )}
 
+        <div className="flex flex-wrap gap-2">
+          <span className="chip bg-rose-50 text-rose-700">🔊 Nghe → 🎤 Ghi → ▶ So giọng</span>
+          <span className="chip bg-slate-100 text-slate-600">🔒 Giọng bé không lưu, không gửi đi</span>
+        </div>
+
         {/* 4 bước đọc một từ tiếng Anh (Bài 17) */}
         <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
           {PHONICS_STEPS.map((s) => (
@@ -242,6 +253,7 @@ export default function TaPhonicsStudio({ onPractice }: Props) {
                     {part}
                   </span>
                 ))}
+                {rule.except && <span className="rounded-xl border border-amber-200 bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-900 sm:text-sm">⚠️ Ngoại lệ: {rule.except}</span>}
               </div>
             </div>
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -252,6 +264,9 @@ export default function TaPhonicsStudio({ onPractice }: Props) {
           </div>
         ))}
       </div>
+
+      <BlendingPractice />
+      <PronunciationGuide />
     </div>
   );
 }

@@ -17,6 +17,7 @@ import {
 import { TA_QUESTIONS } from '../tiengAnh';
 import { WORD_BREAKDOWN } from '../ta/phonics';
 import { speak } from '../lib/speech';
+import RecordButton from './RecordButton';
 import SpeakButton from './SpeakButton';
 
 type Mode = 'flash' | 'quiz' | 'list';
@@ -293,8 +294,9 @@ export default function TaVocabStudio({ needReviewIds }: { needReviewIds: string
               <div className="my-5 text-center">
                 <p className="font-display text-4xl font-extrabold text-slate-800">{current.word}</p>
                 {current.ipa && <p className="mt-1 font-sans text-lg font-medium text-indigo-600">{current.ipa}</p>}
-                <div className="mt-3 flex justify-center">
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
                   <SpeakButton text={current.word} big />
+                  <RecordButton key={current.id} text={current.word} />
                 </div>
               </div>
 

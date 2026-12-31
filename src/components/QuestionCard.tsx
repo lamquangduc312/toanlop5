@@ -4,7 +4,7 @@ import { FIGURES } from '../figures';
 import VnMap from './VnMap';
 import PcScreen from './PcScreen';
 import SpeakButton from './SpeakButton';
-import { speakablePrompt } from '../lib/speech';
+import { quotedWord, speakableOption, speakablePrompt } from '../lib/speech';
 import { TOPICS } from '../mockData';
 import { OPTION_LETTERS, SEP, correctAnswerText, isCorrect, questionPoints, seededShuffle, splitValue, userAnswerText } from '../lib/grading';
 import { PASSAGES } from '../tiengViet';
@@ -327,7 +327,10 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
 
   const isTa = q.topicId.startsWith('ta-');
   const enPrompt = isTa && !q.audio && q.topicId !== 'ta-trong-am' && q.topicId !== 'ta-nghe' ? speakablePrompt(q.prompt) : '';
-  const correctText = showFeedback && isTa && (q.type === 'mc' || q.type === 'input' || q.type === 'order') ? correctAnswerText(q) : '';
+  // Chữ gửi cho máy đọc: không kèm A/B/C/D và ngoặc [ ]
+  const correctText = !showFeedback || !isTa ? '' : q.type === 'mc' ? speakableOption(q.options[q.answer]) || quotedWord(q.prompt) : q.type === 'input' || q.type === 'order' ? correctAnswerText(q) : '';
+  // Câu so sánh âm / trọng âm: nghe được từng từ trong lời giải
+  const compareWords = isTa && q.type === 'mc' && (q.topicId === 'ta-trong-am' || (q.topicId === 'ta-phat-am' && q.options.some((o) => o.includes('['))));
 
   return (
     <div className="card p-5 sm:p-6">
@@ -467,20 +470,20 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
               <div className="mt-3 rounded-xl border-2 border-amber-200 bg-amber-50 p-3.5 text-slate-700">
                 <p className="mb-1 font-display text-lg font-bold text-amber-700">💡 Hướng dẫn giải</p>
                 <p className="whitespace-pre-line leading-relaxed">{q.explanation}</p>
-                {isTa && q.topicId === 'ta-trong-am' && q.type === 'mc' && (
+                {compareWords && q.type === 'mc' && (
                   <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-amber-200/70 pt-2">
-                    <span className="text-xs font-bold text-amber-800">🔊 Nghe trọng âm từng từ:</span>
+                    <span className="text-xs font-bold text-amber-800">🔊 Nghe từng từ:</span>
                     {q.options.map((opt) => (
                       <span key={opt} className="inline-flex items-center gap-1.5 rounded-xl bg-white px-2.5 py-1 text-sm font-bold text-slate-700">
-                        <SpeakButton text={opt} />
+                        <SpeakButton text={speakableOption(opt)} />
                         {opt}
                       </span>
                     ))}
                   </div>
                 )}
-                {isTa && q.topicId !== 'ta-trong-am' && correctText && !['Đúng', 'Sai'].includes(correctText) && (
+                {isTa && !compareWords && correctText && !['Đúng', 'Sai'].includes(correctText) && (
                   <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-amber-200/70 pt-2">
-                    <span className="text-xs font-bold text-amber-800">🔊 Nghe đáp án đúng:</span>
+                    <span className="text-xs font-bold text-amber-800">🔊 {q.topicId === 'ta-phat-am' ? 'Nghe từ:' : 'Nghe đáp án đúng:'}</span>
                     <SpeakButton text={correctText} big />
                   </div>
                 )}

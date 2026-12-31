@@ -1,8 +1,9 @@
-import { ChevronDown, Mic } from 'lucide-react';
+import { ChevronDown, Ear } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { TA_CARDS } from '../ta/deCuong';
 import { plainLine } from '../kh/deCuong';
 import { speak, speakable } from '../lib/speech';
+import RecordButton from './RecordButton';
 import SpeakButton from './SpeakButton';
 
 interface ShadowItem {
@@ -117,6 +118,7 @@ export default function TaShadowingStudio() {
                         >
                           🐢
                         </button>
+                        <RecordButton text={line} />
                         <button
                           type="button"
                           onClick={() => runShadow(key, line)}
@@ -128,7 +130,7 @@ export default function TaShadowingStudio() {
                                 : 'btn-white'
                           }`}
                         >
-                          <Mic className="h-4 w-4" />
+                          <Ear className="h-4 w-4" />
                           {isActive ? (phase === 'listen' ? 'Đang nghe…' : 'Bé đọc theo!') : 'Nhại theo'}
                         </button>
                       </div>

@@ -109,9 +109,21 @@ if (canSpeak()) {
 
 let speakTimer: number | null = null;
 
+/** Việc cần làm ngay trước khi máy đọc (vd dừng ghi âm – lib/recorder.ts) */
+export const beforeSpeak = new Set<() => void>();
+
+export function stopSpeaking() {
+  if (speakTimer !== null) {
+    window.clearTimeout(speakTimer);
+    speakTimer = null;
+  }
+  if (canSpeak()) window.speechSynthesis.cancel();
+}
+
 /** Đọc một đoạn tiếng Anh; `slow` = đọc chậm cho bé nghe chép */
 export function speak(text: string, slow = false) {
   if (!canSpeak() || !text.trim()) return;
+  beforeSpeak.forEach((fn) => fn());
   const synth = window.speechSynthesis;
   if (speakTimer !== null) {
     window.clearTimeout(speakTimer);
@@ -153,6 +165,19 @@ export function speakable(line: string): string {
       ? parts.slice(0, -1).join(' – ')
       : noIpa;
   return enPart.replace(/\s+/g, ' ').trim();
+}
+
+const VI_RE = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+
+/** Chữ để máy đọc của một phương án: bỏ ngoặc [ ] đánh dấu âm; phương án tiếng Việt hoặc phiên âm → '' */
+export function speakableOption(option: string): string {
+  if (VI_RE.test(option) || /^\/.*\/$/.test(option.trim())) return '';
+  return option.replace(/[[\]]/g, '').trim();
+}
+
+/** Từ tiếng Anh trong ngoặc kép của đề bài, vd: Chữ [c] trong từ "city" đọc là âm nào? */
+export function quotedWord(prompt: string): string {
+  return prompt.match(/từ "([^"]+)"/)?.[1] ?? '';
 }
 
 /** Trích câu/cụm tiếng Anh từ đề bài (bỏ dòng hướng dẫn tiếng Việt ở trên) để đọc khi bé làm đề */
