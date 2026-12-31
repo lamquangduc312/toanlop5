@@ -3,25 +3,24 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   buildTodayQueue,
   loadAutoSpeak,
-  loadVocabStore,
   recordVocabReview,
   saveAutoSpeak,
-  saveVocabStore,
   TA_VOCAB_LIST,
+  vocabFromWrong,
   vocabStatus,
   type VocabItem,
   type VocabRating,
   type VocabStatus,
   type VocabStore,
 } from '../lib/taVocab';
-import { TA_QUESTIONS } from '../tiengAnh';
+import type { Vocab } from '../lib/useVocab';
 import { WORD_BREAKDOWN } from '../ta/phonics';
 import { speak } from '../lib/speech';
 import RecordButton from './RecordButton';
 import SpeakButton from './SpeakButton';
 
 type Mode = 'flash' | 'quiz' | 'list';
-type Scope = 'today' | 'wrong' | 'all' | number; // number = unit 1..9
+export type Scope = 'today' | 'wrong' | 'all' | number; // number = unit 1..9
 
 const STATUS_META: Record<VocabStatus, { label: string; badge: string }> = {
   weak: { label: '💪 Hay quên', badge: 'bg-rose-100 text-rose-700' },
@@ -38,16 +37,6 @@ const RATING_BTNS: { r: VocabRating; label: string; sub: string; cls: string }[]
   { r: 3, label: '3 · Nhớ', sub: '1–4 ngày', cls: 'border-sky-300 bg-sky-50 text-sky-700 hover:bg-sky-100' },
   { r: 4, label: '4 · Dễ', sub: '3–7 ngày', cls: 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100' },
 ];
-
-/** Tìm từ vựng liên quan tới các câu Tiếng Anh bé đang làm sai */
-function vocabFromWrongQuestions(needReviewIds: string[]): VocabItem[] {
-  const wrongSet = new Set(needReviewIds);
-  const wrongTexts = TA_QUESTIONS.filter((q) => wrongSet.has(q.id))
-    .map((q) => `${q.prompt} ${q.explanation}`.toLowerCase())
-    .join(' ');
-  if (!wrongTexts) return [];
-  return TA_VOCAB_LIST.filter((v) => wrongTexts.includes(v.word.toLowerCase()));
-}
 
 function makeQuizOptions(target: VocabItem): VocabItem[] {
   const others = TA_VOCAB_LIST.filter((x) => x.id !== target.id);
@@ -70,18 +59,24 @@ function candId(o: VocabItem, picks: VocabItem[]) {
   return picks.some((p) => p.id === o.id) ? o.id : '';
 }
 
-export default function TaVocabStudio({ needReviewIds }: { needReviewIds: string[] }) {
-  const [store, setStore] = useState<VocabStore>(loadVocabStore);
+const queueOf = (scope: Scope, store: VocabStore, wrongVocab: VocabItem[]): VocabItem[] => {
+  if (scope === 'today') return buildTodayQueue(store);
+  if (scope === 'wrong') return wrongVocab;
+  return TA_VOCAB_LIST.filter((v) => (scope === 'all' || v.unit === scope) && !store.ignored[v.id]);
+};
+
+export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'today' }: { needReviewIds: string[]; vocab: Vocab; initialScope?: Scope }) {
+  const { store, update } = vocab;
   const [mode, setMode] = useState<Mode>('flash');
-  const [scope, setScope] = useState<Scope>('today');
+  const [scope, setScope] = useState<Scope>(initialScope);
   const [autoSpeak, setAutoSpeak] = useState<boolean>(loadAutoSpeak);
-  const [queue, setQueue] = useState<VocabItem[]>(() => buildTodayQueue(loadVocabStore()));
+  const [queue, setQueue] = useState<VocabItem[]>(() => queueOf(initialScope, store, []));
   const [idx, setIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [quizPicked, setQuizPicked] = useState<string | null>(null);
   const [requeued, setRequeued] = useState<Record<string, number>>({});
 
-  const wrongVocab = useMemo(() => vocabFromWrongQuestions(needReviewIds), [needReviewIds]);
+  const wrongVocab = useMemo(() => vocabFromWrong(needReviewIds), [needReviewIds]);
   const units = useMemo(() => [...new Set(TA_VOCAB_LIST.map((v) => v.unit))].sort((a, b) => a - b), []);
 
   const counts = useMemo(() => {
@@ -93,23 +88,24 @@ export default function TaVocabStudio({ needReviewIds }: { needReviewIds: string
       const st = vocabStatus(store, v.id, now);
       if (st === 'weak') weak++;
       else if (st === 'due') due++;
-      else if (st === 'mastered') mastered++;
+      else if (st === 'mastered' || st === 'ignored') mastered++;
     }
     return { weak, due, mastered, total: TA_VOCAB_LIST.length };
   }, [store]);
 
   const resetQueue = (nextScope: Scope, nextStore: VocabStore = store) => {
-    let list: VocabItem[];
-    if (nextScope === 'today') list = buildTodayQueue(nextStore);
-    else if (nextScope === 'wrong') list = wrongVocab;
-    else if (nextScope === 'all') list = TA_VOCAB_LIST.filter((v) => !nextStore.ignored[v.id]);
-    else list = TA_VOCAB_LIST.filter((v) => v.unit === nextScope && !nextStore.ignored[v.id]);
-    setQueue(list);
+    setQueue(queueOf(nextScope, nextStore, wrongVocab));
     setIdx(0);
     setFlipped(false);
     setQuizPicked(null);
     setRequeued({});
   };
+
+  // Lịch ôn vừa đồng bộ về: dựng lại hàng đợi nếu bé chưa bắt đầu lượt này
+  useEffect(() => {
+    if (idx === 0 && !flipped && !quizPicked) resetQueue(scope);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [vocab.version]);
 
   const changeScope = (s: Scope) => {
     setScope(s);
@@ -139,9 +135,7 @@ export default function TaVocabStudio({ needReviewIds }: { needReviewIds: string
 
   const handleRate = (r: VocabRating) => {
     if (!current) return;
-    const nextStore = recordVocabReview(store, current.id, r);
-    setStore(nextStore);
-    saveVocabStore(nextStore);
+    update(recordVocabReview(store, current.id, r));
 
     // Nếu chấm "Quên" (1), chèn lại sau 3 thẻ (tối đa 3 lần/buổi)
     if (r === 1 && (requeued[current.id] ?? 0) < 3) {
@@ -162,9 +156,9 @@ export default function TaVocabStudio({ needReviewIds }: { needReviewIds: string
     const next: VocabStore = {
       ...store,
       ignored: { ...store.ignored, [id]: !store.ignored[id] },
+      ignoredAt: { ...store.ignoredAt, [id]: Date.now() },
     };
-    setStore(next);
-    saveVocabStore(next);
+    update(next);
   };
 
   const quizOptions = useMemo(() => (current ? makeQuizOptions(current) : []), [current]);
@@ -173,9 +167,7 @@ export default function TaVocabStudio({ needReviewIds }: { needReviewIds: string
     if (!current || quizPicked) return;
     setQuizPicked(opt.id);
     const ok = opt.id === current.id;
-    const nextStore = recordVocabReview(store, current.id, ok ? 3 : 1);
-    setStore(nextStore);
-    saveVocabStore(nextStore);
+    update(recordVocabReview(store, current.id, ok ? 3 : 1));
     speak(current.word);
   };
 
@@ -191,6 +183,7 @@ export default function TaVocabStudio({ needReviewIds }: { needReviewIds: string
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="font-display text-xl font-extrabold text-slate-800">🃏 Từ vựng thông minh (SM-2)</h3>
         <span className="chip bg-emerald-100 text-emerald-700">🌟 Vững {counts.mastered}/{counts.total}</span>
+        <span className="chip bg-slate-100 text-slate-600">{vocab.cloud ? '☁️ Lưu theo bé' : '📱 Lưu trên máy này'}</span>
         {counts.weak > 0 && <span className="chip bg-rose-100 text-rose-700">💪 Hay quên {counts.weak}</span>}
         {counts.due > 0 && <span className="chip bg-amber-100 text-amber-800">🔥 Đến hạn {counts.due}</span>}
 

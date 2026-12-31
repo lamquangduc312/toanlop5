@@ -29,8 +29,6 @@ export interface PhonicsGroup {
   title: string;
   short: string;
   summary: string;
-  /** Chủ đề luyện phản xạ tương ứng trong tab Chủ đề */
-  practiceTopicId: 'ta-phat-am' | 'ta-trong-am';
   rules: PhonicsRule[];
 }
 
@@ -48,7 +46,6 @@ export const PHONICS_GROUPS: PhonicsGroup[] = [
     title: '1. Trọng âm & Âm lướt /ə/',
     short: 'Trọng âm & /ə/',
     summary: 'Âm nhấn đọc cao-to-dài (↗). Âm không nhấn (a, o, u, -er, -or) hạ giọng nhẹ thành /ə/ (↘).',
-    practiceTopicId: 'ta-trong-am',
     rules: [
       {
         id: 'schwa-rule',
@@ -71,7 +68,6 @@ export const PHONICS_GROUPS: PhonicsGroup[] = [
     title: '2. Nguyên âm khi ĐƯỢC NHẤN',
     short: 'Nguyên âm nhấn',
     summary: 'Phân biệt âm mở (có chữ e câm cuối hoặc nguyên âm đôi) với âm đóng (1 nguyên âm + phụ âm) và nguyên âm + r.',
-    practiceTopicId: 'ta-phat-am',
     rules: [
       {
         id: 'magic-e-vs-short',
@@ -109,7 +105,6 @@ export const PHONICS_GROUPS: PhonicsGroup[] = [
     title: '3. Nhìn đuôi biết ngay Trọng âm',
     short: 'Đuôi trọng âm',
     summary: 'Nhìn đuôi từ hoặc loại từ (Danh/Tính vs Động/Giới từ) để đặt đúng dấu nhấn ngay lập tức.',
-    practiceTopicId: 'ta-trong-am',
     rules: [
       {
         id: 'suffix-rules',
@@ -133,7 +128,6 @@ export const PHONICS_GROUPS: PhonicsGroup[] = [
     title: '4. Phụ âm "biến hình" & Âm câm',
     short: 'Phụ âm & Âm câm',
     summary: 'Phụ âm c, g, t, s thay đổi cách đọc theo chữ đứng sau; chữ cái câm ở đầu/cuối từ không được đọc.',
-    practiceTopicId: 'ta-phat-am',
     rules: [
       {
         id: 'cgts-rules',
@@ -182,7 +176,6 @@ export const PHONICS_GROUPS: PhonicsGroup[] = [
     title: '5. Xưởng mổ xẻ từ Lớp 5',
     short: 'Mổ xẻ từ Lớp 5',
     summary: 'Áp dụng đủ 4 bước cho các từ dài, khó nhớ nhất trong Unit 1–9 Tiếng Anh lớp 5.',
-    practiceTopicId: 'ta-phat-am',
     rules: [
       {
         id: 'lab-words',
@@ -264,3 +257,30 @@ export const WORD_BREAKDOWN: Record<string, { syllables: string; why: string }> 
   });
   return { ...extra, ...map };
 })();
+
+// ---------- Nối quy tắc ↔ câu luyện (chủ đề Phát âm `tap`, Trọng âm `tat`) ----------
+/** Câu tap / tat mới → thêm mã vào quy tắc tương ứng (npm run check báo nếu quên) */
+export const RULE_QUESTIONS: Record<string, string[]> = {
+  'schwa-rule': ['tap15', 'tap17', 'tap21'],
+  'magic-e-vs-short': ['tap1', 'tap2', 'tap3'],
+  'vowel-pairs-r': ['tap4', 'tap16'],
+  'suffix-rules': ['tap22', 'tap23', 'tap24', ...Array.from({ length: 14 }, (_, i) => `tat${i + 1}`)],
+  'cgts-rules': ['tap5', 'tap6', 'tap7', 'tap12', 'tap13', 'tap14', 'tap18', 'tap19', 'tap20'],
+  'th-ph-ch': ['tap11'],
+  'silent-letters': ['tap8', 'tap9', 'tap10'],
+};
+/** Câu trọng âm có âm lướt /ə/ – luyện thêm ở nhóm 1 */
+const SCHWA_STRESS = ['tat2', 'tat4', 'tat7', 'tat8', 'tat11', 'tat12', 'tat14'];
+
+export function ruleOfQuestion(questionId: string): PhonicsRule | undefined {
+  const ruleId = Object.keys(RULE_QUESTIONS).find((id) => RULE_QUESTIONS[id].includes(questionId));
+  return ruleId ? PHONICS_GROUPS.flatMap((g) => g.rules).find((r) => r.id === ruleId) : undefined;
+}
+
+/** Câu luyện của một nhóm; nhóm từ lớp 5 (không có câu riêng) → mọi câu phát âm */
+export function groupQuestionIds(groupId: string): string[] {
+  const group = PHONICS_GROUPS.find((g) => g.id === groupId);
+  const ids = group?.rules.flatMap((r) => RULE_QUESTIONS[r.id] ?? []) ?? [];
+  if (groupId === 'stress-schwa') return [...ids, ...SCHWA_STRESS];
+  return ids.length ? ids : Object.values(RULE_QUESTIONS).flat().filter((id) => id.startsWith('tap'));
+}

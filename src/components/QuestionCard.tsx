@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { FIGURES } from '../figures';
 import VnMap from './VnMap';
 import PcScreen from './PcScreen';
+import PhonicsRuleHint from './PhonicsRuleHint';
 import SpeakButton from './SpeakButton';
 import { quotedWord, speakableOption, speakablePrompt } from '../lib/speech';
 import { TOPICS } from '../mockData';
@@ -498,6 +499,7 @@ export default function QuestionCard({ question: q, index, value, onChange, lock
                       ))}
                   </div>
                 )}
+                {isTa && <PhonicsRuleHint questionId={q.id} defaultOpen={!correct} />}
                 <p className="mt-2 text-xs text-slate-400">Nguồn: {q.source}</p>
               </div>
             </div>

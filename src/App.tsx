@@ -12,6 +12,9 @@ import TopicPractice from './components/TopicPractice';
 import WritingStudio from './components/WritingStudio';
 import MemorizeStudio from './components/MemorizeStudio';
 import TaPhonicsStudio from './components/TaPhonicsStudio';
+import type { Scope as VocabScope } from './components/TaVocabStudio';
+import VocabProgress from './components/VocabProgress';
+import { useVocab } from './lib/useVocab';
 import { buildDueSession, buildMemoSession, cardLevels, dueSubject, parseMemoRef } from './lib/memo';
 import { buildWarmupSession, buildWritingSession, parseWritingRef, WARMUP_ID } from './lib/writing';
 import { LearnerContext, useAccount, type LearnerInfo } from './lib/account';
@@ -22,8 +25,10 @@ import {
   examSession,
   examWrongIds,
   FIX_PREFIX,
+  PHONICS_PREFIX,
   DAI_KIM_REVIEW_ID,
   buildRandomExamSession,
+  buildPhonicsSession,
   buildReviewSession,
   buildTopicSession,
   practiceSize,
@@ -79,6 +84,9 @@ export default function App() {
     () => (user && child ? { uid: user.uid, childId: child.id, nickname: child.nickname } : null),
     [user, child],
   );
+
+  const vocab = useVocab(owner, attempts, ready && subject === 'ta');
+  const [vocabScope, setVocabScope] = useState<VocabScope>('today');
 
   const attemptsRef = useRef<Attempt[]>([]);
   attemptsRef.current = attempts;
@@ -243,6 +251,7 @@ export default function App() {
       const next = m.step === 'mix' ? buildDueSession(cardLevels(attemptsRef.current), dueSubject(m.scope)) : buildMemoSession(m.scope, m.step);
       return next.questions.length ? start(next) : goHome('learn');
     }
+    if (session.refId.startsWith(PHONICS_PREFIX)) return start(buildPhonicsSession(session.refId.slice(PHONICS_PREFIX.length), stats.needReviewIds));
     if (session.mode === 'review') return startReview();
     if (session.refId === 'random') return start(buildRandomExamSession('toan'));
     // Đề mô phỏng mới: làm lại đúng đề đó; đề mô phỏng kiểu cũ: tạo đề mới
@@ -259,7 +268,10 @@ export default function App() {
         {!quizFullscreen && (
           <Header
             tab={tab}
-            onTab={(t) => goHome(t)}
+            onTab={(t) => {
+              setVocabScope('today');
+              goHome(t);
+            }}
             subject={subject}
             onSubject={changeSubject}
             showNav={screen.kind === 'home'}
@@ -319,6 +331,17 @@ export default function App() {
           {screen.kind === 'home' && tab === 'stats' && (
             <StatsDashboard
               subject={subject}
+              extra={
+                subject === 'ta' && (
+                  <VocabProgress
+                    store={vocab.store}
+                    onOpen={(s) => {
+                      setVocabScope(s);
+                      goHome('learn');
+                    }}
+                  />
+                )
+              }
               mathTrack={mathTrack}
               onMathTrack={changeMathTrack}
               stats={stats}
@@ -333,8 +356,14 @@ export default function App() {
           )}
           {screen.kind === 'home' && tab === 'rank' && <Leaderboard />}
           {screen.kind === 'home' && tab === 'write' && subject === 'tv' && <WritingStudio attempts={attempts} onStart={start} />}
-          {screen.kind === 'home' && tab === 'learn' && (subject === 'kh' || subject === 'cn' || subject === 'ls' || subject === 'th' || subject === 'ta') && <MemorizeStudio key={subject} subject={subject} attempts={attempts} needReviewIds={stats.needReviewIds} onStart={start} />}
-          {screen.kind === 'home' && tab === 'phonics' && subject === 'ta' && <TaPhonicsStudio onPractice={startTopic} />}
+          {screen.kind === 'home' && tab === 'learn' && (subject === 'kh' || subject === 'cn' || subject === 'ls' || subject === 'th' || subject === 'ta') && <MemorizeStudio key={subject} subject={subject} attempts={attempts} needReviewIds={stats.needReviewIds} onStart={start} vocab={vocab} vocabScope={vocabScope} />}
+          {screen.kind === 'home' && tab === 'phonics' && subject === 'ta' && (
+            <TaPhonicsStudio
+              needReviewIds={stats.needReviewIds}
+              onPractice={(g) => start(buildPhonicsSession(g, stats.needReviewIds))}
+              onFix={(title, g, ids) => start(buildFixSession(title, PHONICS_PREFIX + g, ids))}
+            />
+          )}
 
           {screen.kind === 'quiz' &&
             (screen.session.mode === 'exam' ? (

@@ -23,6 +23,8 @@ export const auth: Auth | null = app ? getAuth(app) : null;
 
 export const ATTEMPTS_COLLECTION = 'attempts';
 export const CHILDREN_COLLECTION = 'children';
+/** Lịch ôn từ vựng Tiếng Anh, mã tài liệu = mã bé */
+export const VOCAB_COLLECTION = 'taVocab';
 
 /** Hồ sơ cũ của bé Hà Ngân (trước khi có đăng nhập) – thuộc về tài khoản Gmail dưới đây */
 export const LEGACY_CHILD_ID = 'lam-ha-ngan-5a7';

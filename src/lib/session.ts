@@ -1,3 +1,4 @@
+import { groupQuestionIds, PHONICS_GROUPS } from '../ta/phonics';
 import { SUBJECTS } from '../subjects';
 import { examSubject, EXAMS, FOCUS_QUESTION_IDS, QUESTION_MAP, QUESTIONS, rootTopic, TOPICS, topicFamily, topicsOf } from '../mockData';
 import { isPoolQuestion } from '../mockPool';
@@ -170,6 +171,17 @@ export function buildFixSession(title: string, originRefId: string, wrongIds: st
     questions: ids.map((id) => QUESTION_MAP[id]),
     timeLimitSec: null,
   };
+}
+
+// ---------- Luyện theo nhóm quy tắc của tab Đánh vần (Tiếng Anh) ----------
+export const PHONICS_PREFIX = 'pa:';
+
+/** Câu của nhóm quy tắc: câu còn sai trước, tối đa một lượt ôn */
+export function buildPhonicsSession(groupId: string, needReviewIds: string[]): QuizSession {
+  const group = PHONICS_GROUPS.find((g) => g.id === groupId) ?? PHONICS_GROUPS[0];
+  const wrong = new Set(needReviewIds);
+  const ids = shuffle(groupQuestionIds(group.id)).sort((a, b) => Number(wrong.has(b)) - Number(wrong.has(a)));
+  return buildReviewSession(ids.slice(0, REVIEW_SIZE), `🔤 Đánh vần – ${group.short}`, PHONICS_PREFIX + group.id);
 }
 
 // ---------- Đề luyện cuối kì I – TH Đại Kim (ưu tiên ôn tập) ----------

@@ -1,5 +1,5 @@
 import { Loader2, RefreshCw, RotateCcw } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { pathOf, QUESTION_MAP, TOPICS } from '../mockData';
 import { MATH_TRACKS, SUBJECTS } from '../subjects';
 import { formatDuration, formatScore } from '../lib/grading';
@@ -17,6 +17,8 @@ import { questionsOfTopic } from '../lib/session';
 
 interface Props {
   subject: Subject;
+  /** Khung riêng của môn (Tiếng Anh: từ vựng) */
+  extra?: ReactNode;
   mathTrack: MathTrack;
   onMathTrack: (t: MathTrack) => void;
   stats: Stats;
@@ -44,7 +46,7 @@ function StatCard({ emoji, label, value, cls }: { emoji: string; label: string; 
   );
 }
 
-export default function StatsDashboard({ subject, mathTrack, onMathTrack, stats, attempts: allAttempts, loading, onRefresh, onPracticeTopic, onReview, onPracticeQuestions, onFixTopic }: Props) {
+export default function StatsDashboard({ subject, extra, mathTrack, onMathTrack, stats, attempts: allAttempts, loading, onRefresh, onPracticeTopic, onReview, onPracticeQuestions, onFixTopic }: Props) {
   const wrongSet = new Set(stats.needReviewIds);
   const wrongOf = (id: TopicId) => questionsOfTopic(id).filter((q) => wrongSet.has(q.id)).length;
   /** Chủ đề (dạng lá) còn câu sai, nhiều nhất trước */
@@ -83,6 +85,8 @@ export default function StatsDashboard({ subject, mathTrack, onMathTrack, stats,
         <StatCard emoji="📊" label="Điểm TB các đề" value={stats.avgExamScore != null ? formatScore(stats.avgExamScore) : '–'} cls="border-sky-200 bg-sky-50" />
         <StatCard emoji="🏆" label="Điểm đề cao nhất" value={stats.bestExamScore != null ? formatScore(stats.bestExamScore) : '–'} cls="border-amber-200 bg-amber-50" />
       </div>
+
+      {extra}
 
       {(stats.weakTopics.length > 0 || stats.needReviewIds.length > 0) && (
         <div className="rounded-3xl border-2 border-rose-200 bg-rose-50 p-5">

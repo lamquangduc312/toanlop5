@@ -14,7 +14,7 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore';
-import { ATTEMPTS_COLLECTION, CHILDREN_COLLECTION, LEGACY_CHILD_ID, LEGACY_OWNER_EMAIL, db } from './firebase';
+import { VOCAB_COLLECTION, ATTEMPTS_COLLECTION, CHILDREN_COLLECTION, LEGACY_CHILD_ID, LEGACY_OWNER_EMAIL, db } from './firebase';
 import { weekKey, type StarSummary } from './stars';
 
 /** Hồ sơ bé – đọc công khai cho bảng xếp hạng nên CHỈ chứa biệt danh, hình đại diện, lớp và sao */
@@ -146,6 +146,10 @@ export async function deleteChild(uid: string, childId: string): Promise<void> {
     query(collection(db!, ATTEMPTS_COLLECTION), where('ownerUid', '==', uid), where('studentId', '==', childId)),
   );
   await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
+  // Xoá trước hồ sơ (quy tắc cần hồ sơ để biết chủ). Bị từ chối quyền = chưa cập nhật quy tắc → chưa từng có dữ liệu này
+  await deleteDoc(doc(db!, VOCAB_COLLECTION, childId)).catch((err: { code?: string }) => {
+    if (err.code !== 'permission-denied') throw err;
+  });
   await deleteDoc(doc(db!, CHILDREN_COLLECTION, childId));
 }
 

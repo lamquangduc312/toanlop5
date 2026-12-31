@@ -3,7 +3,9 @@
  * Tự trích xuất từ vựng từ TA_CARDS (ta-u1..ta-u9) trong src/ta/deCuong.ts, không trùng lặp dữ liệu.
  */
 import { TA_CARDS } from '../ta/deCuong';
-import { lineParts, plainLine } from '../kh/deCuong';
+import { TA_QUESTIONS } from '../tiengAnh';
+import type { Attempt, Question } from '../types';
+import { clozeId, lineParts, plainLine } from '../kh/deCuong';
 
 export interface VocabItem {
   id: string;
@@ -26,11 +28,15 @@ export interface VocabRecord {
   nextReviewAt: number;
   lastRating: VocabRating;
   firstSeenAt: number;
+  /** Lần ôn gần nhất (bản lưu cũ không có → suy từ lịch, xem reviewedAt) */
+  updatedAt?: number;
 }
 
 export interface VocabStore {
   records: Record<string, VocabRecord>;
   ignored: Record<string, boolean>;
+  /** Lúc bật / tắt "Đã thuộc hẳn" – để gộp giữa các máy */
+  ignoredAt?: Record<string, number>;
 }
 
 const STORE_KEY = 'toan5-ta-vocab:v1';
@@ -71,25 +77,54 @@ export const TA_VOCAB_LIST: VocabItem[] = (() => {
   return out;
 })();
 
-export function loadVocabStore(): VocabStore {
+const storeKey = (childId: string | null) => (childId ? `${STORE_KEY}:${childId}` : STORE_KEY);
+const ADOPTED_KEY = `${STORE_KEY}:adopted`;
+
+const parseStore = (raw: string): VocabStore => {
+  const p = JSON.parse(raw) as Partial<VocabStore>;
+  return { records: p.records ?? {}, ignored: p.ignored ?? {}, ignoredAt: p.ignoredAt ?? {} };
+};
+
+/** Lịch ôn của một bé (null = chưa đăng nhập). Bé đầu tiên mở trên máy nhận lịch ôn cũ lưu chung của máy. */
+export function loadVocabStore(childId: string | null): VocabStore {
   try {
-    const raw = localStorage.getItem(STORE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<VocabStore>;
-      return {
-        records: parsed.records ?? {},
-        ignored: parsed.ignored ?? {},
-      };
+    const raw = localStorage.getItem(storeKey(childId));
+    if (raw) return parseStore(raw);
+    const old = childId && !localStorage.getItem(ADOPTED_KEY) ? localStorage.getItem(STORE_KEY) : null;
+    if (childId && old) {
+      const store = parseStore(old);
+      saveVocabStore(childId, store);
+      localStorage.setItem(ADOPTED_KEY, childId);
+      return store;
     }
   } catch {
     // ignore
   }
-  return { records: {}, ignored: {} };
+  return { records: {}, ignored: {}, ignoredAt: {} };
 }
 
-export function saveVocabStore(store: VocabStore) {
+/** Thời điểm ôn gần nhất của một từ */
+export const reviewedAt = (r: VocabRecord): number => r.updatedAt ?? r.nextReviewAt - (r.intervalDays > 0 ? r.intervalDays * DAY_MS : 5 * 60 * 1000);
+
+/** Gộp lịch ôn của hai máy: mỗi từ lấy lần ôn mới hơn */
+export function mergeVocabStores(a: VocabStore, b: VocabStore): VocabStore {
+  const records = { ...a.records };
+  for (const [id, r] of Object.entries(b.records)) if (!records[id] || reviewedAt(r) > reviewedAt(records[id])) records[id] = r;
+  const ignored = { ...a.ignored };
+  const ignoredAt = { ...a.ignoredAt };
+  for (const [id, on] of Object.entries(b.ignored)) {
+    const at = b.ignoredAt?.[id] ?? 0;
+    if (ignored[id] === undefined || at > (ignoredAt[id] ?? 0)) {
+      ignored[id] = on;
+      ignoredAt[id] = at;
+    }
+  }
+  return { records, ignored, ignoredAt };
+}
+
+export function saveVocabStore(childId: string | null, store: VocabStore) {
   try {
-    localStorage.setItem(STORE_KEY, JSON.stringify(store));
+    localStorage.setItem(storeKey(childId), JSON.stringify(store));
   } catch {
     // ignore
   }
@@ -156,6 +191,7 @@ export function recordVocabReview(store: VocabStore, id: string, rating: VocabRa
         nextReviewAt,
         lastRating: rating,
         firstSeenAt: prev?.firstSeenAt ?? now,
+        updatedAt: now,
       },
     },
   };
@@ -202,4 +238,90 @@ export function buildTodayQueue(store: VocabStore, items: VocabItem[] = TA_VOCAB
   const newQuota = Math.max(0, DAILY_NEW_VOCAB - newTodayCount);
 
   return [...weak, ...due, ...fresh.slice(0, newQuota)];
+}
+
+// ---------- Nối với các tab khác ----------
+const stripMarks = (s: string) => s.replace(/[[\]]/g, '').toLowerCase();
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Cụm dài xét trước, để "funfair" không bị tính là "fun" */
+const WORD_PATTERNS = [...TA_VOCAB_LIST]
+  .sort((a, b) => b.word.length - a.word.length)
+  .map((item) => ({ item, re: new RegExp(`(?<![a-z])${escapeRe(item.word.toLowerCase())}(?![a-z])`, 'g') }));
+
+/** Từ vựng có mặt trong câu hỏi: đề bài, phương án, lời giải, đoạn nghe */
+export function vocabInQuestion(q: Question): VocabItem[] {
+  let text = stripMarks([q.prompt, q.explanation, q.audio ?? '', ...(q.type === 'mc' ? q.options : [])].join(' | '));
+  const out: VocabItem[] = [];
+  for (const { item, re } of WORD_PATTERNS) {
+    const rest = text.replace(re, ' | ');
+    if (rest !== text) out.push(item);
+    text = rest;
+  }
+  return out;
+}
+
+/** Từ vựng trong các câu Tiếng Anh bé còn sai */
+export function vocabFromWrong(needReviewIds: string[]): VocabItem[] {
+  const wrong = new Set(needReviewIds);
+  const ids = new Set(TA_QUESTIONS.filter((q) => wrong.has(q.id)).flatMap((q) => vocabInQuestion(q).map((v) => v.id)));
+  for (const id of needReviewIds) if (QUESTION_VOCAB[id]) ids.add(QUESTION_VOCAB[id]);
+  return TA_VOCAB_LIST.filter((v) => ids.has(v.id));
+}
+
+/** Câu hỏi có đáp án là đúng một từ vựng → mã từ (điền từ khoá của thẻ, viết từ, nghe từ) */
+const QUESTION_VOCAB: Record<string, string> = (() => {
+  const out: Record<string, string> = {};
+  for (const card of TA_CARDS) {
+    if (!card.id.startsWith('ta-u')) continue;
+    let n = 0;
+    card.lines.forEach((line, idx) => {
+      for (const p of lineParts(line)) if (p.key) out[clozeId(card.id, ++n)] = `${card.id}:${idx}`;
+    });
+  }
+  const byWord = new Map(TA_VOCAB_LIST.map((v) => [v.word.toLowerCase(), v.id]));
+  for (const q of TA_QUESTIONS) {
+    if (q.topicId !== 'ta-tu-vung' && q.topicId !== 'ta-nghe') continue;
+    const answers = q.type === 'input' ? q.answers : q.type === 'mc' ? [q.options[q.answer]] : [];
+    const id = answers.map((a) => byWord.get(a.toLowerCase())).find(Boolean);
+    if (id) out[q.id] = id;
+  }
+  return out;
+})();
+
+/**
+ * Tính cả từ bé đã làm ở thẻ Học thuộc, luyện chủ đề và đề: đúng = "Nhớ", sai = "Quên".
+ * Chỉ xét bài làm sau lần ôn gần nhất của từ → gọi lại nhiều lần vẫn cho cùng kết quả.
+ */
+export function applyAttempts(store: VocabStore, attempts: Attempt[]): VocabStore {
+  let next = store;
+  for (const a of [...attempts].sort((x, y) => x.createdAt - y.createdAt))
+    for (const r of a.results ?? []) {
+      const id = QUESTION_VOCAB[r.questionId];
+      if (!id) continue;
+      const rec = next.records[id];
+      if (rec && reviewedAt(rec) >= a.createdAt) continue;
+      next = recordVocabReview(next, id, r.correct ? 3 : 1, a.createdAt);
+    }
+  return next;
+}
+
+export interface VocabCount {
+  total: number;
+  mastered: number;
+  /** Hay quên + đến hạn */
+  due: number;
+  seen: number;
+}
+
+export function countVocab(store: VocabStore, unit?: number, now = Date.now()): VocabCount {
+  const out: VocabCount = { total: 0, mastered: 0, due: 0, seen: 0 };
+  for (const v of TA_VOCAB_LIST) {
+    if (unit !== undefined && v.unit !== unit) continue;
+    out.total += 1;
+    const st = vocabStatus(store, v.id, now);
+    if (st !== 'new') out.seen += 1;
+    if (st === 'mastered' || st === 'ignored') out.mastered += 1;
+    if (st === 'weak' || st === 'due') out.due += 1;
+  }
+  return out;
 }

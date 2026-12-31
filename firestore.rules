@@ -47,6 +47,17 @@ service cloud.firestore {
       allow delete: if signedIn() && resource.data.ownerUid == request.auth.uid;
     }
 
+    // Lịch ôn từ vựng Tiếng Anh – mã tài liệu = mã bé, chỉ phụ huynh của bé đọc / ghi
+    match /taVocab/{childId} {
+      allow read, delete: if signedIn() && ownsChild(childId);
+      allow create, update: if signedIn()
+        && ownsChild(childId)
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.records is map
+        && request.resource.data.ignored is map
+        && request.resource.data.keys().hasOnly(['ownerUid', 'records', 'ignored', 'ignoredAt', 'updatedAt']);
+    }
+
     match /attempts/{attemptId} {
       allow read: if signedIn()
         && (resource.data.ownerUid == request.auth.uid

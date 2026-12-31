@@ -1,14 +1,15 @@
 import { Settings2, Volume2, Zap } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { PHONICS_GROUPS, PHONICS_STEPS, type PhonicsWord } from '../ta/phonics';
+import { groupQuestionIds, PHONICS_GROUPS, PHONICS_STEPS, type PhonicsWord } from '../ta/phonics';
 import { getActiveVoiceName, getSelectedVoiceURI, listEnglishVoices, setSelectedVoiceURI, speak, type VoiceOption } from '../lib/speech';
-import type { TopicId } from '../types';
 import BlendingPractice from './BlendingPractice';
 import PronunciationGuide from './PronunciationGuide';
 import RecordButton from './RecordButton';
 
 interface Props {
-  onPractice: (topicId: TopicId) => void;
+  needReviewIds: string[];
+  onPractice: (groupId: string) => void;
+  onFix: (title: string, groupId: string, ids: string[]) => void;
 }
 
 /** Tô đỏ phần chữ cái đang học quy tắc trong từ */
@@ -106,9 +107,18 @@ function PhonicsWordCard({ item }: { item: PhonicsWord }) {
   );
 }
 
+/** Nhóm đang xem – làm bài xong quay lại vẫn ở nhóm đó */
+let lastGroupId = PHONICS_GROUPS[0].id;
+
 /** Tab "🔤 Đánh vần" (Tiếng Anh): 4 bước đọc từ & 5 nhóm quy tắc từ bộ sách Đánh Vần Tiếng Anh */
-export default function TaPhonicsStudio({ onPractice }: Props) {
-  const [groupId, setGroupId] = useState<string>(PHONICS_GROUPS[0].id);
+export default function TaPhonicsStudio({ needReviewIds, onPractice, onFix }: Props) {
+  const [groupId, setGroupIdState] = useState<string>(lastGroupId);
+  const setGroupId = (id: string) => {
+    lastGroupId = id;
+    setGroupIdState(id);
+  };
+  // Nhóm từ lớp 5 mượn câu của các nhóm khác → không đếm câu sai lần nữa
+  const wrongOf = (id: string) => (id === 'grade5-lab' ? [] : groupQuestionIds(id)).filter((q) => needReviewIds.includes(q));
   const [showVoicePicker, setShowVoicePicker] = useState(false);
   const [voices, setVoices] = useState<VoiceOption[]>(() => listEnglishVoices());
   const [selectedVoice, setSelectedVoice] = useState<string>(() => getSelectedVoiceURI());
@@ -216,6 +226,7 @@ export default function TaPhonicsStudio({ onPractice }: Props) {
               >
                 <span aria-hidden>{g.emoji}</span>
                 <span>{g.short}</span>
+                {wrongOf(g.id).length > 0 && <span className="rounded-lg bg-white px-1.5 text-sm text-rose-600">❌ {wrongOf(g.id).length}</span>}
               </button>
             );
           })}
@@ -231,9 +242,18 @@ export default function TaPhonicsStudio({ onPractice }: Props) {
             </h3>
             <p className="text-sm font-medium text-slate-600">{group.summary}</p>
           </div>
+          {wrongOf(group.id).length > 0 && (
+            <button
+              type="button"
+              onClick={() => onFix(`🔤 ${group.short}`, group.id, wrongOf(group.id))}
+              className="btn min-h-[44px] shrink-0 border-rose-700 bg-rose-500 px-4 py-2 text-base text-white hover:bg-rose-400"
+            >
+              🎯 Làm {wrongOf(group.id).length} câu sai
+            </button>
+          )}
           <button
             type="button"
-            onClick={() => onPractice(group.practiceTopicId)}
+            onClick={() => onPractice(group.id)}
             className="btn btn-orange shrink-0 px-4 py-2 text-base"
           >
             <Zap className="h-4 w-4" /> Luyện phản xạ

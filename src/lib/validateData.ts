@@ -10,6 +10,7 @@ import type { TopicId } from '../types';
 import { isCorrect, questionPoints } from './grading';
 import { FORM_POINTS, isPoolQuestion, MOCK_BLUEPRINT, POOL_GROUPS } from '../mockPool';
 import { DAI_KIM_QUESTION_IDS } from './session';
+import { ruleOfQuestion } from '../ta/phonics';
 import { regionNames } from '../ls/map';
 import { SCREEN_ELEMENTS } from '../th/screens';
 
@@ -118,6 +119,7 @@ export function validateData(): ValidationReport {
     else if (!q.id.startsWith('vd-') && !q.id.startsWith('dc-') && !isPoolQuestion(q.id) && !new RegExp(`^${ID_PREFIX[q.topicId]}\\d+[a-z]?$`).test(q.id))
       warnings.push(`${where}: mã nên bắt đầu bằng "${ID_PREFIX[q.topicId]}" cho chủ đề ${q.topicId}.`);
 
+    if ((q.topicId === 'ta-phat-am' || q.topicId === 'ta-trong-am') && !ruleOfQuestion(q.id)) errors.push(`${where}: chưa gắn quy tắc Đánh vần – thêm mã vào RULE_QUESTIONS (src/ta/phonics.ts).`);
     if (!q.prompt.trim()) errors.push(`${where}: thiếu đề bài.`);
     if (!q.explanation.trim()) errors.push(`${where}: thiếu hướng dẫn giải.`);
     if (!q.source.trim()) warnings.push(`${where}: thiếu nguồn đề.`);

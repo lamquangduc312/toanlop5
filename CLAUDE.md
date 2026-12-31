@@ -95,6 +95,8 @@ Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:
 - **🧩 Ghép vần**: `src/ta/blending.ts` + `BlendingPractice.tsx` theo sách Đánh Vần Tiếng Anh (5 tập, `D:\TOEIC\ĐÁNH VẦN TIẾNG ANH`, bản quét): nguyên âm → vần → cả từ; từ dài đọc khúc nhấn trước. Mỗi bước `say` phải là từ thật có đúng âm đó (máy không đọc được phiên âm).
 - **Ghi âm** (phụ huynh 31/12/2026): `lib/recorder.ts` + `RecordButton.tsx` – 🎤 ghi, ▶ nghe lại, có ở Đánh vần, Âm khó, Flashcard, Shadowing. Bản ghi chỉ ở bộ nhớ trang, KHÔNG lưu, KHÔNG gửi lên mạng.
 - Từ vựng SM-2 (`lib/taVocab.ts`, localStorage): trả lời đúng khi chưa tới hạn ôn không đổi lịch.
+- **Nối các tab** (phụ huynh 31/12/2026): câu `tap`/`tat` gắn quy tắc trong `RULE_QUESTIONS` (`src/ta/phonics.ts`; câu mới phải thêm, `npm run check` chặn nếu quên) → lời giải hiện 🔤 quy tắc (`PhonicsRuleHint`), tab Đánh vần luyện theo nhóm (`buildPhonicsSession`, lượt `pa:<nhóm>`) và 🎯 làm câu sai của nhóm.
+- Lịch ôn từ vựng: `lib/useVocab.ts`, theo từng bé – localStorage `toan5-ta-vocab:v1:<mã bé>` + Firestore `taVocab/<mã bé>` (cần quy tắc trong `firestore.rules`; bị từ chối thì chỉ lưu trên máy). Bài làm ở thẻ Học thuộc, chủ đề Từ vựng / Nghe cũng tính vào lịch (`applyAttempts`). Số từ vững hiện ở Flashcard, thẻ từ vựng, Tiến bộ (`VocabProgress`).
 - Header: "TA".
 
 ## Đăng nhập, hồ sơ bé, sao, xếp hạng

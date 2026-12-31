@@ -1,5 +1,5 @@
 import { Eye, EyeOff } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CLOZE_IDS, cardsOf, lineParts, plainLine, type MemoCard } from '../kh/deCuong';
 import SpeakButton from './SpeakButton';
 import { speakable } from '../lib/speech';
@@ -9,7 +9,9 @@ import { LS_MAP_COUNT } from '../lichSuDiaLy';
 import { MapExplorer } from './VnMap';
 import PcScreen from './PcScreen';
 import TaShadowingStudio from './TaShadowingStudio';
-import TaVocabStudio from './TaVocabStudio';
+import TaVocabStudio, { type Scope } from './TaVocabStudio';
+import { countVocab } from '../lib/taVocab';
+import type { Vocab } from '../lib/useVocab';
 import WordPractice from './WordPractice';
 import { topicsOf } from '../mockData';
 import type { Attempt, QuizSession, Subject } from '../types';
@@ -20,6 +22,9 @@ interface Props {
   attempts: Attempt[];
   needReviewIds?: string[];
   onStart: (session: QuizSession) => void;
+  /** Lịch ôn từ vựng (Tiếng Anh) */
+  vocab: Vocab;
+  vocabScope?: Scope;
 }
 
 const LEVEL: Record<CardLevel, { label: string; tone: Tone }> = {
@@ -29,7 +34,16 @@ const LEVEL: Record<CardLevel, { label: string; tone: Tone }> = {
   none: { label: 'Chưa học', tone: 'none' },
 };
 
-function CardView({ card, level, cover, onStart }: { card: MemoCard; level: CardLevel; cover: boolean; onStart: Props['onStart'] }) {
+interface CardViewProps {
+  card: MemoCard;
+  level: CardLevel;
+  cover: boolean;
+  onStart: Props['onStart'];
+  /** Thẻ từ vựng: số từ đã vững + mở Flashcard của Unit */
+  words?: { mastered: number; total: number; open: () => void };
+}
+
+function CardView({ card, level, cover, onStart, words }: CardViewProps) {
   const [open, setOpen] = useState(false);
   const hidden = cover && !open;
   const tone = TONES[LEVEL[level].tone];
@@ -104,6 +118,11 @@ function CardView({ card, level, cover, onStart }: { card: MemoCard; level: Card
         <button onClick={() => onStart(buildMemoSession(card.id, 'f'))} className="btn btn-white px-3 py-1.5 text-sm">
           🧠 Tự nhớ
         </button>
+        {words && (
+          <button type="button" onClick={words.open} className="btn btn-white px-3 py-1.5 text-sm">
+            🃏 Vững {words.mastered}/{words.total}
+          </button>
+        )}
         <span className={`ml-auto text-xs font-bold ${tone.text}`}>{level !== 'none' && LEVEL[level].label}</span>
       </div>
     </article>
@@ -111,7 +130,21 @@ function CardView({ card, level, cover, onStart }: { card: MemoCard; level: Card
 }
 
 /** Tab "🧠 Học thuộc" (Khoa học, Công nghệ, Lịch sử và Địa lí): thẻ đề cương – đọc (từ khoá tô vàng) → điền từ khoá → tự nhớ */
-export default function MemorizeStudio({ subject, attempts, needReviewIds = [], onStart }: Props) {
+export default function MemorizeStudio({ subject, attempts, needReviewIds = [], onStart, vocab, vocabScope = 'today' }: Props) {
+  const [scope, setScope] = useState<{ value: Scope; n: number }>({ value: vocabScope, n: 0 });
+  const vocabRef = useRef<HTMLDivElement>(null);
+  const openUnit = (unit: number) => {
+    setScope((s) => ({ value: unit, n: s.n + 1 }));
+  };
+  // Mở Unit từ thẻ → lên khung Flashcard
+  useEffect(() => {
+    if (scope.n > 0) vocabRef.current?.scrollIntoView({ block: 'start' });
+  }, [scope.n]);
+  const wordsOf = (c: MemoCard) => {
+    if (!c.id.startsWith('ta-u')) return undefined;
+    const unit = Number(c.id.slice(4));
+    return { ...countVocab(vocab.store, unit), open: () => openUnit(unit) };
+  };
   const CARDS = useMemo(() => cardsOf(subject), [subject]);
   const [cover, setCover] = useState(false);
   const levels = useMemo(() => cardLevels(attempts), [attempts]);
@@ -153,7 +186,9 @@ export default function MemorizeStudio({ subject, attempts, needReviewIds = [], 
       {subject === 'ls' && <MapExplorer count={LS_MAP_COUNT} onPractice={() => onStart(buildTopicSession('ls-ban-do', []))} />}
       {subject === 'ta' && (
         <div className="space-y-4">
-          <TaVocabStudio needReviewIds={needReviewIds} />
+          <div ref={vocabRef} className="scroll-mt-[calc(var(--header-h,8rem)+0.5rem)]">
+            <TaVocabStudio key={`${vocab.childId}:${scope.n}`} needReviewIds={needReviewIds} vocab={vocab} initialScope={scope.value} />
+          </div>
           <TaShadowingStudio />
         </div>
       )}
@@ -183,7 +218,7 @@ export default function MemorizeStudio({ subject, attempts, needReviewIds = [], 
             </div>
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {cards.map((c) => (
-                <CardView key={`${c.id}-${cover}`} card={c} level={levels[c.id]} cover={cover} onStart={onStart} />
+                <CardView key={`${c.id}-${cover}`} card={c} level={levels[c.id]} cover={cover} onStart={onStart} words={wordsOf(c)} />
               ))}
             </div>
           </section>
