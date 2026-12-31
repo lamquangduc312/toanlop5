@@ -68,6 +68,7 @@ export type TopicId =
   | 'th-soan-thao'
   // ===== Tiếng Anh =====
   | 'ta-tu-vung'
+  | 'ta-phat-am'
   | 'ta-mau-cau'
   | 'ta-dong-tu'
   | 'ta-trong-am'

@@ -79,6 +79,7 @@ export const ID_PREFIX: Record<TopicId, string> = {
   'th-soan-thao': 'ths',
   // Tiếng Anh
   'ta-tu-vung': 'tav',
+  'ta-phat-am': 'tap',
   'ta-mau-cau': 'tam',
   'ta-dong-tu': 'tad',
   'ta-trong-am': 'tat',

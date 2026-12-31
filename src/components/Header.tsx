@@ -6,7 +6,7 @@ import type { DataSource } from '../lib/storage';
 import { SUBJECT_LIST, SUBJECTS } from '../subjects';
 import type { Subject } from '../types';
 
-export type Tab = 'learn' | 'write' | 'topics' | 'formulas' | 'exams' | 'stats' | 'rank';
+export type Tab = 'learn' | 'phonics' | 'write' | 'topics' | 'formulas' | 'exams' | 'stats' | 'rank';
 
 interface Props {
   tab: Tab;
@@ -19,6 +19,7 @@ interface Props {
 
 const TABS: { id: Tab; label: string; short: string; emoji: string; active: string; only?: Subject[] }[] = [
   { id: 'learn', label: 'Học thuộc đề cương', short: 'Học thuộc', emoji: '🧠', active: 'bg-teal-500 border-teal-700 text-white', only: ['kh', 'cn', 'ls', 'th', 'ta'] },
+  { id: 'phonics', label: 'Đánh vần Tiếng Anh', short: 'Đánh vần', emoji: '🔤', active: 'bg-rose-500 border-rose-700 text-white', only: ['ta'] },
   { id: 'write', label: 'Viết đoạn văn – dàn ý, mẫu câu, bài mẫu', short: 'Viết văn', emoji: '✍️', active: 'bg-orange-500 border-orange-700 text-white', only: ['tv'] },
   { id: 'exams', label: 'Làm cả đề có giờ', short: 'Làm đề', emoji: '⏱️', active: 'bg-indigo-500 border-indigo-700 text-white' },
   { id: 'topics', label: 'Học theo chủ đề', short: 'Chủ đề', emoji: '📚', active: 'bg-pink-500 border-pink-700 text-white' },

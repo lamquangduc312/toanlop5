@@ -132,7 +132,7 @@ export function detectMistake(q: Question, userAnswer: string): MistakeId | null
   // 2. Tự động
   if (q.topicId === 'ta-dong-tu') return 'ta-chia-dong-tu';
   if (q.topicId === 'ta-tu-vung') return 'ta-chinh-ta';
-  if (q.topicId === 'ta-trong-am') return 'ta-trong-am';
+  if (q.topicId === 'ta-trong-am' || q.topicId === 'ta-phat-am') return 'ta-trong-am';
   if (q.topicId === 'ta-mau-cau' || q.topicId === 'ta-sua-loi') return 'ta-gioi-tu-tu-loai';
 
   // Phân số: đúng giá trị nhưng chưa tối giản (đáp án chuẩn luôn tối giản)

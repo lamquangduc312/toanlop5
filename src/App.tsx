@@ -11,6 +11,7 @@ import TopicList from './components/TopicList';
 import TopicPractice from './components/TopicPractice';
 import WritingStudio from './components/WritingStudio';
 import MemorizeStudio from './components/MemorizeStudio';
+import TaPhonicsStudio from './components/TaPhonicsStudio';
 import { buildDueSession, buildMemoSession, cardLevels, dueSubject, parseMemoRef } from './lib/memo';
 import { buildWarmupSession, buildWritingSession, parseWritingRef, WARMUP_ID } from './lib/writing';
 import { LearnerContext, useAccount, type LearnerInfo } from './lib/account';
@@ -42,7 +43,7 @@ import { EXAMS, TOPICS } from './mockData';
 /** Tab mở đầu tiên của mỗi môn */
 const HOME_TAB: Record<Subject, Tab> = { toan: 'exams', tv: 'write', kh: 'learn', cn: 'learn', ls: 'learn', th: 'learn', ta: 'learn' };
 /** Tab chỉ có ở một môn */
-const ONLY_TAB: Partial<Record<Tab, Subject[]>> = { write: ['tv'], formulas: ['toan'], learn: ['kh', 'cn', 'ls', 'th', 'ta'] };
+const ONLY_TAB: Partial<Record<Tab, Subject[]>> = { write: ['tv'], formulas: ['toan'], learn: ['kh', 'cn', 'ls', 'th', 'ta'], phonics: ['ta'] };
 
 type Screen =
   | { kind: 'home' }
@@ -333,6 +334,7 @@ export default function App() {
           {screen.kind === 'home' && tab === 'rank' && <Leaderboard />}
           {screen.kind === 'home' && tab === 'write' && subject === 'tv' && <WritingStudio attempts={attempts} onStart={start} />}
           {screen.kind === 'home' && tab === 'learn' && (subject === 'kh' || subject === 'cn' || subject === 'ls' || subject === 'th' || subject === 'ta') && <MemorizeStudio key={subject} subject={subject} attempts={attempts} needReviewIds={stats.needReviewIds} onStart={start} />}
+          {screen.kind === 'home' && tab === 'phonics' && subject === 'ta' && <TaPhonicsStudio onPractice={startTopic} />}
 
           {screen.kind === 'quiz' &&
             (screen.session.mode === 'exam' ? (

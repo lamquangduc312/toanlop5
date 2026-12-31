@@ -40,6 +40,7 @@ const topic = (id: TopicId, name: string, emoji: string, description: string, ti
 
 export const TA_TOPICS: Topic[] = [
   topic('ta-tu-vung', 'Từ vựng Unit 1–9', '📚', 'Viết đúng từ theo nghĩa, định nghĩa; quốc tịch; vị trí.', ['Quốc tịch viết HOA: Chinese, Japanese, Australian.', 'Nghề: report → reporter, write → writer.'], 'sky'),
+  topic('ta-phat-am', 'Phát âm (Đánh vần)', '🔤', 'Chọn từ có âm đọc khác; quy tắc c, g, t, âm câm, nguyên âm mở/đóng.', ['a_e /eɪ/ ↔ a /æ/ · i_e /aɪ/ ↔ i /ɪ/.', 'c + e/i/y → /s/; wr-, kn-, -mb có âm câm.'], 'red'),
   topic('ta-mau-cau', 'Mẫu câu & ngữ pháp', '💬', 'Chọn đáp án đúng; hỏi – đáp theo Unit.', ['he / she → does, likes, is.', "Whose …? → It's Tom's.", 'yesterday → was / were, V-ed.'], 'teal'),
   topic('ta-dong-tu', 'Chia động từ', '✏️', 'Hiện tại đơn (V-s), like + V-ing, quá khứ (V-ed, bất quy tắc).', ['He / She + V-s: reads, watches, goes.', 'like + V-ing', 'go → went · do → did · be → was / were'], 'amber'),
   topic('ta-trong-am', 'Trọng âm', '🔊', 'Chọn từ có trọng âm khác.', ['Danh từ, tính từ 2 âm: nhấn âm 1 (sandwich, tower).', 'Từ chỉ vị trí, động từ 2 âm: nhấn âm 2 (above, enjoy).'], 'rose'),
@@ -51,7 +52,7 @@ export const TA_TOPICS: Topic[] = [
 ];
 
 export const TA_LEARNING_PATH: { id: string; title: string; emoji: string; description: string; topics: TopicId[]; subject: 'ta' }[] = [
-  { id: 'ta-1', subject: 'ta', title: 'Từ vựng & trọng âm', emoji: '📚', description: 'Từ Unit 1–9, trọng âm.', topics: ['ta-tu-vung', 'ta-trong-am'] },
+  { id: 'ta-1', subject: 'ta', title: 'Từ vựng, Phát âm & Trọng âm', emoji: '📚', description: 'Từ Unit 1–9, đánh vần, trọng âm.', topics: ['ta-tu-vung', 'ta-phat-am', 'ta-trong-am'] },
   { id: 'ta-2', subject: 'ta', title: 'Ngữ pháp', emoji: '💬', description: 'Mẫu câu, chia động từ, sắp xếp, sửa lỗi.', topics: ['ta-mau-cau', 'ta-dong-tu', 'ta-sap-xep', 'ta-sua-loi'] },
   { id: 'ta-3', subject: 'ta', title: 'Đọc – Nghe – Nói', emoji: '🎧', description: 'Đọc hiểu, nghe, nói.', topics: ['ta-doc-hieu', 'ta-nghe', 'ta-noi'] },
 ];
@@ -89,6 +90,7 @@ export const TA_PASSAGES: Record<string, Passage> = {
 };
 
 const V = bank('ta-tu-vung');
+const P = bank('ta-phat-am');
 const M = bank('ta-mau-cau');
 const D = bank('ta-dong-tu');
 const S = bank('ta-trong-am');
@@ -100,6 +102,7 @@ const K = bank('ta-noi');
 
 const ex = (n: number | string) => `${TA_DE_CUONG_SOURCE} – ${typeof n === 'number' ? `Ex ${n}` : n}`;
 const PHON = `${TA_DE_CUONG_SOURCE} – A. Phonetics`;
+const PHON_BOOK = 'Sách Đánh Vần Tiếng Anh (Tập 1–5)';
 const SPEAK = 'Ôn tập thi HKI – Speaking (5A7)';
 const VAR = 'Theo dạng đề cương HK1 Tiếng Anh';
 /** Gắn đoạn máy đọc cho câu nghe */
@@ -341,6 +344,56 @@ const QUESTIONS_TA: Question[] = [
   K.self('tak12', '🗣️ Talk about your friend: nói 5 câu về bạn của em.',
     "Her name's Thao.\nShe's in class 5G.\nShe's Vietnamese.\nShe likes reading books in her free time.\nShe usually reads books at the weekend.",
     'Nói về bạn: She\'s / She likes + V-ing / She usually + V-s.', SPEAK),
+
+  // ===== Phát âm – Đánh vần (Sách Đánh Vần Tiếng Anh Tập 1–5) =====
+  P.mc('tap1', 'Chọn từ có phần trong [ ] đọc KHÁC:', ['g[a]me', 'fl[a]t', 's[a]ndwich', 'c[a]mpsite'], 0,
+    'game có e câm cuối (a_e) nên [a] đọc /eɪ/; flat, sandwich, campsite là âm đóng nên [a] đọc /æ/.', PHON_BOOK),
+  P.mc('tap2', 'Chọn từ có phần trong [ ] đọc KHÁC:', ['wr[i]te', 'p[i]nk', 'f[i]sh', 'v[i]sit'], 0,
+    'write có e câm cuối (i_e) nên [i] đọc /aɪ/; pink, fish, visit là âm đóng nên [i] đọc /ɪ/.', PHON_BOOK),
+  P.mc('tap3', 'Chọn từ có phần trong [ ] đọc KHÁC:', ['[u]seful', 'f[u]n', 's[u]nny', 'st[u]dy'], 0,
+    'useful theo mẫu u_e đọc /juː/; fun, sunny, study là âm đóng nên [u] đọc /ʌ/.', PHON_BOOK),
+  P.mc('tap4', 'Chọn từ có phần trong [ ] đọc KHÁC:', ['g[ar]dener', 'th[ir]d', 's[ur]f', 'b[ir]d'], 0,
+    'gardener có [ar] đọc /ɑː/; third, surf, bird (nhóm er/ir/ur) đều đọc /ɜː/.', PHON_BOOK),
+  P.mc('tap5', 'Chọn từ có phần trong [ ] đọc KHÁC:', ['[c]ity', '[c]lass', '[c]rayon', '[c]lever'], 0,
+    'city: [c] đứng trước i nên đọc /s/; class, crayon, clever: [c] đứng trước l/r nên đọc /k/.', PHON_BOOK),
+  P.mc('tap6', 'Chọn từ có phần trong [ ] đọc KHÁC:', ['pen[c]il', 'musi[c]ian', 'de[c]ide', 'bi[c]ycle'], 1,
+    'musician: [c] đứng trước ia nên đọc /ʃ/; pencil, decide, bicycle: [c] đứng trước i/e nên đọc /s/.', PHON_BOOK),
+  P.mc('tap7', 'Chọn từ có phần trong [ ] đọc KHÁC:', ['[g]ardener', '[g]iraffe', '[g]ym', 'villa[g]e'], 0,
+    'gardener: [g] đứng trước a nên đọc /ɡ/; giraffe, gym, village: [g] đứng trước i/y/e nên đọc /dʒ/.', PHON_BOOK),
+  P.mc('tap8', 'Chọn từ có chữ cái trong [ ] bị CÂM (không đọc):', ['[w]riter', '[w]ater', '[w]atch', '[w]indow'], 0,
+    'Cụm wr- ở đầu từ (writer): chữ [w] bị câm, chỉ đọc từ âm /r/.', PHON_BOOK),
+  P.mc('tap9', 'Chọn từ có chữ cái trong [ ] bị CÂM (không đọc):', ['[k]now', '[k]ind', '[k]ite', '[k]eep'], 0,
+    'Cụm kn- ở đầu từ (know): chữ [k] bị câm, chỉ đọc từ âm /n/.', PHON_BOOK),
+  P.mc('tap10', 'Chọn từ có chữ cái trong [ ] bị CÂM (không đọc):', ['clim[b]', 'clu[b]', 'ro[b]ot', 'ca[b]'], 0,
+    'Cụm -mb ở cuối từ (climb): chữ [b] bị câm.', PHON_BOOK),
+  P.mc('tap11', 'Chọn từ có phần trong [ ] đọc KHÁC:', ['[th]eatre', '[th]ird', '[th]ink', 'bro[th]er'], 3,
+    'brother đọc âm /ð/ (rung cổ); theatre, third, think đọc âm /θ/ (thổi hơi nhẹ).', PHON_BOOK),
+  P.mc('tap12', 'Chọn từ có phần trong [ ] đọc KHÁC:', ['[sh]arpener', '[s]andwich', '[s]olve', '[s]urf'], 0,
+    'sharpener có [sh] đọc /ʃ/ (chu môi); sandwich, solve, surf đọc /s/.', PHON_BOOK),
+  P.mc('tap13', 'Chọn từ có đuôi [s/es] đọc KHÁC:', ['watch[es]', 'lik[es]', 'writ[es]', 'think[s]'], 0,
+    'watches tận cùng -ch nên -es đọc /ɪz/; likes, writes, thinks tận cùng k/t đọc /s/.', PHON_BOOK),
+  P.mc('tap14', 'Chọn từ có đuôi [s] đọc KHÁC:', ['read[s]', 'go[es]', 'play[s]', 'like[s]'], 3,
+    'likes tận cùng k nên s đọc /s/; reads, goes, plays đọc /z/.', PHON_BOOK),
+  P.mc('tap15', 'Chọn từ có phần trong [ ] đọc KHÁC:', ['teach[er]', 'doct[or]', 'pil[o]t', 'st[or]y'], 3,
+    'story có [or] được nhấn trọng âm nên đọc /ɔː/; teacher, doctor, pilot ở âm không nhấn đều hạ thành /ə/.', PHON_BOOK),
+  P.mc('tap16', 'Chọn từ có phần trong [ ] đọc KHÁC:', ['r[ea]d', 't[ea]ch', 'cl[ea]n', 'br[ea]d'], 3,
+    'bread là ngoại lệ đọc /e/; read, teach, clean có cặp [ea] đọc /iː/.', PHON_BOOK),
+  P.mc('tap17', 'Chọn từ có phần trong [ ] đọc KHÁC:', ['p[ai]nt', 'tr[ai]n', 'pl[ay]', 'mount[ai]n'], 3,
+    'mountain có [ai] ở âm không nhấn nên hạ thành /ɪ/ (hoặc /ə/); paint, train, play được nhấn đọc /eɪ/.', PHON_BOOK),
+  P.mc('tap18', 'Chọn từ có phần trong [ ] đọc KHÁC:', ['fu[t]ure', 'pic[t]ure', 'na[t]ion', 'cul[t]ure'], 2,
+    'nation có t + io đọc /ʃ/; future, picture, culture có t + ure đọc /tʃə/.', PHON_BOOK),
+  P.mc('tap19', 'Chữ [c] trong từ "city" đọc là âm nào?', ['/s/', '/k/', '/ʃ/', '/tʃ/'], 0,
+    'Quy tắc: c đứng trước e, i, y đọc là /s/ → city /ˈsɪti/.', PHON_BOOK),
+  P.mc('tap20', 'Chữ [c] trong từ "musician" đọc là âm nào?', ['/ʃ/', '/s/', '/k/', '/z/'], 0,
+    'Quy tắc: c đứng trước ia, ie, io đọc là /ʃ/ → musician /mjuːˈzɪʃn/.', PHON_BOOK),
+  P.mc('tap21', 'Âm [o] không nhấn trong từ "pilot" hạ xuống thành âm nào?', ['/ə/', '/ɒ/', '/əʊ/', '/ɔː/'], 0,
+    'Quy tắc hạ giọng: nguyên âm a, o, u ở âm tiết KHÔNG nhấn đọc nhẹ thành /ə/ → pilot /ˈpaɪlət/.', PHON_BOOK),
+  P.mc('tap22', 'Từ "Australian" nhấn trọng âm vào âm tiết nào?', ['tra (âm 2)', 'Aus (âm 1)', 'li (âm 3)', 'an (âm 4)'], 0,
+    'Quy tắc đuôi -ian: trọng âm rơi ngay vào âm đứng TRƯỚC nó → Aus-TRA-lian.', PHON_BOOK),
+  P.mc('tap23', 'Từ "Vietnamese" nhấn trọng âm vào âm tiết nào?', ['mese (âm 4)', 'Viet (âm 1)', 'na (âm 2)', 'Cả 4 âm đều nhau'], 0,
+    'Quy tắc đuôi -ese: trọng âm rơi vào CHÍNH đuôi -ese → Viet-na-MESE.', PHON_BOOK),
+  P.mc('tap24', 'Từ "nationality" nhấn trọng âm vào âm tiết nào?', ['na (âm 3)', 'na (âm 1)', 'tio (âm 2)', 'ty (âm 5)'], 0,
+    'Quy tắc đuôi -ity: trọng âm rơi ngay vào âm đứng TRƯỚC -ity → na-tio-NA-li-ty.', PHON_BOOK),
 ];
 
 export const TA_QUESTIONS: Question[] = QUESTIONS_TA;

@@ -15,6 +15,7 @@ import {
   type VocabStore,
 } from '../lib/taVocab';
 import { TA_QUESTIONS } from '../tiengAnh';
+import { WORD_BREAKDOWN } from '../ta/phonics';
 import { speak } from '../lib/speech';
 import SpeakButton from './SpeakButton';
 
@@ -304,6 +305,13 @@ export default function TaVocabStudio({ needReviewIds }: { needReviewIds: string
               ) : (
                 <div className="space-y-3 border-t-2 border-sky-200/70 pt-4 text-center">
                   <p className="font-display text-2xl font-bold text-emerald-700">{current.meaning}</p>
+                  {WORD_BREAKDOWN[current.word.toLowerCase()] && (
+                    <div className="mx-auto w-fit rounded-xl bg-indigo-50 px-3 py-1.5 text-sm text-indigo-900">
+                      <span className="font-bold">{WORD_BREAKDOWN[current.word.toLowerCase()].syllables}</span>
+                      {' · '}
+                      <span>{WORD_BREAKDOWN[current.word.toLowerCase()].why}</span>
+                    </div>
+                  )}
                   {current.tip && <p className="mx-auto w-fit rounded-xl bg-slate-800 px-3 py-1 text-sm font-bold text-white">💡 {current.tip}</p>}
                   <div className="grid grid-cols-2 gap-2 pt-2 sm:grid-cols-4">
                     {RATING_BTNS.map((b) => (

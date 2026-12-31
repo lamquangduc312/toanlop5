@@ -8,7 +8,6 @@ import { buildTopicSession } from '../lib/session';
 import { LS_MAP_COUNT } from '../lichSuDiaLy';
 import { MapExplorer } from './VnMap';
 import PcScreen from './PcScreen';
-import PronunciationGuide from './PronunciationGuide';
 import TaShadowingStudio from './TaShadowingStudio';
 import TaVocabStudio from './TaVocabStudio';
 import WordPractice from './WordPractice';
@@ -154,7 +153,6 @@ export default function MemorizeStudio({ subject, attempts, needReviewIds = [], 
       {subject === 'ls' && <MapExplorer count={LS_MAP_COUNT} onPractice={() => onStart(buildTopicSession('ls-ban-do', []))} />}
       {subject === 'ta' && (
         <div className="space-y-4">
-          <PronunciationGuide />
           <TaVocabStudio needReviewIds={needReviewIds} />
           <TaShadowingStudio />
         </div>
