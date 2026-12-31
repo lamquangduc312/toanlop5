@@ -41,12 +41,7 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
     set();
     const ro = new ResizeObserver(set);
     ro.observe(el);
-    const activeSubjectRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    activeSubjectRef.current?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
-  }, [subject, c]);
-
-  return () => ro.disconnect();
+    return () => ro.disconnect();
   }, []);
   // Điện thoại: kéo xuống → đầu trang gọn còn 2 dòng (① logo + môn + sao + loa · ② các tab).
   // Ngưỡng vào 64 px / ra 8 px để không giật khi chiều cao đầu trang đổi.
@@ -55,12 +50,7 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
     const on = () => setScrolled((s) => (s ? window.scrollY > 8 : window.scrollY > 64));
     on();
     window.addEventListener('scroll', on, { passive: true });
-    const activeSubjectRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    activeSubjectRef.current?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
-  }, [subject, c]);
-
-  return () => window.removeEventListener('scroll', on);
+    return () => window.removeEventListener('scroll', on);
   }, []);
   const c = scrolled; // gọn (chỉ tác dụng dưới 640 px nhờ tiền tố max-sm:)
   const toggleSound = () => {
