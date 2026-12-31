@@ -1,9 +1,8 @@
-import { Volume2, Zap } from 'lucide-react';
+import { Settings2, Volume2, Zap } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { PHONICS_GROUPS, PHONICS_STEPS, type PhonicsWord } from '../ta/phonics';
 import { getActiveVoiceName, getSelectedVoiceURI, listEnglishVoices, setSelectedVoiceURI, speak, type VoiceOption } from '../lib/speech';
 import type { TopicId } from '../types';
-import SpeakButton from './SpeakButton';
 
 interface Props {
   onPractice: (topicId: TopicId) => void;
@@ -25,34 +24,78 @@ function HighlightWord({ word, highlight }: { word: string; highlight: string })
   );
 }
 
+/** Hiển thị âm tiết: âm nhấn (↗) nổi bật nền xanh, âm lướt (↘) chữ dịu để bé phân biệt nhịp ngay */
+function SyllableBadges({ syllables }: { syllables: string }) {
+  const parts = syllables.split(' · ').filter(Boolean);
+  return (
+    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 font-sans text-base">
+      {parts.map((part, i) => {
+        const stressed = part.includes('↗');
+        const unstressed = part.includes('↘');
+        return (
+          <span key={i} className="inline-flex items-center gap-1.5">
+            {i > 0 && <span className="text-slate-300">·</span>}
+            <span
+              className={
+                stressed
+                  ? 'rounded-lg bg-indigo-600 px-2 py-0.5 font-extrabold text-white shadow-sm'
+                  : unstressed
+                    ? 'rounded-lg bg-slate-200/70 px-1.5 py-0.5 font-medium text-slate-600'
+                    : 'font-semibold text-slate-700'
+              }
+            >
+              {part}
+            </span>
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
 function PhonicsWordCard({ item }: { item: PhonicsWord }) {
   return (
-    <div className="flex flex-col justify-between rounded-2xl border-2 border-slate-100 bg-slate-50/70 p-3.5">
+    <div className="flex flex-col justify-between rounded-2xl border-2 border-slate-100 bg-slate-50/70 p-3.5 transition hover:border-indigo-200">
       <div className="flex items-start gap-2">
-        <div className="min-w-0 flex-1">
+        {/* Chạm trực tiếp vào từ hoặc âm tiết để nghe ngay */}
+        <button
+          type="button"
+          onClick={() => speak(item.word)}
+          className="min-w-0 flex-1 rounded-xl p-1 text-left transition active:scale-[0.99] active:bg-indigo-50"
+          title={`Bấm để nghe: ${item.word}`}
+        >
           <div className="flex flex-wrap items-baseline gap-2">
             <span className="font-display text-2xl font-extrabold text-slate-800">
               <HighlightWord word={item.word} highlight={item.highlight} />
             </span>
             <span className="text-sm font-medium text-slate-500">{item.vi}</span>
           </div>
-          <p className="mt-1 font-sans text-base font-bold text-indigo-700">{item.syllables}</p>
-          <p className="text-xs font-medium text-slate-400">{item.ipa}</p>
-        </div>
-        <div className="flex shrink-0 items-center gap-1.5">
-          <SpeakButton text={item.word} />
+          <SyllableBadges syllables={item.syllables} />
+          <p className="mt-1 text-xs font-medium text-slate-400">{item.ipa}</p>
+        </button>
+
+        <div className="flex shrink-0 flex-col gap-1.5 sm:flex-row">
+          <button
+            type="button"
+            onClick={() => speak(item.word)}
+            aria-label={`Nghe: ${item.word}`}
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-xl border-2 border-b-4 border-orange-200 bg-orange-50 px-2.5 text-sm font-bold text-orange-800 transition hover:bg-orange-100 active:translate-y-0.5"
+          >
+            <span>🔊</span>
+            <span className="hidden sm:inline">Nghe</span>
+          </button>
           <button
             type="button"
             onClick={() => speak(item.word, true)}
             aria-label={`Nghe chậm: ${item.word}`}
-            title="Nghe chậm"
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-b-4 border-slate-200 bg-white text-base transition active:translate-y-0.5"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-xl border-2 border-b-4 border-slate-200 bg-white px-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 active:translate-y-0.5"
           >
-            🐢
+            <span>🐢</span>
+            <span className="hidden sm:inline">Chậm</span>
           </button>
         </div>
       </div>
-      <p className="mt-2.5 rounded-xl bg-white px-2.5 py-1.5 text-sm leading-snug text-slate-700">💡 {item.why}</p>
+      <p className="mt-2 rounded-xl bg-white px-2.5 py-1.5 text-sm leading-snug text-slate-700">💡 {item.why}</p>
     </div>
   );
 }
@@ -60,6 +103,7 @@ function PhonicsWordCard({ item }: { item: PhonicsWord }) {
 /** Tab "🔤 Đánh vần" (Tiếng Anh): 4 bước đọc từ & 5 nhóm quy tắc từ bộ sách Đánh Vần Tiếng Anh */
 export default function TaPhonicsStudio({ onPractice }: Props) {
   const [groupId, setGroupId] = useState<string>(PHONICS_GROUPS[0].id);
+  const [showVoicePicker, setShowVoicePicker] = useState(false);
   const [voices, setVoices] = useState<VoiceOption[]>(() => listEnglishVoices());
   const [selectedVoice, setSelectedVoice] = useState<string>(() => getSelectedVoiceURI());
   const [activeVoice, setActiveVoice] = useState<string>(() => getActiveVoiceName());
@@ -84,39 +128,55 @@ export default function TaPhonicsStudio({ onPractice }: Props) {
   };
 
   const group = PHONICS_GROUPS.find((g) => g.id === groupId) ?? PHONICS_GROUPS[0];
+  const shortVoice = activeVoice.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
 
   return (
     <div className="space-y-4">
-      {/* Đầu trang: Tiêu đề + Chọn giọng iPad + 4 Bước đọc từ */}
-      <div className="card space-y-4 p-4">
+      {/* Đầu trang gọn: Tiêu đề + Thanh giọng 1 dòng + 4 Bước đọc từ + 5 Nhóm quy tắc */}
+      <div className="card space-y-3 p-4">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-display text-2xl font-extrabold text-slate-800">🔤 Đánh vần Tiếng Anh</h2>
-          <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
-            {voices.length > 0 && (
-              <select
-                value={selectedVoice}
-                onChange={(e) => chooseVoice(e.target.value)}
-                aria-label="Chọn giọng đọc tiếng Anh"
-                title={`Giọng đang dùng: ${activeVoice}`}
-                className="min-h-[44px] w-full max-w-full rounded-2xl border-2 border-slate-200 bg-white px-3 py-2 text-base text-slate-700 outline-none focus:border-indigo-400 sm:w-auto sm:max-w-xs"
-              >
-                <option value="">🎙️ Giọng tự động ({activeVoice})</option>
-                {voices.map((v) => (
-                  <option key={v.uri} value={v.uri}>
-                    {v.name} ({v.lang}){v.quality === 'high' ? ' ★' : ''}
-                  </option>
-                ))}
-              </select>
-            )}
+          <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
+            <span className="chip max-w-[14rem] truncate bg-slate-100 text-slate-600" title={activeVoice}>
+              🎙️ {shortVoice}
+            </span>
             <button
               type="button"
               onClick={() => speak('Pilot, elephant, Australian, musician.')}
-              className="btn btn-white shrink-0 px-3 py-2 text-sm"
+              className="btn btn-white min-h-[44px] px-3 py-1.5 text-sm"
             >
               <Volume2 className="h-4 w-4 text-orange-500" /> Thử giọng
             </button>
+            {voices.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowVoicePicker((v) => !v)}
+                aria-expanded={showVoicePicker}
+                className="btn btn-white min-h-[44px] px-3 py-1.5 text-sm"
+              >
+                <Settings2 className="h-4 w-4 text-indigo-500" /> Đổi giọng
+              </button>
+            )}
           </div>
         </div>
+
+        {showVoicePicker && voices.length > 0 && (
+          <div className="rounded-2xl border-2 border-orange-200 bg-orange-50/70 p-3">
+            <select
+              value={selectedVoice}
+              onChange={(e) => chooseVoice(e.target.value)}
+              aria-label="Chọn giọng đọc tiếng Anh"
+              className="min-h-[44px] w-full max-w-full rounded-xl border-2 border-orange-200 bg-white px-3 py-2 text-base text-slate-700 outline-none focus:border-orange-400"
+            >
+              <option value="">🎙️ Tự động (ưu tiên giọng rõ)</option>
+              {voices.map((v) => (
+                <option key={v.uri} value={v.uri}>
+                  {v.name} ({v.lang}){v.quality === 'high' ? ' ★' : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         {/* 4 bước đọc một từ tiếng Anh (Bài 17) */}
         <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
@@ -171,11 +231,18 @@ export default function TaPhonicsStudio({ onPractice }: Props) {
 
         {group.rules.map((rule) => (
           <div key={rule.id} className="space-y-3 border-t-2 border-slate-100 pt-3">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="space-y-2">
               <h4 className="font-display text-lg font-bold text-slate-800">{rule.title}</h4>
-              <span className="rounded-xl bg-slate-800 px-3 py-1 font-display text-xs font-bold text-white sm:text-sm">
-                {rule.formula}
-              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {rule.formula.split(' · ').map((part) => (
+                  <span
+                    key={part}
+                    className="rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1 font-display text-xs font-bold text-indigo-800 sm:text-sm"
+                  >
+                    {part}
+                  </span>
+                ))}
+              </div>
             </div>
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {rule.words.map((w) => (

@@ -41,7 +41,12 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
     set();
     const ro = new ResizeObserver(set);
     ro.observe(el);
-    return () => ro.disconnect();
+    const activeSubjectRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    activeSubjectRef.current?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  }, [subject, c]);
+
+  return () => ro.disconnect();
   }, []);
   // Điện thoại: kéo xuống → đầu trang gọn còn 2 dòng (① logo + môn + sao + loa · ② các tab).
   // Ngưỡng vào 64 px / ra 8 px để không giật khi chiều cao đầu trang đổi.
@@ -50,7 +55,12 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
     const on = () => setScrolled((s) => (s ? window.scrollY > 8 : window.scrollY > 64));
     on();
     window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
+    const activeSubjectRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    activeSubjectRef.current?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  }, [subject, c]);
+
+  return () => window.removeEventListener('scroll', on);
   }, []);
   const c = scrolled; // gọn (chỉ tác dụng dưới 640 px nhờ tiền tố max-sm:)
   const toggleSound = () => {
@@ -59,6 +69,11 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
     setMutedState(next);
     if (!next) playTest();
   };
+
+  const activeSubjectRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    activeSubjectRef.current?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  }, [subject, c]);
 
   return (
     <header ref={ref} className="sticky top-0 z-20 border-b-2 border-orange-100 bg-white/90 backdrop-blur">
@@ -120,17 +135,18 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
 
         {showNav && (
           <div
-            className={`flex items-center gap-1.5 rounded-2xl bg-slate-100 sm:order-2 sm:w-auto sm:min-w-0 sm:flex-1 sm:basis-0 sm:overflow-x-auto sm:p-1 min-[1440px]:flex-none min-[1440px]:basis-auto ${c ? 'order-2 min-w-0 flex-1 p-0.5' : 'order-3 w-full p-1'}`}
+            className={`flex items-center gap-1.5 overflow-x-auto rounded-2xl bg-slate-100 sm:order-2 sm:w-auto sm:min-w-0 sm:flex-1 sm:basis-0 sm:p-1 min-[1440px]:flex-none min-[1440px]:basis-auto ${c ? 'order-2 min-w-0 flex-1 p-0.5' : 'order-3 w-full p-1'}`}
             role="tablist"
             aria-label="Chọn môn học"
           >
             {SUBJECT_LIST.map((s) => (
               <button
                 key={s.id}
+                ref={subject === s.id ? activeSubjectRef : undefined}
                 role="tab"
                 aria-selected={subject === s.id}
                 onClick={() => onSubject(s.id)}
-                className={`flex flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-b-4 font-display font-bold transition sm:flex-none sm:gap-1.5 sm:px-2 sm:py-1.5 sm:text-sm min-[1440px]:px-3 min-[1440px]:text-base ${
+                className={`flex shrink-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-b-4 font-display font-bold transition sm:flex-none sm:gap-1.5 sm:px-2 sm:py-1.5 sm:text-sm min-[1440px]:px-3 min-[1440px]:text-base ${
                   c ? 'px-2 py-1 text-sm' : 'px-1.5 py-1.5 text-[15px]'
                 } ${subject === s.id ? s.active : 'border-transparent text-slate-500 hover:bg-white'}`}
               >
