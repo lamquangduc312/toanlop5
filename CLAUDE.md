@@ -97,6 +97,7 @@ Chi tiết cho người dùng: `docs/THEM-DE-MOI.md`. Các bước của Claude:
 - Từ vựng SM-2 (`lib/taVocab.ts`, localStorage): trả lời đúng khi chưa tới hạn ôn không đổi lịch.
 - **Nối các tab** (phụ huynh 31/12/2026): câu `tap`/`tat` gắn quy tắc trong `RULE_QUESTIONS` (`src/ta/phonics.ts`; câu mới phải thêm, `npm run check` chặn nếu quên) → lời giải hiện 🔤 quy tắc (`PhonicsRuleHint`), tab Đánh vần luyện theo nhóm (`buildPhonicsSession`, lượt `pa:<nhóm>`) và 🎯 làm câu sai của nhóm.
 - Lịch ôn từ vựng: `lib/useVocab.ts`, theo từng bé – localStorage `toan5-ta-vocab:v1:<mã bé>` + Firestore `taVocab/<mã bé>` (cần quy tắc trong `firestore.rules`; bị từ chối thì chỉ lưu trên máy). Bài làm ở thẻ Học thuộc, chủ đề Từ vựng / Nghe cũng tính vào lịch (`applyAttempts`). Số từ vững hiện ở Flashcard, thẻ từ vựng, Tiến bộ (`VocabProgress`).
+- **✍️ Viết từ** (phụ huynh 31/12/2026): `VocabWrite.tsx` + `lib/spelling.ts` – nhìn nghĩa hoặc nghe rồi gõ, tô đúng chữ cái sai; dùng 💡 Gợi ý thì chỉ tính "Khó". Từ chỉ **"Vững"** khi nhớ đúng ≥ 2 lần theo lịch VÀ đã tự viết đúng (`writtenAt`; câu `input` ở thẻ / luyện / đề cũng tính). Mẹo của thẻ từ tách theo từng từ (`tipFor`): viết mẹo Unit dạng "từ: mẹo · từ: mẹo".
 - Header: "TA".
 
 ## Đăng nhập, hồ sơ bé, sao, xếp hạng

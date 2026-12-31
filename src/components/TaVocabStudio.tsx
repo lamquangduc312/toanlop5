@@ -2,7 +2,9 @@ import { Check, Eye, EyeOff, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
   buildTodayQueue,
+  buildWriteQueue,
   loadAutoSpeak,
+  needsWriting,
   recordVocabReview,
   saveAutoSpeak,
   TA_VOCAB_LIST,
@@ -18,8 +20,9 @@ import { WORD_BREAKDOWN } from '../ta/phonics';
 import { speak } from '../lib/speech';
 import RecordButton from './RecordButton';
 import SpeakButton from './SpeakButton';
+import VocabWrite, { type WriteBy } from './VocabWrite';
 
-type Mode = 'flash' | 'quiz' | 'list';
+type Mode = 'flash' | 'write' | 'quiz' | 'list';
 export type Scope = 'today' | 'wrong' | 'all' | number; // number = unit 1..9
 
 const STATUS_META: Record<VocabStatus, { label: string; badge: string }> = {
@@ -59,8 +62,8 @@ function candId(o: VocabItem, picks: VocabItem[]) {
   return picks.some((p) => p.id === o.id) ? o.id : '';
 }
 
-const queueOf = (scope: Scope, store: VocabStore, wrongVocab: VocabItem[]): VocabItem[] => {
-  if (scope === 'today') return buildTodayQueue(store);
+const queueOf = (scope: Scope, store: VocabStore, wrongVocab: VocabItem[], mode: Mode = 'flash'): VocabItem[] => {
+  if (scope === 'today') return mode === 'write' ? buildWriteQueue(store) : buildTodayQueue(store);
   if (scope === 'wrong') return wrongVocab;
   return TA_VOCAB_LIST.filter((v) => (scope === 'all' || v.unit === scope) && !store.ignored[v.id]);
 };
@@ -68,6 +71,9 @@ const queueOf = (scope: Scope, store: VocabStore, wrongVocab: VocabItem[]): Voca
 export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'today' }: { needReviewIds: string[]; vocab: Vocab; initialScope?: Scope }) {
   const { store, update } = vocab;
   const [mode, setMode] = useState<Mode>('flash');
+  const [writeBy, setWriteBy] = useState<WriteBy>('meaning');
+  /** Đã chấm từ đang viết → lịch vừa đồng bộ về không được dựng lại hàng đợi */
+  const [written, setWritten] = useState(false);
   const [scope, setScope] = useState<Scope>(initialScope);
   const [autoSpeak, setAutoSpeak] = useState<boolean>(loadAutoSpeak);
   const [queue, setQueue] = useState<VocabItem[]>(() => queueOf(initialScope, store, []));
@@ -84,17 +90,20 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
     let weak = 0;
     let due = 0;
     let mastered = 0;
+    let unwritten = 0;
     for (const v of TA_VOCAB_LIST) {
       const st = vocabStatus(store, v.id, now);
+      if (needsWriting(store, v.id)) unwritten++;
       if (st === 'weak') weak++;
       else if (st === 'due') due++;
       else if (st === 'mastered' || st === 'ignored') mastered++;
     }
-    return { weak, due, mastered, total: TA_VOCAB_LIST.length };
+    return { weak, due, mastered, unwritten, total: TA_VOCAB_LIST.length };
   }, [store]);
 
-  const resetQueue = (nextScope: Scope, nextStore: VocabStore = store) => {
-    setQueue(queueOf(nextScope, nextStore, wrongVocab));
+  const resetQueue = (nextScope: Scope, nextMode: Mode = mode) => {
+    setQueue(queueOf(nextScope, store, wrongVocab, nextMode));
+    setWritten(false);
     setIdx(0);
     setFlipped(false);
     setQuizPicked(null);
@@ -103,13 +112,20 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
 
   // Lịch ôn vừa đồng bộ về: dựng lại hàng đợi nếu bé chưa bắt đầu lượt này
   useEffect(() => {
-    if (idx === 0 && !flipped && !quizPicked) resetQueue(scope);
+    if (idx === 0 && !flipped && !quizPicked && !written) resetQueue(scope);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vocab.version]);
 
   const changeScope = (s: Scope) => {
     setScope(s);
     resetQueue(s);
+  };
+
+  const changeMode = (m: Mode) => {
+    if (m === mode) return;
+    setMode(m);
+    // Viết từ có hàng đợi riêng; đổi sang / khỏi nó thì bắt đầu lượt mới
+    if (m === 'write' || mode === 'write') resetQueue(scope, m);
   };
 
   const toggleAutoSpeak = () => {
@@ -124,29 +140,30 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
 
   // Tự đọc khi sang thẻ mới (chỉ sau khi user đã tương tác)
   useEffect(() => {
-    if (autoSpeak && current && mode !== 'list') {
+    if (autoSpeak && current && mode !== 'list' && !(mode === 'write' && writeBy === 'meaning')) {
       // Không auto-speak ở lần render đầu tiên trên Safari; chỉ đọc khi idx hoặc mode đổi do người dùng
       if (idx > 0 || flipped === false) {
         // Giữ an toàn: nút 🔊 luôn sẵn sàng; chỉ tự đọc khi chuyển thẻ (idx > 0)
         if (idx > 0) speak(current.word);
       }
     }
-  }, [idx, mode, autoSpeak, current, flipped]);
+  }, [idx, mode, autoSpeak, current, flipped, writeBy]);
+
+  /** Quên / sai: gặp lại từ sau 3 thẻ (tối đa 3 lần một buổi) */
+  const requeue = (item: VocabItem) => {
+    if ((requeued[item.id] ?? 0) >= 3) return;
+    setRequeued((m) => ({ ...m, [item.id]: (m[item.id] ?? 0) + 1 }));
+    setQueue((q) => {
+      const copy = [...q];
+      copy.splice(Math.min(copy.length, idx + 4), 0, item);
+      return copy;
+    });
+  };
 
   const handleRate = (r: VocabRating) => {
     if (!current) return;
     update(recordVocabReview(store, current.id, r));
-
-    // Nếu chấm "Quên" (1), chèn lại sau 3 thẻ (tối đa 3 lần/buổi)
-    if (r === 1 && (requeued[current.id] ?? 0) < 3) {
-      setRequeued((m) => ({ ...m, [current.id]: (m[current.id] ?? 0) + 1 }));
-      setQueue((q) => {
-        const copy = [...q];
-        const insertAt = Math.min(copy.length, idx + 4);
-        copy.splice(insertAt, 0, current);
-        return copy;
-      });
-    }
+    if (r === 1) requeue(current);
 
     setFlipped(false);
     setIdx((i) => i + 1);
@@ -168,7 +185,16 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
     setQuizPicked(opt.id);
     const ok = opt.id === current.id;
     update(recordVocabReview(store, current.id, ok ? 3 : 1));
+    if (!ok) requeue(current);
     speak(current.word);
+  };
+
+  /** Viết đúng mà phải xem gợi ý → "Khó", chưa tính là đã viết được */
+  const handleWrite = (ok: boolean, hinted: boolean) => {
+    if (!current) return;
+    update(recordVocabReview(store, current.id, !ok ? 1 : hinted ? 2 : 3, Date.now(), ok && !hinted));
+    if (!ok) requeue(current);
+    setWritten(true);
   };
 
   const listItems = useMemo(() => {
@@ -184,6 +210,7 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
         <h3 className="font-display text-xl font-extrabold text-slate-800">🃏 Từ vựng thông minh (SM-2)</h3>
         <span className="chip bg-emerald-100 text-emerald-700">🌟 Vững {counts.mastered}/{counts.total}</span>
         <span className="chip bg-slate-100 text-slate-600">{vocab.cloud ? '☁️ Lưu theo bé' : '📱 Lưu trên máy này'}</span>
+        {counts.unwritten > 0 && <span className="chip bg-violet-100 text-violet-700">✍️ Chưa viết được {counts.unwritten}</span>}
         {counts.weak > 0 && <span className="chip bg-rose-100 text-rose-700">💪 Hay quên {counts.weak}</span>}
         {counts.due > 0 && <span className="chip bg-amber-100 text-amber-800">🔥 Đến hạn {counts.due}</span>}
 
@@ -191,6 +218,7 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
           {(
             [
               ['flash', '🃏 Flashcard'],
+              ['write', '✍️ Viết từ'],
               ['quiz', '🎯 Trắc nghiệm'],
               ['list', '📋 Bảng từ'],
             ] as const
@@ -198,7 +226,7 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
             <button
               key={m}
               type="button"
-              onClick={() => setMode(m)}
+              onClick={() => changeMode(m)}
               className={`btn flex-1 px-3 py-2 text-sm sm:flex-none ${mode === m ? 'btn-indigo' : 'btn-white'}`}
             >
               {label}
@@ -327,6 +355,54 @@ export default function TaVocabStudio({ needReviewIds, vocab, initialScope = 'to
           )}
         </div>
       )}
+
+      {/* Chế độ Viết từ */}
+      {mode === 'write' &&
+        (!current ? (
+          <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-6 text-center">
+            <p className="font-display text-2xl font-extrabold text-emerald-700">🎉 Viết xong lượt này!</p>
+            <button type="button" onClick={() => resetQueue(scope)} className="btn btn-indigo mt-3 px-4 py-2 text-base">
+              <RotateCcw className="h-4 w-4" /> Viết tiếp
+            </button>
+          </div>
+        ) : (
+          <div className="mx-auto max-w-xl rounded-3xl border-2 border-pink-200 bg-pink-50/50 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
+              <div className="flex gap-1.5">
+                {(
+                  [
+                    ['meaning', '👀 Nhìn nghĩa'],
+                    ['audio', '🎧 Nghe'],
+                  ] as const
+                ).map(([by, label]) => (
+                  <button
+                    key={by}
+                    type="button"
+                    aria-pressed={writeBy === by}
+                    onClick={() => setWriteBy(by)}
+                    className={`min-h-[44px] rounded-2xl border-2 px-3 py-1.5 ${writeBy === by ? 'border-pink-400 bg-pink-100 text-pink-800' : 'border-slate-200 bg-white text-slate-600'}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <span className="text-slate-500">
+                {current.unitLabel} · {idx + 1} / {queue.length}
+              </span>
+            </div>
+            <VocabWrite
+              key={`${idx}:${current.id}`}
+              item={current}
+              by={writeBy}
+              focus={idx > 0}
+              onResult={handleWrite}
+              onNext={() => {
+                setWritten(false);
+                setIdx((i) => i + 1);
+              }}
+            />
+          </div>
+        ))}
 
       {/* Chế độ Trắc nghiệm từ vựng */}
       {mode === 'quiz' && (

@@ -14,7 +14,10 @@ export interface VocabItem {
   word: string;
   ipa: string;
   meaning: string;
+  /** Mẹo của riêng từ này (tách từ mẹo chung của Unit) */
   tip?: string;
+  /** Mọi cách viết được chấp nhận, vd theatre / theater */
+  spellings: string[];
 }
 
 export type VocabRating = 1 | 2 | 3 | 4; // 1 Quên · 2 Khó · 3 Nhớ · 4 Dễ
@@ -30,6 +33,8 @@ export interface VocabRecord {
   firstSeenAt: number;
   /** Lần ôn gần nhất (bản lưu cũ không có → suy từ lịch, xem reviewedAt) */
   updatedAt?: number;
+  /** Lần gần nhất tự viết đúng từ; 0 = vừa viết sai, phải viết lại. Cần có mới tính "Vững" */
+  writtenAt?: number;
 }
 
 export interface VocabStore {
@@ -43,6 +48,14 @@ const STORE_KEY = 'toan5-ta-vocab:v1';
 const AUTO_SPEAK_KEY = 'toan5-ta-vocab:auto-speak';
 export const DAILY_NEW_VOCAB = 10;
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Mẹo của Unit gồm nhiều ý ngăn bằng " · " → chỉ giữ ý có nhắc tới từ */
+function tipFor(word: string, tip?: string): string | undefined {
+  const re = new RegExp(`(?<![a-z])${escapeRe(word)}(?![a-z])`, 'i');
+  return tip?.split(' · ').filter((part) => re.test(part)).join(' · ') || undefined;
+}
 
 /** Trích xuất danh sách từ vựng từ các thẻ `ta-u<n>` */
 export const TA_VOCAB_LIST: VocabItem[] = (() => {
@@ -69,7 +82,8 @@ export const TA_VOCAB_LIST: VocabItem[] = (() => {
           word,
           ipa,
           meaning,
-          tip: card.tip,
+          tip: tipFor(word, card.tip),
+          spellings: line.match(/\[([^\]]+)\]/)?.[1].split('|') ?? [word],
         });
       }
     });
@@ -109,7 +123,11 @@ export const reviewedAt = (r: VocabRecord): number => r.updatedAt ?? r.nextRevie
 /** Gộp lịch ôn của hai máy: mỗi từ lấy lần ôn mới hơn */
 export function mergeVocabStores(a: VocabStore, b: VocabStore): VocabStore {
   const records = { ...a.records };
-  for (const [id, r] of Object.entries(b.records)) if (!records[id] || reviewedAt(r) > reviewedAt(records[id])) records[id] = r;
+  for (const [id, r] of Object.entries(b.records)) {
+    const mine = records[id];
+    const [win, lose] = !mine || reviewedAt(r) > reviewedAt(mine) ? [r, mine] : [mine, r];
+    records[id] = win.writtenAt === undefined && lose?.writtenAt !== undefined ? { ...win, writtenAt: lose.writtenAt } : win;
+  }
   const ignored = { ...a.ignored };
   const ignoredAt = { ...a.ignoredAt };
   for (const [id, on] of Object.entries(b.ignored)) {
@@ -146,11 +164,13 @@ export function saveAutoSpeak(on: boolean) {
   }
 }
 
-/** Cập nhật bản ghi SM-2 sau khi bé tự chấm 1..4 */
-export function recordVocabReview(store: VocabStore, id: string, rating: VocabRating, now = Date.now()): VocabStore {
+/** Cập nhật bản ghi SM-2 sau khi bé tự chấm 1..4. `wrote`: bé tự viết từ và viết đúng / sai (không có = không phải bài viết) */
+export function recordVocabReview(store: VocabStore, id: string, rating: VocabRating, now = Date.now(), wrote?: boolean): VocabStore {
   const prev = store.records[id];
   // Đúng lại khi chưa tới hạn ôn → giữ lịch cũ, để làm đi làm lại trong một buổi không thành "Vững"
-  if (prev && rating >= 3 && prev.intervalDays > 0 && now < prev.nextReviewAt) return store;
+  if (prev && rating >= 3 && prev.intervalDays > 0 && now < prev.nextReviewAt)
+    return wrote ? { ...store, records: { ...store.records, [id]: { ...prev, updatedAt: now, writtenAt: now } } } : store;
+  const writtenAt = wrote === undefined ? prev?.writtenAt : wrote ? now : 0;
   let ease = prev?.ease ?? 2.5;
   let reps = prev?.reps ?? 0;
   let lapses = prev?.lapses ?? 0;
@@ -192,6 +212,7 @@ export function recordVocabReview(store: VocabStore, id: string, rating: VocabRa
         lastRating: rating,
         firstSeenAt: prev?.firstSeenAt ?? now,
         updatedAt: now,
+        ...(writtenAt === undefined ? {} : { writtenAt }),
       },
     },
   };
@@ -205,7 +226,7 @@ export function vocabStatus(store: VocabStore, id: string, now = Date.now()): Vo
     if (rec.lapses >= 2 || rec.lastRating <= 2) return 'weak';
     return 'due';
   }
-  if (rec.reps >= 2 && rec.lastRating >= 3) return 'mastered';
+  if (rec.reps >= 2 && rec.lastRating >= 3 && rec.writtenAt) return 'mastered';
   return 'learning';
 }
 
@@ -240,9 +261,19 @@ export function buildTodayQueue(store: VocabStore, items: VocabItem[] = TA_VOCAB
   return [...weak, ...due, ...fresh.slice(0, newQuota)];
 }
 
+/** Đã học nhưng chưa tự viết đúng lần nào */
+export const needsWriting = (store: VocabStore, id: string) => !store.ignored[id] && Boolean(store.records[id]) && !store.records[id].writtenAt;
+
+/** Hàng đợi Viết từ hôm nay: như Ôn hôm nay, chen thêm từ đã học mà chưa viết được (đứng trước từ mới) */
+export function buildWriteQueue(store: VocabStore, now = Date.now()): VocabItem[] {
+  const today = buildTodayQueue(store, TA_VOCAB_LIST, now);
+  const isNew = (v: VocabItem) => !store.records[v.id];
+  const extra = TA_VOCAB_LIST.filter((v) => needsWriting(store, v.id) && !today.includes(v));
+  return [...today.filter((v) => !isNew(v)), ...extra, ...today.filter(isNew)];
+}
+
 // ---------- Nối với các tab khác ----------
 const stripMarks = (s: string) => s.replace(/[[\]]/g, '').toLowerCase();
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Cụm dài xét trước, để "funfair" không bị tính là "fun" */
 const WORD_PATTERNS = [...TA_VOCAB_LIST]
   .sort((a, b) => b.word.length - a.word.length)
@@ -288,20 +319,33 @@ const QUESTION_VOCAB: Record<string, string> = (() => {
   return out;
 })();
 
+/** Trong đó, câu bé phải tự viết từ */
+const WRITE_QUESTIONS = new Set([...Object.keys(QUESTION_VOCAB).filter((id) => id.startsWith('dc-')), ...TA_QUESTIONS.filter((q) => q.type === 'input').map((q) => q.id)]);
+
 /**
  * Tính cả từ bé đã làm ở thẻ Học thuộc, luyện chủ đề và đề: đúng = "Nhớ", sai = "Quên".
  * Chỉ xét bài làm sau lần ôn gần nhất của từ → gọi lại nhiều lần vẫn cho cùng kết quả.
  */
 export function applyAttempts(store: VocabStore, attempts: Attempt[]): VocabStore {
   let next = store;
+  const lastWrite: Record<string, { ok: boolean; at: number }> = {};
   for (const a of [...attempts].sort((x, y) => x.createdAt - y.createdAt))
     for (const r of a.results ?? []) {
       const id = QUESTION_VOCAB[r.questionId];
       if (!id) continue;
+      const wrote = WRITE_QUESTIONS.has(r.questionId) ? r.correct : undefined;
+      if (wrote !== undefined) lastWrite[id] = { ok: wrote, at: a.createdAt };
       const rec = next.records[id];
       if (rec && reviewedAt(rec) >= a.createdAt) continue;
-      next = recordVocabReview(next, id, r.correct ? 3 : 1, a.createdAt);
+      next = recordVocabReview(next, id, r.correct ? 3 : 1, a.createdAt, wrote);
     }
+  // Lịch ôn lưu trước khi có "đã viết đúng": lấy lại từ bài cũ
+  const fill = Object.entries(lastWrite).filter(([id, w]) => w.ok && next.records[id]?.writtenAt === undefined);
+  if (fill.length) {
+    const records = { ...next.records };
+    for (const [id, w] of fill) records[id] = { ...records[id], writtenAt: w.at };
+    next = { ...next, records };
+  }
   return next;
 }
 
