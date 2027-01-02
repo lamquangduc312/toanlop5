@@ -857,4 +857,72 @@ export const FIGURES: Record<string, string> = {
       text(110, 18, '18 m', 'middle', '#0369a1') +
       text(203, 75, '8 m', 'start', '#0369a1'),
   ),
+
+  // ===== Biểu đồ hình quạt tròn – VBT Toán 5 Tập 2 (Chủ đề 11 & Đề cuối năm) =====
+  'vbt-pie-clb': pieSvg('Tỉ lệ thành viên các CLB', [
+    { label: 'Bóng đá', pct: 50, fill: '#38bdf8' },
+    { label: 'Cờ vua', pct: 35, fill: '#fbbf24' },
+    { label: 'Bóng rổ', pct: 10, fill: '#fb7185' },
+    { label: 'Nhạc', pct: 5, fill: '#a78bfa' },
+  ]),
+  'vbt-pie-5b': pieSvg('Cách đi đến trường lớp 5B', [
+    { label: 'Xe đạp', pct: 55, fill: '#38bdf8' },
+    { label: 'Đi bộ', pct: 25, fill: '#34d399' },
+    { label: 'Bố mẹ đèo', pct: 15, fill: '#fbbf24' },
+    { label: 'Khác', pct: 5, fill: '#cbd5e1' },
+  ]),
+  'vbt-pie-5c': pieSvg('Học sinh lớp 5C đạt giải Toán', [
+    { label: 'Giải Ba', pct: 45, fill: '#38bdf8' },
+    { label: 'Khuyến khích', pct: 25, fill: '#34d399' },
+    { label: 'Giải Nhì', pct: 20, fill: '#fbbf24' },
+    { label: 'Giải Nhất', pct: 10, fill: '#fb7185' },
+  ]),
+  'vbt-pie-pizza': pieSvg('Bánh pi-da bán ra trong tuần', [
+    { label: 'Cỡ vừa', pct: 60, fill: '#fb923c' },
+    { label: 'Cỡ nhỏ', pct: 30, fill: '#fde047' },
+    { label: 'Cỡ lớn', pct: 10, fill: '#f87171' },
+  ]),
+  'vbt-pie-ck2': pieSvg('CLB thể thao trường tiểu học', [
+    { label: 'Bóng rổ', pct: 42, fill: '#fb923c' },
+    { label: 'Bóng chuyền', pct: 25, fill: '#38bdf8' },
+    { label: 'Cầu lông', pct: 18, fill: '#34d399' },
+    { label: 'Bóng đá', pct: 15, fill: '#f472b6' },
+  ]),
 };
+
+/** Vẽ biểu đồ hình quạt tròn kèm chú thích màu rõ ràng, không đè chữ */
+function pieSvg(title: string, slices: { label: string; pct: number; fill: string }[]) {
+  const cx = 88;
+  const cy = 104;
+  const r = 68;
+  let angle = -Math.PI / 2;
+  let paths = '';
+  let legend = '';
+  slices.forEach((s, i) => {
+    const sweep = (s.pct / 100) * Math.PI * 2;
+    const x1 = cx + r * Math.cos(angle);
+    const y1 = cy + r * Math.sin(angle);
+    const x2 = cx + r * Math.cos(angle + sweep);
+    const y2 = cy + r * Math.sin(angle + sweep);
+    const large = sweep > Math.PI ? 1 : 0;
+    paths += `<path d="M${cx} ${cy} L${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${s.fill}" stroke="#fff" stroke-width="1.8"/>`;
+    if (s.pct >= 12) {
+      const mid = angle + sweep / 2;
+      const tx = cx + r * 0.62 * Math.cos(mid);
+      const ty = cy + r * 0.62 * Math.sin(mid) + 4;
+      paths += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a" stroke="none">${s.pct}%</text>`;
+    }
+    const ly = 56 + i * 28;
+    legend += `<rect x="174" y="${ly - 11}" width="13" height="13" rx="3" fill="${s.fill}" stroke="#475569" stroke-width="0.8"/>`;
+    legend += `<text x="193" y="${ly}" text-anchor="start" font-size="12" font-weight="600" fill="#1e293b" stroke="none">${s.label}: ${s.pct}%</text>`;
+    angle += sweep;
+  });
+  return svg(
+    330,
+    185,
+    `<text x="165" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a" stroke="none">${title}</text>` +
+      paths +
+      `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#334155" stroke-width="1.5"/>` +
+      legend,
+  );
+}
