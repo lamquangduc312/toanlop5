@@ -1064,6 +1064,52 @@ export const SAMPLES: Sample[] = [
     ],
     missing: [],
   },
+  // ===== 2 bài mẫu mở rộng bám sát đề VBT Tiếng Việt 5 Tập 2 (tr. 89, 96, 108) =====
+  {
+    id: 'hk2-bt',
+    title: 'HK2 (VBT) – Tả một người bạn thân thiết lớp 5',
+    outline: 'ta-nguoi',
+    source: 'HK2 · VBT Tiếng Việt 5 Tập 2 (tr. 89 & Đề Cuối năm tr. 108)',
+    sentences: [
+      { t: 'Suốt những năm học tiểu học, người bạn thân thiết gắn bó với em nhất là Minh Anh – bạn cùng bàn ở lớp 5.', f: 0 },
+      { t: 'Minh Anh có dáng người nhỏ nhắn, nhanh nhẹn cùng mái tóc đen buộc cao gọn gàng.', f: 1 },
+      { t: 'Nổi bật trên khuôn mặt bầu bĩnh của bạn là đôi mắt tròn long lanh và nụ cười tươi tắn luôn thường trực.', f: 1 },
+      { t: 'Bạn không chỉ học giỏi đều các môn mà còn rất hoà đồng, sẵn lòng giúp đỡ mọi người xung quanh.', f: 2 },
+      { t: 'Mỗi giờ ra chơi, bạn thường kiên nhẫn giảng lại những bài toán khó cho các bạn trong tổ một cách nhẹ nhàng.', f: 2 },
+      { t: 'Em nhớ nhất lần em quên mang hộp bút màu vào tiết Mĩ thuật, Minh Anh đã vui vẻ chia đôi bộ màu mới tinh của bạn để hai đứa cùng vẽ.', f: 3 },
+      { t: 'Sắp chia tay mái trường tiểu học rồi, em rất quý mến Minh Anh và mong tình bạn đẹp của chúng em sẽ mãi bền chặt.', f: 4 },
+    ],
+    cloze: [
+      [0, 'người bạn thân thiết'],
+      [1, 'dáng người nhỏ nhắn'],
+      [2, 'nụ cười tươi tắn'],
+      [3, 'sẵn lòng giúp đỡ'],
+      [5, 'chia đôi bộ màu mới tinh'],
+      [6, 'mãi bền chặt'],
+    ],
+    missing: [],
+  },
+  {
+    id: 'hk2-qv',
+    title: 'HK2 (VBT) – Phản đối ăn quà vặt ngoài cổng trường',
+    outline: 'phan-doi',
+    source: 'HK2 · VBT Tiếng Việt 5 Tập 2 (Bài 27 tr. 96)',
+    sentences: [
+      { t: 'Hiện nay, hiện tượng một số bạn học sinh mua đồ ăn vặt bày bán ngoài cổng trường vẫn còn xảy ra và em hoàn toàn phản đối thói quen này.', f: 0 },
+      { t: 'Trước hết, nhiều loại đồ ăn vặt ở vỉa hè không rõ nguồn gốc, không được che đậy kĩ nên rất dễ nhiễm bụi bẩn và gây ngộ độc thực phẩm.', f: 1 },
+      { t: 'Bên cạnh đó, việc tụ tập mua bán ngay trước cổng trường vào giờ tan học còn gây cản trở giao thông và để lại nhiều vỏ túi rác bừa bãi.', f: 2 },
+      { t: 'Chẳng hạn, gần đây báo đài từng cảnh báo nhiều trường hợp học sinh bị đau bụng, buồn nôn sau khi ăn những món đồ chiên rán không đảm bảo vệ sinh bán rong trước cổng trường.', f: 3 },
+      { t: 'Mỗi học sinh cần nói không với đồ ăn vặt không rõ nguồn gốc và mang theo đồ ăn nhẹ sạch sẽ từ nhà để bảo vệ sức khoẻ cho chính mình.', f: 4 },
+    ],
+    cloze: [
+      [0, 'hoàn toàn phản đối'],
+      [1, 'không rõ nguồn gốc'],
+      [2, 'cản trở giao thông'],
+      [3, 'không đảm bảo vệ sinh'],
+      [4, 'bảo vệ sức khoẻ'],
+    ],
+    missing: [],
+  },
 ];
 
 export const SAMPLE_MAP: Record<string, Sample> = Object.fromEntries(SAMPLES.map((s) => [s.id, s]));
