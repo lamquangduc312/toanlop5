@@ -1259,7 +1259,7 @@ export function writingTitle(key: string): string {
 function warmupQuestions(): Question[] {
   const out: Question[] = [];
   for (const o of Object.values(OUTLINES)) {
-    const code = ({ 'cam-xuc': 'cx', 'nhan-vat': 'nv', 'bai-tho': 'bt' } as const)[o.id];
+    const code = ({ 'cam-xuc': 'cx', 'nhan-vat': 'nv', 'bai-tho': 'bt', 'ta-nguoi': 'tn', 'su-viec': 'sv', 'tan-thanh': 'tt', 'phan-doi': 'pd' } as const)[o.id];
     const shorts = o.parts.map((p) => p.short);
     const names = o.parts.map((p, i) => `${i + 1}. ${p.title}`);
     o.parts.forEach((p, i) => {
