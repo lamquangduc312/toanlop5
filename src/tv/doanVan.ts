@@ -1110,6 +1110,28 @@ export const SAMPLES: Sample[] = [
     ],
     missing: [],
   },
+  // ===== Bài mẫu theo đề Tài liệu Thùy Giang Edu (tr. 38) =====
+  {
+    id: 'hk2-nk',
+    title: 'HK2 (Thùy Giang) – Sự nghiêm khắc của bố mẹ, nên hay không?',
+    outline: 'tan-thanh',
+    source: 'HK2 · Tài liệu TV5 – Thùy Giang Edu (tr. 38)',
+    sentences: [
+      { t: 'Về vấn đề bố mẹ có nên nghiêm khắc với con cái hay không, em hoàn toàn tán thành sự nghiêm khắc đúng mực của bố mẹ.', f: 0 },
+      { t: 'Trước hết, sự nghiêm khắc giúp chúng em rèn luyện tính kỉ luật, biết tự giác học tập và sinh hoạt đúng giờ giấc.', f: 1 },
+      { t: 'Bên cạnh đó, những lời nhắc nhở nghiêm túc của bố mẹ còn giúp chúng em sớm nhận ra lỗi sai để kịp thời sửa chữa, tránh hình thành thói quen xấu.', f: 2 },
+      { t: 'Thực tế ở nhà em, nhờ mẹ luôn nghiêm khắc quy định giờ học bài xong mới được xem ti vi nên em đã rèn được thói quen làm bài tập đầy đủ mỗi tối.', f: 3 },
+      { t: 'Vì vậy, em hiểu rằng sự nghiêm khắc đi cùng tình yêu thương chính là món quà quý giúp chúng em trưởng thành và nên người.', f: 4 },
+    ],
+    cloze: [
+      [0, 'sự nghiêm khắc đúng mực'],
+      [1, 'rèn luyện tính kỉ luật'],
+      [2, 'kịp thời sửa chữa'],
+      [3, 'thói quen làm bài tập'],
+      [4, 'đi cùng tình yêu thương'],
+    ],
+    missing: [],
+  },
 ];
 
 export const SAMPLE_MAP: Record<string, Sample> = Object.fromEntries(SAMPLES.map((s) => [s.id, s]));
