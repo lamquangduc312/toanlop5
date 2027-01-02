@@ -135,6 +135,293 @@
 .print-sheet {
   display: none;
 }
+
+/* ===== Chế độ tối (Dark mode) – dịu mắt, tương phản rõ trên iPad ===== */
+@media screen {
+  html.dark body {
+    background-color: #0f172a;
+    background-image: radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.12) 1.2px, transparent 0);
+    color: #e2e8f0;
+  }
+
+  html.dark header {
+    background-color: rgba(15, 23, 42, 0.92);
+    border-color: #1e293b;
+  }
+
+  html.dark .card {
+    background-color: #1e293b;
+    border-color: #334155;
+    box-shadow: 0 12px 30px -18px rgba(0, 0, 0, 0.7);
+  }
+
+  html.dark .btn-white {
+    background-color: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+  }
+  html.dark .btn-white:hover {
+    background-color: #273449;
+  }
+
+  /* Nền trắng & nền xám nhạt */
+  html.dark .bg-white,
+  html.dark .bg-white\/90,
+  html.dark .bg-white\/80,
+  html.dark .bg-white\/70 {
+    background-color: #1e293b;
+  }
+  html.dark .bg-slate-50,
+  html.dark .bg-slate-50\/70,
+  html.dark .bg-slate-100,
+  html.dark .bg-stone-50 {
+    background-color: #162033;
+  }
+  html.dark .bg-slate-200,
+  html.dark .bg-slate-200\/70 {
+    background-color: #334155;
+  }
+  html.dark .hover\:bg-white:hover,
+  html.dark .hover\:bg-slate-50:hover,
+  html.dark .hover\:bg-slate-100:hover {
+    background-color: #273449;
+  }
+
+  /* Nền pastel của thẻ chủ đề, nhóm đề, khung gợi ý, hàng bảng */
+  html.dark .bg-sky-50,
+  html.dark .bg-sky-50\/60,
+  html.dark .bg-sky-50\/70,
+  html.dark .bg-cyan-50,
+  html.dark .bg-blue-50,
+  html.dark .bg-indigo-50,
+  html.dark .bg-indigo-50\/40,
+  html.dark .bg-indigo-50\/50,
+  html.dark .bg-indigo-50\/60,
+  html.dark .bg-indigo-50\/70 {
+    background-color: rgba(30, 58, 138, 0.34);
+  }
+  html.dark .bg-emerald-50,
+  html.dark .bg-emerald-50\/70,
+  html.dark .bg-teal-50,
+  html.dark .bg-teal-50\/70,
+  html.dark .bg-lime-50,
+  html.dark .odd\:bg-lime-50:nth-child(odd),
+  html.dark .bg-green-50 {
+    background-color: rgba(6, 78, 59, 0.34);
+  }
+  html.dark .bg-amber-50,
+  html.dark .bg-amber-50\/60,
+  html.dark .bg-amber-50\/70,
+  html.dark .bg-orange-50,
+  html.dark .bg-orange-50\/70,
+  html.dark .bg-yellow-50 {
+    background-color: rgba(120, 53, 15, 0.34);
+  }
+  html.dark .bg-rose-50,
+  html.dark .bg-rose-50\/40,
+  html.dark .bg-pink-50,
+  html.dark .bg-pink-50\/50,
+  html.dark .bg-pink-50\/70,
+  html.dark .bg-red-50,
+  html.dark .bg-fuchsia-50,
+  html.dark .bg-fuchsia-50\/70 {
+    background-color: rgba(136, 19, 55, 0.34);
+  }
+  html.dark .bg-violet-50,
+  html.dark .bg-violet-50\/70,
+  html.dark .bg-purple-50 {
+    background-color: rgba(76, 29, 149, 0.34);
+  }
+
+  /* Chip / badge nền -100 và -200 */
+  html.dark .bg-sky-100,
+  html.dark .bg-sky-200,
+  html.dark .bg-cyan-100,
+  html.dark .bg-blue-100,
+  html.dark .bg-indigo-100 {
+    background-color: rgba(56, 189, 248, 0.22);
+  }
+  html.dark .bg-emerald-100,
+  html.dark .bg-teal-100,
+  html.dark .bg-lime-100,
+  html.dark .bg-green-100 {
+    background-color: rgba(52, 211, 153, 0.22);
+  }
+  html.dark .bg-amber-100,
+  html.dark .bg-amber-200,
+  html.dark .bg-orange-100,
+  html.dark .bg-orange-200,
+  html.dark .bg-yellow-100,
+  html.dark .bg-yellow-200\/80 {
+    background-color: rgba(251, 191, 36, 0.22);
+  }
+  html.dark .bg-rose-100,
+  html.dark .bg-pink-100,
+  html.dark .bg-red-100,
+  html.dark .bg-fuchsia-100 {
+    background-color: rgba(251, 113, 133, 0.22);
+  }
+  html.dark .bg-violet-100,
+  html.dark .bg-purple-100 {
+    background-color: rgba(167, 139, 250, 0.22);
+  }
+  html.dark .bg-stone-200 {
+    background-color: #334155;
+  }
+
+  /* Dải gradient pastel (từ -50 / -100) đổi sang tông tối dịu */
+  html.dark .from-indigo-100,
+  html.dark .from-amber-100,
+  html.dark .from-amber-50,
+  html.dark .from-emerald-100,
+  html.dark .from-emerald-50,
+  html.dark .from-lime-100,
+  html.dark .from-sky-50,
+  html.dark .from-pink-50,
+  html.dark .from-rose-50,
+  html.dark .from-violet-50,
+  html.dark .from-orange-50 {
+    --tw-gradient-from: #1e293b var(--tw-gradient-from-position);
+    --tw-gradient-to: rgb(30 41 59 / 0) var(--tw-gradient-to-position);
+  }
+  html.dark .via-sky-50,
+  html.dark .via-white,
+  html.dark .via-amber-50,
+  html.dark .via-yellow-50,
+  html.dark .via-pink-50,
+  html.dark .via-fuchsia-50,
+  html.dark .via-teal-50 {
+    --tw-gradient-stops: var(--tw-gradient-from), #1a2740 var(--tw-gradient-via-position), var(--tw-gradient-to);
+  }
+  html.dark .to-emerald-100,
+  html.dark .to-emerald-50,
+  html.dark .to-orange-50,
+  html.dark .to-teal-50,
+  html.dark .to-sky-100,
+  html.dark .to-sky-50,
+  html.dark .to-blue-50,
+  html.dark .to-cyan-50,
+  html.dark .to-pink-100,
+  html.dark .to-pink-50,
+  html.dark .to-rose-50,
+  html.dark .to-purple-50,
+  html.dark .to-indigo-50,
+  html.dark .to-amber-50 {
+    --tw-gradient-to: #162236 var(--tw-gradient-to-position);
+  }
+
+  /* Bảng tổng hợp trong chế độ tối */
+  html.dark table tbody tr,
+  html.dark table tbody tr:nth-child(even),
+  html.dark .even\:bg-white:nth-child(even) {
+    background-color: #1e293b;
+  }
+  html.dark table tbody tr:nth-child(odd),
+  html.dark .odd\:bg-lime-50:nth-child(odd) {
+    background-color: #162033;
+  }
+
+  /* Viền */
+  html.dark .border-white,
+  html.dark .border-slate-100,
+  html.dark .border-slate-200,
+  html.dark .border-slate-300,
+  html.dark .border-stone-300,
+  html.dark .border-orange-100 {
+    border-color: #334155;
+  }
+  html.dark .border-sky-200,
+  html.dark .border-cyan-200,
+  html.dark .border-indigo-200,
+  html.dark .border-blue-200 {
+    border-color: rgba(56, 189, 248, 0.35);
+  }
+  html.dark .border-emerald-200,
+  html.dark .border-emerald-300,
+  html.dark .border-teal-200,
+  html.dark .border-lime-200 {
+    border-color: rgba(52, 211, 153, 0.35);
+  }
+  html.dark .border-amber-200,
+  html.dark .border-amber-300,
+  html.dark .border-orange-200,
+  html.dark .border-yellow-200 {
+    border-color: rgba(251, 191, 36, 0.35);
+  }
+  html.dark .border-rose-200,
+  html.dark .border-pink-200,
+  html.dark .border-violet-200 {
+    border-color: rgba(244, 114, 182, 0.35);
+  }
+
+  /* Màu chữ chính & chữ màu đậm */
+  html.dark .text-slate-900,
+  html.dark .text-slate-800 {
+    color: #f1f5f9;
+  }
+  html.dark .text-slate-700 {
+    color: #e2e8f0;
+  }
+  html.dark .text-slate-600 {
+    color: #cbd5e1;
+  }
+  html.dark .text-slate-500,
+  html.dark .text-stone-600,
+  html.dark .text-stone-700 {
+    color: #94a3b8;
+  }
+  html.dark .text-indigo-700,
+  html.dark .text-indigo-600,
+  html.dark .text-sky-700,
+  html.dark .text-sky-600,
+  html.dark .text-sky-800,
+  html.dark .text-cyan-700 {
+    color: #7dd3fc;
+  }
+  html.dark .text-emerald-700,
+  html.dark .text-emerald-800,
+  html.dark .text-teal-700,
+  html.dark .text-teal-800,
+  html.dark .text-lime-700 {
+    color: #6ee7b7;
+  }
+  html.dark .text-amber-700,
+  html.dark .text-amber-800,
+  html.dark .text-orange-700,
+  html.dark .text-yellow-700,
+  html.dark .text-yellow-800 {
+    color: #fcd34d;
+  }
+  html.dark .text-rose-700,
+  html.dark .text-rose-600,
+  html.dark .text-pink-700,
+  html.dark .text-pink-600 {
+    color: #fda4af;
+  }
+  html.dark .text-violet-700,
+  html.dark .text-violet-600 {
+    color: #c4b5fd;
+  }
+
+  /* Ô nhập chữ & chọn */
+  html.dark input:not([type='checkbox']):not([type='radio']),
+  html.dark textarea,
+  html.dark select {
+    background-color: #0f172a;
+    border-color: #475569;
+    color: #f8fafc;
+  }
+  html.dark input::placeholder,
+  html.dark textarea::placeholder {
+    color: #64748b;
+  }
+
+  /* Hình vẽ SVG hình học: giữ nền sáng dịu để nét vẽ đen và chữ trên hình luôn rõ 100% */
+  html.dark [role='img'][aria-label='Hình vẽ minh hoạ'] {
+    background-color: #f8fafc;
+    border-color: #475569;
+  }
+}
 @media print {
   @page {
     size: A4 portrait;

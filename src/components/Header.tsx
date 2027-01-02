@@ -1,7 +1,8 @@
-import { CloudOff, Volume2, VolumeX } from 'lucide-react';
+import { CloudOff, Moon, Sun, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLearner } from '../lib/account';
 import { isMuted, playTest, setMuted } from '../lib/sound';
+import { applyTheme, getTheme, setTheme, type Theme } from '../lib/theme';
 import type { DataSource } from '../lib/storage';
 import { SUBJECT_LIST, SUBJECTS } from '../subjects';
 import type { Subject } from '../types';
@@ -31,6 +32,17 @@ const TABS: { id: Tab; label: string; short: string; emoji: string; active: stri
 export default function Header({ tab, onTab, subject, onSubject, showNav, dataSource }: Props) {
   const { child, stars, loggedIn, openAccount } = useLearner();
   const [muted, setMutedState] = useState(isMuted);
+  const [theme, setThemeState] = useState<Theme>(getTheme);
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    const next: Theme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    setThemeState(next);
+  };
 
   // Ghi chiều cao đầu trang vào biến CSS --header-h → thanh làm bài dính ngay bên dưới, đúng trên mọi màn hình
   const ref = useRef<HTMLElement>(null);
@@ -110,6 +122,16 @@ export default function Header({ tab, onTab, subject, onSubject, showNav, dataSo
                 ⭐ {loggedIn ? 'Tạo hồ sơ' : 'Lưu sao'}
               </>
             )}
+          </button>
+
+          <button
+            onClick={toggleTheme}
+            className="btn btn-white px-1.5 py-1 sm:px-2.5 sm:py-2"
+            title={theme === 'dark' ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
+            aria-label={theme === 'dark' ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
+            aria-pressed={theme === 'dark'}
+          >
+            {theme === 'dark' ? <Sun className="h-5 w-5 text-amber-400" /> : <Moon className="h-5 w-5 text-indigo-500" />}
           </button>
 
           <button
