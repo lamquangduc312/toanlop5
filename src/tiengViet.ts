@@ -14,6 +14,7 @@ import { DE_6_9 } from './tv/de06-09';
 import { DE_10_13 } from './tv/de10-13';
 import { DE_14_17 } from './tv/de14-17';
 import { VIET } from './tv/viet';
+import { TV_HK2 } from './tv/hk2';
 import { WRITING_QUESTIONS } from './tv/doanVan';
 import type { Passage, TvSet } from './tv/bank';
 import { TA_PASSAGES } from './tiengAnh';
@@ -118,19 +119,67 @@ export const TV_TOPICS: Topic[] = [
     id: 'tv-doan-van',
     subject: 'tv',
     name: 'Viết đoạn văn',
-    description: 'Đoạn văn nêu tình cảm, cảm xúc về một câu chuyện; đoạn văn giới thiệu nhân vật.',
+    description: 'Đoạn văn nêu tình cảm, cảm xúc; giới thiệu nhân vật; bài văn tả người; nêu ý kiến tán thành & phản đối (HK2).',
     tips: [
-      'Bố cục 3 phần: Mở đoạn (giới thiệu) – Thân đoạn (nội dung, đặc điểm, cảm xúc) – Kết đoạn (khẳng định, liên hệ bản thân).',
-      'Nêu cảm xúc về câu chuyện: tên truyện → tóm tắt sự việc chính → điều em thích → cảm xúc, bài học.',
-      'Giới thiệu nhân vật: tên nhân vật + tác phẩm → hoàn cảnh, ngoại hình → 2 phẩm chất kèm dẫn chứng → cảm xúc, noi gương.',
-      'Mỗi phẩm chất nêu phải có HÀNH ĐỘNG trong truyện làm dẫn chứng.',
+      'Bố cục 3 phần: Mở đoạn/bài (giới thiệu) – Thân (nội dung, đặc điểm, lí do + dẫn chứng) – Kết (khẳng định, cảm xúc).',
+      'HK2 – Tả người: giới thiệu → ngoại hình tiêu biểu → tính tình, hoạt động, kỉ niệm → tình cảm.',
+      'HK2 – Nêu ý kiến tán thành / phản đối: nêu rõ ý kiến → 2–3 lí do kèm dẫn chứng thực tế → khẳng định, đề xuất.',
+      'Mỗi phẩm chất hoặc lí do nêu ra phải có HÀNH ĐỘNG / DẪN CHỨNG cụ thể.',
     ],
     emoji: '✍️',
     ...COLORS.orange,
   },
+  {
+    id: 'tv-cau-ghep',
+    subject: 'tv',
+    name: 'HK2: Câu đơn & Câu ghép',
+    description: 'Phân biệt câu đơn và câu ghép; cách nối các vế câu ghép bằng dấu câu, kết từ, cặp từ hô ứng.',
+    tips: [
+      'Câu ghép có từ 2 vế câu trở lên, mỗi vế có đủ chủ ngữ và vị ngữ (không bao chứa nhau).',
+      'Nối trực tiếp: dùng dấu phẩy, dấu chấm phẩy hoặc dấu hai chấm (không có từ nối).',
+      'Nối bằng kết từ: và, nhưng, hoặc, vì…nên, nếu…thì, tuy…nhưng, không những…mà…',
+      'Nối bằng cặp từ hô ứng: vừa…đã, chưa…đã, càng…càng, bao nhiêu…bấy nhiêu.',
+    ],
+    emoji: '🔗',
+    ...COLORS.sky,
+  },
+  {
+    id: 'tv-lien-ket',
+    subject: 'tv',
+    name: 'HK2: Liên kết câu trong đoạn văn',
+    description: 'Nhận diện và vận dụng 3 cách liên kết câu: lặp từ ngữ, dùng từ ngữ thay thế, dùng từ ngữ nối.',
+    tips: [
+      'Lặp từ ngữ: lặp lại từ ngữ đã dùng ở câu trước (vd Đền Thượng… Trước đền…).',
+      'Thay thế từ ngữ: dùng đại từ (đây, đó, ông, bà, Người…) hoặc từ đồng nghĩa để vừa liên kết vừa tránh lặp.',
+      'Dùng từ ngữ nối: Nhưng, Tuy nhiên, Vì vậy, Do đó, Hơn nữa, Ngoài ra… đứng đầu câu sau.',
+    ],
+    emoji: '🧵',
+    ...COLORS.emerald,
+  },
+  {
+    id: 'tv-viet-hoa',
+    subject: 'tv',
+    name: 'HK2: Viết hoa đặc biệt & Tên nước ngoài',
+    description: 'Viết hoa danh từ chung tỏ lòng tôn trọng; viết đúng chính tả tên người, tên địa lí nước ngoài.',
+    tips: [
+      'Viết hoa danh từ chung để tỏ lòng tôn trọng đặc biệt: Bác, Người, Tổ quốc, Anh hùng…',
+      'Tên riêng nước ngoài phiên âm trực tiếp: viết hoa chữ cái đầu MỖI BỘ PHẬN, các tiếng trong cùng bộ phận nối bằng gạch nối (Xa-xa-ki Xa-đa-cô, Hi-rô-si-ma).',
+      'Tên nước ngoài phiên âm theo âm Hán – Việt: viết hoa đầu mỗi tiếng, KHÔNG dùng gạch nối (Nhật Bản, Ấn Độ, Hoa Kì).',
+    ],
+    emoji: '🌐',
+    ...COLORS.violet,
+  },
 ];
 
 export const TV_LEARNING_PATH: { id: string; title: string; emoji: string; description: string; topics: TopicId[]; subject: 'tv' }[] = [
+  {
+    id: 'tv-hk2',
+    subject: 'tv',
+    title: 'Học kì II – Luyện từ và câu trọng tâm',
+    emoji: '🌱',
+    description: 'SGK Tiếng Việt 5 Tập 2 (KNTT): Câu ghép, Liên kết câu trong đoạn văn, Viết hoa đặc biệt & Tên nước ngoài.',
+    topics: ['tv-cau-ghep', 'tv-lien-ket', 'tv-viet-hoa'],
+  },
   {
     id: 'tv-doc',
     subject: 'tv',
@@ -158,7 +207,7 @@ export const TV_LEARNING_PATH: { id: string; title: string; emoji: string; descr
 ];
 
 // ---------- Dữ liệu từng nhóm đề (src/tv/*.ts) ----------
-const SETS: TvSet[] = [DE_1_5, DE_6_9, DE_10_13, DE_14_17, VIET, { passages: {}, questions: WRITING_QUESTIONS, exams: [] }];
+const SETS: TvSet[] = [TV_HK2, DE_1_5, DE_6_9, DE_10_13, DE_14_17, VIET, { passages: {}, questions: WRITING_QUESTIONS, exams: [] }];
 
 export type { Passage };
 
@@ -170,7 +219,7 @@ export const TV_QUESTIONS: Question[] = SETS.flatMap((s) => s.questions);
 const exam = ([id, title, questionIds]: [string, string, string[]]): Exam => ({
   id,
   title,
-  source: 'Đề luyện cuối kì I Tiếng Việt – TH Đại Kim',
+  source: id.startsWith('tv-hk2-') ? 'HK2 · SGK Tiếng Việt 5 Tập 2 (KNTT)' : 'Đề luyện cuối kì I Tiếng Việt – TH Đại Kim',
   durationMin: TV_EXAM_MIN,
   questionIds,
   subject: 'tv',

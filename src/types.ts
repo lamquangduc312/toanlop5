@@ -46,6 +46,9 @@ export type TopicId =
   | 'tv-tu-loai'
   | 'tv-da-nghia'
   | 'tv-doan-van'
+  | 'tv-cau-ghep'
+  | 'tv-lien-ket'
+  | 'tv-viet-hoa'
   // ===== Khoa học =====
   | 'kh-chat'
   | 'kh-nang-luong'

@@ -59,6 +59,9 @@ export const ID_PREFIX: Record<TopicId, string> = {
   'tv-gach-ngang': 'gn',
   'tv-diep-tu': 'dp',
   'tv-doan-van': 'vd',
+  'tv-cau-ghep': 'cg',
+  'tv-lien-ket': 'lk',
+  'tv-viet-hoa': 'vh',
   // Khoa học
   'kh-chat': 'khc',
   'kh-nang-luong': 'khn',

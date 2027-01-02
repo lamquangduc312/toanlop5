@@ -13,7 +13,7 @@
  */
 import type { MCQuestion, OrderQuestion, InputQuestion, Question, SelfQuestion } from '../types';
 
-export type OutlineId = 'cam-xuc' | 'nhan-vat' | 'bai-tho';
+export type OutlineId = 'cam-xuc' | 'nhan-vat' | 'bai-tho' | 'ta-nguoi' | 'su-viec' | 'tan-thanh' | 'phan-doi';
 
 /** Một ý trong dàn ý */
 export interface OutlinePart {
@@ -172,6 +172,154 @@ export const OUTLINES: Record<OutlineId, Outline> = {
         short: 'Khẳng định giá trị + liên hệ bản thân',
         points: ['Khẳng định giá trị của bài thơ.', 'Nhấn mạnh cảm xúc và liên hệ bản thân.'],
         frames: ['“……” thực sự là một bài thơ giàu ý nghĩa, …… .', 'Em tự nhủ sẽ …… .'],
+      },
+    ],
+  },
+  'ta-nguoi': {
+    id: 'ta-nguoi',
+    name: 'HK2: Bài văn tả người (thân, thầy cô, bạn bè)',
+    chant: 'Giới – Dáng – Tính – Hoạt – Kết',
+    parts: [
+      {
+        title: 'Giới thiệu người được tả', key: 'Giới', part: 'Mở bài',
+        short: 'Giới thiệu tên, mối quan hệ + ấn tượng chung',
+        points: ['Nêu tên, mối quan hệ của em với người đó (trực tiếp hoặc gián tiếp).', 'Ấn tượng ban đầu hoặc tình cảm chung của em.'],
+        frames: ['Trong những năm tháng tiểu học, người để lại trong em nhiều ấn tượng sâu sắc nhất là …… .'],
+      },
+      {
+        title: 'Ngoại hình tiêu biểu', key: 'Dáng', part: 'Thân bài',
+        short: 'Tả vóc dáng, khuôn mặt, mái tóc, ánh mắt, nụ cười',
+        points: ['Tả bao quát: tuổi tác, vóc dáng, trang phục.', 'Tả chi tiết nổi bật: khuôn mặt, đôi mắt, mái tóc, nụ cười, bàn tay… (có hình ảnh so sánh).'],
+        frames: ['…… có dáng người …… . Nổi bật trên khuôn mặt …… là đôi mắt …… và nụ cười …… .'],
+      },
+      {
+        title: 'Tính tình, phẩm chất', key: 'Tính', part: 'Thân bài',
+        short: 'Nêu tính nết, cách cư xử + dẫn chứng cụ thể',
+        points: ['Nêu 1–2 nét tính cách nổi bật (hiền hậu, tận tâm, hoà đồng, chăm chỉ…).', 'Gắn với giọng nói, cử chỉ, cách đối xử với mọi người.'],
+        frames: ['Không chỉ …… , …… còn rất …… . Giọng nói của …… lúc nào cũng …… .'],
+      },
+      {
+        title: 'Hoạt động, kỉ niệm gắn bó', key: 'Hoạt', part: 'Thân bài',
+        short: 'Kể việc làm thường ngày hoặc một kỉ niệm đáng nhớ',
+        points: ['Tả người đó trong một hoạt động quen thuộc (giảng bài, nấu ăn, học nhóm…).', 'Kể ngắn một kỉ niệm khiến em nhớ mãi.'],
+        frames: ['Em nhớ nhất lần …… . Lúc ấy, …… đã …… khiến em vô cùng xúc động.'],
+      },
+      {
+        title: 'Tình cảm và lời chúc', key: 'Kết', part: 'Kết bài',
+        short: 'Nêu tình cảm sâu sắc + lời hứa hoặc lời chúc',
+        points: ['Khẳng định tình cảm yêu quý, biết ơn.', 'Lời hứa hoặc lời chúc tốt đẹp (kết bài mở rộng).'],
+        frames: ['Em vô cùng yêu quý và biết ơn …… . Em tự hứa sẽ …… để …… luôn vui lòng.'],
+      },
+    ],
+  },
+  'su-viec': {
+    id: 'su-viec',
+    name: 'HK2: Nêu tình cảm, cảm xúc về một sự việc',
+    chant: 'Giới – Diễn – Ấn – Cảm – Kết',
+    parts: [
+      {
+        title: 'Giới thiệu sự việc', key: 'Giới', part: 'Mở đoạn',
+        short: 'Giới thiệu tên sự việc, thời gian, địa điểm + cảm xúc chung',
+        points: ['Nêu tên sự việc (lễ hội, ngày khai giảng, hội khoẻ, chuyến tham quan…).', 'Thời gian, địa điểm và cảm xúc chung (háo hức, tự hào, khó quên).'],
+        frames: ['Một trong những sự việc để lại trong em nhiều cảm xúc đẹp nhất là …… được tổ chức vào …… .'],
+      },
+      {
+        title: 'Diễn biến chính', key: 'Diễn', part: 'Thân đoạn',
+        short: 'Kể ngắn gọn quang cảnh và các hoạt động chính',
+        points: ['Không khí chung (rộn ràng, náo nhiệt, trang nghiêm…).', 'Những hoạt động tiêu biểu diễn ra trong sự việc.'],
+        frames: ['Ngay từ sáng sớm, không khí đã …… . Lần lượt diễn ra các hoạt động như …… .'],
+      },
+      {
+        title: 'Chi tiết ấn tượng nhất', key: 'Ấn', part: 'Thân đoạn',
+        short: 'Tập trung kể kĩ 1 khoảnh khắc khiến em nhớ nhất',
+        points: ['Chọn 1 khoảnh khắc, hình ảnh hoặc âm thanh nổi bật nhất.', 'Miêu tả hành động, biểu cảm của mọi người lúc đó.'],
+        frames: ['Ấn tượng nhất với em là khoảnh khắc …… . Khi đó, ai nấy đều …… .'],
+      },
+      {
+        title: 'Tình cảm, cảm xúc', key: 'Cảm', part: 'Thân đoạn',
+        short: 'Nêu rõ cảm xúc của em và ý nghĩa của sự việc',
+        points: ['Bày tỏ cảm xúc chân thật (vui sướng, hồi hộp, tự hào, gắn kết…).', 'Sự việc mang lại bài học hoặc niềm vui gì cho em.'],
+        frames: ['Tham gia sự việc ấy, em cảm thấy vô cùng …… . Em thêm hiểu ý nghĩa của …… .'],
+      },
+      {
+        title: 'Khẳng định và mong muốn', key: 'Kết', part: 'Kết đoạn',
+        short: 'Khẳng định kỉ niệm đẹp + mong muốn cho lần sau',
+        points: ['Khẳng định đó là kỉ niệm khó quên.', 'Bày tỏ mong ước được tham gia nhiều hoạt động bổ ích như thế.'],
+        frames: ['…… thật sự là một kỉ niệm đẹp không thể nào quên, em mong nhà trường sẽ tổ chức thêm nhiều hoạt động ý nghĩa như vậy.'],
+      },
+    ],
+  },
+  'tan-thanh': {
+    id: 'tan-thanh',
+    name: 'HK2: Nêu ý kiến tán thành một sự việc, hiện tượng',
+    chant: 'Nêu – Lí 1 – Lí 2 – Dẫn – Kết',
+    parts: [
+      {
+        title: 'Nêu ý kiến tán thành', key: 'Nêu', part: 'Mở đoạn',
+        short: 'Giới thiệu sự việc + nêu rõ thái độ tán thành',
+        points: ['Nêu rõ sự việc, hiện tượng (thành lập CLB Đọc sách, phong trào thể thao…).', 'Khẳng định rõ em hoàn toàn tán thành / ủng hộ.'],
+        frames: ['Em hoàn toàn tán thành với việc …… vì đây là một hoạt động vô cùng thiết thực và bổ ích.'],
+      },
+      {
+        title: 'Lí do thứ nhất', key: 'Lí 1', part: 'Thân đoạn',
+        short: 'Lợi ích quan trọng đầu tiên (dùng từ nối Thứ nhất / Trước hết)',
+        points: ['Nêu lợi ích rõ ràng nhất cho học sinh hoặc cộng đồng.', 'Dùng từ nối mở ý: Trước hết, Thứ nhất…'],
+        frames: ['Trước hết, hoạt động này giúp chúng em …… .'],
+      },
+      {
+        title: 'Lí do thứ hai', key: 'Lí 2', part: 'Thân đoạn',
+        short: 'Lợi ích tiếp theo (dùng từ nối Thứ hai / Bên cạnh đó)',
+        points: ['Nêu thêm một lợi ích khác để tăng sức thuyết phục.', 'Dùng từ nối: Thứ hai, Bên cạnh đó, Không chỉ vậy…'],
+        frames: ['Bên cạnh đó, việc …… còn tạo cơ hội để …… .'],
+      },
+      {
+        title: 'Dẫn chứng cụ thể', key: 'Dẫn', part: 'Thân đoạn',
+        short: 'Đưa ví dụ thực tế chứng minh lợi ích',
+        points: ['Nêu ví dụ cụ thể từ lớp học, trường học hoặc bản thân em.', 'Cho thấy kết quả tốt đẹp khi thực hiện.'],
+        frames: ['Thực tế ở lớp em cho thấy, từ khi …… , nhiều bạn đã …… .'],
+      },
+      {
+        title: 'Khẳng định và kêu gọi', key: 'Kết', part: 'Kết đoạn',
+        short: 'Khẳng định lại sự ủng hộ + lời kêu gọi cùng tham gia',
+        points: ['Khẳng định lại lợi ích và thái độ tán thành.', 'Kêu gọi các bạn tích cực hưởng ứng.'],
+        frames: ['Vì những lợi ích tuyệt vời ấy, em rất ủng hộ …… và mong tất cả các bạn sẽ cùng nhiệt tình tham gia.'],
+      },
+    ],
+  },
+  'phan-doi': {
+    id: 'phan-doi',
+    name: 'HK2: Nêu ý kiến phản đối một sự việc, hiện tượng',
+    chant: 'Nêu – Hại 1 – Hại 2 – Dẫn – Đề',
+    parts: [
+      {
+        title: 'Nêu ý kiến phản đối', key: 'Nêu', part: 'Mở đoạn',
+        short: 'Giới thiệu hiện tượng chưa tốt + nêu rõ thái độ phản đối',
+        points: ['Nêu rõ sự việc, hiện tượng tiêu cực (xả rác bừa bãi, dùng điện thoại quá nhiều…).', 'Khẳng định rõ em không đồng tình / kiên quyết phản đối.'],
+        frames: ['Hiện nay, tình trạng …… vẫn còn diễn ra ở nhiều nơi và em hoàn toàn phản đối hành vi này.'],
+      },
+      {
+        title: 'Tác hại thứ nhất', key: 'Hại 1', part: 'Thân đoạn',
+        short: 'Nêu tác hại trực tiếp đầu tiên (Trước hết / Thứ nhất)',
+        points: ['Chỉ rõ tác hại đối với môi trường, sức khoẻ hoặc học tập.', 'Giải thích ngắn gọn vì sao điều đó không tốt.'],
+        frames: ['Trước hết, việc …… gây ra hậu quả nghiêm trọng là …… .'],
+      },
+      {
+        title: 'Tác hại thứ hai', key: 'Hại 2', part: 'Thân đoạn',
+        short: 'Nêu tác hại tiếp theo (Không chỉ vậy / Bên cạnh đó)',
+        points: ['Mở rộng thêm tác hại đối với mọi người xung quanh hoặc thói quen xấu lâu dài.'],
+        frames: ['Không chỉ vậy, …… còn làm ảnh hưởng xấu đến …… .'],
+      },
+      {
+        title: 'Dẫn chứng thực tế', key: 'Dẫn', part: 'Thân đoạn',
+        short: 'Nêu ví dụ cụ thể em từng chứng kiến',
+        points: ['Đưa ra hình ảnh, sự việc cụ thể ở sân trường, công viên hay quanh em để thuyết phục người đọc.'],
+        frames: ['Chẳng hạn, ở …… , nhiều người …… khiến khung cảnh trở nên …… .'],
+      },
+      {
+        title: 'Đề xuất và khẳng định', key: 'Đề', part: 'Kết đoạn',
+        short: 'Đề xuất cách khắc phục + lời kêu gọi hành động đúng',
+        points: ['Đề xuất việc nên làm thay thế.', 'Kêu gọi mọi người cùng chấm dứt thói quen xấu.'],
+        frames: ['Mỗi chúng ta cần …… để chấm dứt tình trạng này và xây dựng cuộc sống văn minh, tốt đẹp hơn.'],
       },
     ],
   },
@@ -826,6 +974,95 @@ export const SAMPLES: Sample[] = [
         why: 'Câu cũ lặp “sách này” hai lần; câu mới gọn mà vẫn khích lệ bạn đọc.',
       },
     ],
+  },
+  // ===== 4 bài mẫu Học kì II (SGK Tiếng Việt 5 Tập 2 – KNTT) =====
+  {
+    id: 'hk2-tn',
+    title: 'HK2 – Tả cô giáo chủ nhiệm lớp 5',
+    outline: 'ta-nguoi',
+    source: 'HK2 · SGK Tiếng Việt 5 Tập 2 (Bài 1–8: Tả người)',
+    sentences: [
+      { t: 'Trong những năm tháng tiểu học, người để lại trong em nhiều ấn tượng sâu sắc nhất là cô Minh – cô giáo chủ nhiệm lớp 5 của em.', f: 0 },
+      { t: 'Cô năm nay ngoài ba mươi tuổi, dáng người thanh mảnh trong tà áo dài màu xanh thiên thanh dịu mắt.', f: 1 },
+      { t: 'Khuôn mặt cô hiền hậu, nổi bật với đôi mắt sáng ấm áp và nụ cười tươi như nắng sớm.', f: 1 },
+      { t: 'Không chỉ giản dị, cô còn vô cùng tận tâm và kiên nhẫn với từng học sinh.', f: 2 },
+      { t: 'Giọng giảng bài của cô trong trẻo, truyền cảm khiến những bài toán khó cũng trở nên dễ hiểu hơn.', f: 2 },
+      { t: 'Em nhớ nhất lần em bị ốm phải nghỉ học mấy ngày, cô đã nán lại sau giờ tan trường để giảng lại bài và động viên em rất nhẹ nhàng.', f: 3 },
+      { t: 'Em vô cùng yêu quý và biết ơn cô, em tự hứa sẽ chăm chỉ học tập thật tốt để không phụ lòng dạy dỗ của cô.', f: 4 },
+    ],
+    cloze: [
+      [0, 'ấn tượng sâu sắc'],
+      [1, 'dáng người thanh mảnh'],
+      [2, 'nụ cười tươi như nắng sớm'],
+      [3, 'tận tâm và kiên nhẫn'],
+      [5, 'nán lại sau giờ tan trường'],
+      [6, 'chăm chỉ học tập'],
+    ],
+    missing: [],
+  },
+  {
+    id: 'hk2-sv',
+    title: 'HK2 – Cảm xúc về ngày Hội khoẻ Phù Đổng',
+    outline: 'su-viec',
+    source: 'HK2 · SGK Tiếng Việt 5 Tập 2 (Bài 9–12: Cảm xúc về sự việc)',
+    sentences: [
+      { t: 'Một trong những sự việc để lại trong em nhiều cảm xúc đẹp nhất là ngày Hội khoẻ Phù Đổng được tổ chức tại sân trường em vào tháng Ba vừa qua.', f: 0 },
+      { t: 'Ngay từ sáng sớm, sân trường đã rực rỡ cờ hoa và rộn ràng tiếng trống, tiếng reo hò cổ vũ của các lớp.', f: 1 },
+      { t: 'Các vận động viên nhí hăng hái tranh tài ở nhiều môn như chạy tiếp sức, kéo co và nhảy bao bố.', f: 1 },
+      { t: 'Ấn tượng nhất với em là trận chung kết kéo co khi cả lớp em nắm chặt dây, đồng lòng kéo hết sức giữa tiếng hò reo vang dội của các bạn.', f: 2 },
+      { t: 'Tham gia ngày hội, em cảm thấy vô cùng hồi hộp, vui sướng và thêm hiểu ý nghĩa lớn lao của tinh thần đoàn kết.', f: 3 },
+      { t: 'Ngày Hội khoẻ Phù Đổng thật sự là một kỉ niệm khó quên, em mong nhà trường sẽ tổ chức thêm nhiều hoạt động bổ ích như vậy.', f: 4 },
+    ],
+    cloze: [
+      [0, 'Hội khoẻ Phù Đổng'],
+      [1, 'rực rỡ cờ hoa'],
+      [3, 'đồng lòng kéo hết sức'],
+      [4, 'tinh thần đoàn kết'],
+      [5, 'kỉ niệm khó quên'],
+    ],
+    missing: [],
+  },
+  {
+    id: 'hk2-tt',
+    title: 'HK2 – Tán thành lập Câu lạc bộ Đọc sách',
+    outline: 'tan-thanh',
+    source: 'HK2 · SGK Tiếng Việt 5 Tập 2 (Bài 19 tr. 100: Nêu ý kiến tán thành)',
+    sentences: [
+      { t: 'Em hoàn toàn tán thành với việc thành lập Câu lạc bộ Đọc sách trong nhà trường vì đây là hoạt động vô cùng thiết thực và bổ ích.', f: 0 },
+      { t: 'Trước hết, tham gia câu lạc bộ giúp chúng em rèn thói quen đọc sách mỗi ngày và mở rộng thêm nhiều kiến thức thú vị ngoài sách giáo khoa.', f: 1 },
+      { t: 'Bên cạnh đó, đây còn là nơi để các bạn cùng sở thích chia sẻ cảm nhận về những cuốn sách hay, giúp khả năng diễn đạt và viết văn tiến bộ rõ rệt.', f: 2 },
+      { t: 'Thực tế ở lớp em cho thấy, từ khi có góc thư viện nhỏ, nhiều bạn đã bớt xem điện thoại vào giờ ra chơi mà say sưa đọc truyện cùng nhau.', f: 3 },
+      { t: 'Vì những lợi ích tuyệt vời ấy, em rất ủng hộ việc thành lập Câu lạc bộ Đọc sách và mong các bạn sẽ nhiệt tình tham gia.', f: 4 },
+    ],
+    cloze: [
+      [0, 'hoàn toàn tán thành'],
+      [1, 'thói quen đọc sách'],
+      [2, 'chia sẻ cảm nhận'],
+      [3, 'bớt xem điện thoại'],
+      [4, 'nhiệt tình tham gia'],
+    ],
+    missing: [],
+  },
+  {
+    id: 'hk2-pd',
+    title: 'HK2 – Phản đối hành vi xả rác bừa bãi',
+    outline: 'phan-doi',
+    source: 'HK2 · SGK Tiếng Việt 5 Tập 2 (Bài 27–30: Nêu ý kiến phản đối)',
+    sentences: [
+      { t: 'Hiện nay, tình trạng xả rác bừa bãi nơi công cộng vẫn còn diễn ra ở một số nơi và em hoàn toàn phản đối hành vi thiếu ý thức này.', f: 0 },
+      { t: 'Trước hết, rác thải vứt bừa bãi làm mất vẻ đẹp cảnh quan và gây ô nhiễm nghiêm trọng nguồn đất, nguồn nước cũng như không khí.', f: 1 },
+      { t: 'Không chỉ vậy, những bãi rác bốc mùi hôi thối còn trở thành nơi trú ngụ của ruồi muỗi, dễ phát sinh dịch bệnh ảnh hưởng trực tiếp đến sức khoẻ con người.', f: 2 },
+      { t: 'Chẳng hạn, sau mỗi buổi tan tầm hay lễ hội ở công viên, nhiều túi ni-lông và vỏ chai nhựa bị vứt ngổn ngang ngay cạnh thùng rác khiến ai nhìn cũng thấy rất buồn.', f: 3 },
+      { t: 'Mỗi chúng ta cần bỏ rác đúng nơi quy định và nhắc nhở mọi người cùng giữ gìn vệ sinh để môi trường luôn xanh, sạch, đẹp.', f: 4 },
+    ],
+    cloze: [
+      [0, 'hoàn toàn phản đối'],
+      [1, 'ô nhiễm nghiêm trọng'],
+      [2, 'sức khoẻ con người'],
+      [3, 'ngay cạnh thùng rác'],
+      [4, 'bỏ rác đúng nơi quy định'],
+    ],
+    missing: [],
   },
 ];
 
